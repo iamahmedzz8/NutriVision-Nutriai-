@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/theme/dark_theme.dart';
+import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/core/theme/theme_cubit.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await initServiceLocator();
+
+  runApp(const NutriVisionApp());
+}
+
+class NutriVisionApp extends StatelessWidget {
+  const NutriVisionApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ThemeCubit()..loadTheme(),
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp(
+            title: 'NutriVision',
+            debugShowCheckedModeBanner: false,
+            theme: LightTheme.theme,
+            darkTheme: DarkTheme.theme,
+            themeMode: themeMode,
+            home: const Scaffold(body: Center(child: Text('NutriVision'))),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,73 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+class PrefsService {
+  PrefsService._();
+
+  static const String _kOnboardingCompleted =
+      'nutrivision_onboarding_completed';
+  static const String _kRememberMe = 'nutrivision_remember_me';
+  static const String _kSavedEmail = 'nutrivision_saved_email';
+  static const String _kThemeMode = 'nutrivision_theme_mode';
+  static const String _kLanguage = 'nutrivision_language';
+
+  static SharedPreferences? _prefs;
+
+  static Future<void> init({SharedPreferences? preferences}) async {
+    _prefs ??= preferences ?? await SharedPreferences.getInstance();
+  }
+
+  static SharedPreferences get _instance {
+    final prefs = _prefs;
+
+    if (prefs == null) {
+      throw StateError('PrefsService.init() must be called before use.');
+    }
+
+    return prefs;
+  }
+
+  static bool get isOnboardingCompleted =>
+      _instance.getBool(_kOnboardingCompleted) ?? false;
+
+  static Future<void> setOnboardingCompleted(bool value) {
+    return _instance.setBool(_kOnboardingCompleted, value);
+  }
+
+  static bool get rememberMe => _instance.getBool(_kRememberMe) ?? false;
+
+  static String get savedEmail => _instance.getString(_kSavedEmail) ?? '';
+
+  static Future<void> saveLoginPreferences({
+    required String email,
+    required bool rememberMe,
+  }) async {
+    await _instance.setBool(_kRememberMe, rememberMe);
+
+    if (rememberMe) {
+      await _instance.setString(_kSavedEmail, email.trim());
+    } else {
+      await _instance.remove(_kSavedEmail);
+    }
+  }
+
+  static Future<void> clearLoginPreferences({
+    bool clearRememberedEmail = false,
+  }) async {
+    if (clearRememberedEmail) {
+      await _instance.setBool(_kRememberMe, false);
+      await _instance.remove(_kSavedEmail);
+    }
+  }
+
+  static String get themeMode => _instance.getString(_kThemeMode) ?? 'system';
+
+  static Future<void> setThemeMode(String value) {
+    return _instance.setString(_kThemeMode, value);
+  }
+
+  static String get language => _instance.getString(_kLanguage) ?? 'en';
+
+  static Future<void> setLanguage(String value) {
+    return _instance.setString(_kLanguage, value);
+  }
+}
