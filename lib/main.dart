@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
+import 'package:nutrivision/core/widgets/dev_navigation_hub.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +31,8 @@ class NutriVisionApp extends StatelessWidget {
             theme: LightTheme.theme,
             darkTheme: DarkTheme.theme,
             themeMode: themeMode,
-            home: const Scaffold(body: Center(child: Text('NutriVision'))),
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            home: const DevNavigationHub(),
           );
         },
       ),
