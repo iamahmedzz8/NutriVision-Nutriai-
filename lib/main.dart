@@ -6,6 +6,9 @@ import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
 
+import 'features/home/home_screen.dart';
+import 'features/meal_tracking/add_meal_screen.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -29,8 +32,7 @@ class NutriVisionApp extends StatelessWidget {
             theme: LightTheme.theme,
             darkTheme: DarkTheme.theme,
             themeMode: themeMode,
-            home: const Scaffold(body: Center(child: Text('NutriVision'))),
-          );
+            home: const AddMealScreen(),          );
         },
       ),
     );
