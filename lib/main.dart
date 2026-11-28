@@ -9,6 +9,9 @@ import 'package:nutrivision/features/ai/presentation/screens/ai_meal_plan_screen
 import 'package:nutrivision/features/ai/presentation/screens/ai_recommendations_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
 
+import 'features/home/home_screen.dart';
+import 'features/meal_tracking/add_meal_screen.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -31,8 +34,7 @@ class NutriVisionApp extends StatelessWidget {
             theme: LightTheme.theme,
             darkTheme: DarkTheme.theme,
             themeMode: themeMode,
-            home: const NutriAiScreen(),
-          );
+            home: const AddMealScreen(),          );
         },
       ),
     );
