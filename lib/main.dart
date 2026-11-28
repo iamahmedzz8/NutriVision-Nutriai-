@@ -5,12 +5,14 @@ import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
+import 'package:nutrivision/features/ai/presentation/screens/ai_meal_plan_screen.dart';
+import 'package:nutrivision/features/ai/presentation/screens/ai_recommendations_screen.dart';
+import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await initServiceLocator();
-
   runApp(const NutriVisionApp());
 }
 
@@ -29,7 +31,7 @@ class NutriVisionApp extends StatelessWidget {
             theme: LightTheme.theme,
             darkTheme: DarkTheme.theme,
             themeMode: themeMode,
-            home: const Scaffold(body: Center(child: Text('NutriVision'))),
+            home: const NutriAiScreen(),
           );
         },
       ),
