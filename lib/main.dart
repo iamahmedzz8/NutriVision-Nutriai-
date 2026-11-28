@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
+import 'package:nutrivision/core/widgets/dev_navigation_hub.dart';
 import 'package:nutrivision/features/ai/presentation/screens/ai_meal_plan_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/ai_recommendations_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
