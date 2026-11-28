@@ -14,6 +14,9 @@ import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dar
 import 'features/home/home_screen.dart';
 import 'features/meal_tracking/add_meal_screen.dart';
 
+
+
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
