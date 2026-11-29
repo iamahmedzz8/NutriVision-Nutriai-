@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
-import '../../core/widgets/food_card.dart';
-import 'models/food.dart';
-import 'models/meal.dart';
+import '../../../../core/widgets/food_card.dart';
+import '../../models/food.dart';
+import '../../models/meal.dart';
 
 const List<Food> kFoods = [
   Food(

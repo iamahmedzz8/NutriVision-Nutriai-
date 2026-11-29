@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
-import '../../core/widgets/app_card.dart';
-import '../meal_tracking/models/meal.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../meal_tracking/models/meal.dart';
 
 Color _track(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark

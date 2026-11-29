@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+
 import 'ai_meal_plan_screen.dart';
 import 'ai_recommendations_screen.dart';
 
@@ -51,11 +52,23 @@ class _NutriAiScreenState extends State<NutriAiScreen> {
       isUser: false,
       meals: [
         MealSuggestion(
-            name: 'Grilled Chicken Bowl', kcal: 480, protein: 52, emoji: '🍗'),
+          name: 'Grilled Chicken Bowl',
+          kcal: 480,
+          protein: 52,
+          emoji: '🍗',
+        ),
         MealSuggestion(
-            name: 'Tuna Potato Bowl', kcal: 420, protein: 45, emoji: '🐟'),
+          name: 'Tuna Potato Bowl',
+          kcal: 420,
+          protein: 45,
+          emoji: '🐟',
+        ),
         MealSuggestion(
-            name: 'Turkey Rice Bowl', kcal: 460, protein: 48, emoji: '🥣'),
+          name: 'Turkey Rice Bowl',
+          kcal: 460,
+          protein: 48,
+          emoji: '🥣',
+        ),
       ],
     ),
   ];
@@ -103,7 +116,7 @@ class _NutriAiScreenState extends State<NutriAiScreen> {
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 itemCount: _messages.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) => _MessageBlock(message: _messages[i]),
               ),
             ),
@@ -175,8 +188,9 @@ class _MessageBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment:
-          message.isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment: message.isUser
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
       children: [
         _Bubble(text: message.text, isUser: message.isUser),
         for (final meal in message.meals) ...[

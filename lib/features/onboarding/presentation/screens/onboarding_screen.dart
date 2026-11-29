@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/services/prefs_service.dart';
+import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';
+
 import 'onboarding_page.dart';
 
-// Screen 1
+Future<void> _finishOnboarding(BuildContext context) async {
+  await PrefsService.setOnboardingCompleted(true);
+
+  if (!context.mounted) return;
+
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(builder: (_) => LoginScreen()),
+    (route) => false,
+  );
+}
+
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
@@ -19,11 +33,11 @@ class OnboardingScreen extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (_) => const OnboardingAiScreen()),
       ),
+      onSkip: () => _finishOnboarding(context),
     );
   }
 }
 
-// Screen 2
 class OnboardingAiScreen extends StatelessWidget {
   const OnboardingAiScreen({super.key});
 
@@ -40,11 +54,11 @@ class OnboardingAiScreen extends StatelessWidget {
         context,
         MaterialPageRoute(builder: (_) => const OnboardingGoalsScreen()),
       ),
+      onSkip: () => _finishOnboarding(context),
     );
   }
 }
 
-// Screen 3
 class OnboardingGoalsScreen extends StatelessWidget {
   const OnboardingGoalsScreen({super.key});
 
@@ -57,7 +71,8 @@ class OnboardingGoalsScreen extends StatelessWidget {
       title: 'Reach Your Goals',
       subtitle: 'Track your progress and build healthier habits.',
       buttonText: 'Get Started',
-      onPressed: () {}, // no next screen yet
+      onPressed: () => _finishOnboarding(context),
+      onSkip: () => _finishOnboarding(context),
     );
   }
 }

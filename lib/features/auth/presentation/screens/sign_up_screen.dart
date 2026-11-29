@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
-import '../widgets/auth_back_button.dart';
-import '../widgets/auth_footer.dart';
-import '../widgets/auth_text_field.dart';
-import '../widgets/google_button.dart';
+import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
+
+import '../../widgets/auth_back_button.dart';
+import '../../widgets/auth_footer.dart';
+import '../../widgets/auth_text_field.dart';
+import '../../widgets/google_button.dart';
 import 'login_screen.dart';
 
 class SignUpScreen extends StatelessWidget {
@@ -50,8 +52,10 @@ class SignUpScreen extends StatelessWidget {
 
               const AuthTextField(label: 'Full Name', hint: 'Enter your name'),
               const SizedBox(height: 16),
+
               const AuthTextField(label: 'Email', hint: 'Enter your Email'),
               const SizedBox(height: 16),
+
               const AuthTextField(
                 label: 'Password',
                 hint: 'Enter your password',
@@ -63,6 +67,7 @@ class SignUpScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+
               const AuthTextField(
                 label: 'Confirm Password',
                 hint: 'Re-enter your password',
@@ -75,9 +80,15 @@ class SignUpScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Later: replace the empty onPressed with the sign up action
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PersonalizationScreen(),
+                    ),
+                  );
+                },
                 child: const Text('Create Account'),
               ),
               const SizedBox(height: 12),
@@ -91,7 +102,7 @@ class SignUpScreen extends StatelessWidget {
                 onActionTap: () => Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (_) => const LoginScreen()),
-                      (route) => false,
+                  (route) => false,
                 ),
               ),
             ],

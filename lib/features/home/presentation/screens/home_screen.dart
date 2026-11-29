@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
-import '../../core/widgets/app_card.dart';
-import '../meal_tracking/models/meal.dart';
-import 'home_widgets.dart';
+import '../../../../core/widgets/dev_navigation_hub.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../meal_tracking/models/meal.dart';
+import '../widgets/home_widgets.dart';
 
 Color _muted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkSecondaryText
-        : AppColors.secondaryText;
+    ? AppColors.darkSecondaryText
+    : AppColors.secondaryText;
 
 const int kGoalKcal = 2200;
 const double kGoalP = 140;
@@ -17,7 +18,9 @@ const double kGoalF = 70;
 const double kGoalWater = 2.5;
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onSeeAllMeals;
+
+  const HomeScreen({super.key, this.onSeeAllMeals});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -118,7 +121,24 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
+
+                  IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DevNavigationHub(),
+                        ),
+                      );
+                    },
+                    tooltip: 'Developer Screens',
+                    icon: Icon(
+                      Icons.developer_mode_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+
                   LangToggle(
                     arabic: arabic,
                     onChanged: (v) => setState(() => arabic = v),
@@ -177,9 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () {
-                      // TODO: افتحي شاشة Meals
-                    },
+                    onTap: widget.onSeeAllMeals,
                     child: const Text(
                       'See all',
                       style: TextStyle(

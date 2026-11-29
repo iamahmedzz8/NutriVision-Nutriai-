@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/meal_timeline.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';

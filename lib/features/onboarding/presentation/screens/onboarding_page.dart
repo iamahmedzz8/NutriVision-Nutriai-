@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
-import '../widgets/onboarding_indicator.dart';
+
+import '../../widgets/onboarding_indicator.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({
@@ -12,6 +13,7 @@ class OnboardingPage extends StatelessWidget {
     required this.subtitle,
     required this.buttonText,
     required this.onPressed,
+    required this.onSkip,
   });
 
   final int index;
@@ -21,6 +23,7 @@ class OnboardingPage extends StatelessWidget {
   final String subtitle;
   final String buttonText;
   final VoidCallback onPressed;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +39,18 @@ class OnboardingPage extends StatelessWidget {
             children: [
               Align(
                 alignment: Alignment.centerRight,
-                child: Text(
-                  'Skip',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: AppColors.secondaryText,
+                child: TextButton(
+                  onPressed: onSkip,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Skip',
+                    style: textTheme.labelLarge?.copyWith(
+                      color: AppColors.secondaryText,
+                    ),
                   ),
                 ),
               ),
@@ -68,10 +79,7 @@ class OnboardingPage extends StatelessWidget {
               const SizedBox(height: 8),
               Text(subtitle, style: textTheme.bodyMedium),
               const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: onPressed,
-                child: Text(buttonText),
-              ),
+              ElevatedButton(onPressed: onPressed, child: Text(buttonText)),
             ],
           ),
         ),

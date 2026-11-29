@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
-import '../widgets/auth_back_button.dart';
-import '../widgets/auth_text_field.dart';
+import '../../widgets/auth_back_button.dart';
+import '../../widgets/auth_text_field.dart';
 import 'login_screen.dart';
 
 

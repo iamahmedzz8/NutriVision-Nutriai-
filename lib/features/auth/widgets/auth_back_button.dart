@@ -7,7 +7,11 @@ class AuthBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Navigator.pop(context),
+      onTap: () {
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+      },
       borderRadius: BorderRadius.circular(12),
       child: Container(
         width: 40,
