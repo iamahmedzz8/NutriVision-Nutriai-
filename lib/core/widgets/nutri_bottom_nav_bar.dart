@@ -127,6 +127,9 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.primary : context.nutriTextSecondary;
+    final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -135,13 +138,17 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (isSelected && selectedEmoji != null)
-              Text(
-                selectedEmoji!,
-                style: const TextStyle(fontSize: 18, height: 1),
-              )
-            else
-              Icon(icon, size: 18, color: color),
+            AnimatedScale(
+              scale: isSelected ? 1.12 : 1,
+              duration: duration,
+              curve: Curves.easeOutBack,
+              child: isSelected && selectedEmoji != null
+                  ? Text(
+                      selectedEmoji!,
+                      style: const TextStyle(fontSize: 18, height: 1),
+                    )
+                  : Icon(icon, size: 18, color: color),
+            ),
             const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,

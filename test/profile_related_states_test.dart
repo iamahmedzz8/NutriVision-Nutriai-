@@ -47,7 +47,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: NutriAiScreen(isLoading: true)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('✦ NutriAI is thinking...'), findsOneWidget);
     expect(
       find.text('Creating your personalized meal plan...'),

@@ -3,6 +3,7 @@ import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/core/widgets/nutri_reveal.dart';
 import 'package:nutrivision/features/goals/view/goals_screen.dart';
 import 'package:nutrivision/features/profile/presentation/screens/notifications_screen.dart';
 import 'package:nutrivision/features/profile/presentation/screens/settings_screen.dart';
@@ -11,7 +12,9 @@ import 'package:nutrivision/features/profile/presentation/widgets/profile_menu_t
 /// The sample profile shown in the design. Replace these values when profile
 /// and progress data become available from the app's data layer.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final bool isActive;
+
+  const ProfileScreen({super.key, this.isActive = true});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -124,137 +127,154 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 35, 18, 24),
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Text(
-                    'A',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ahmed',
-                        style: TextStyle(
-                          color: primaryText,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '23 yrs · Lose fat, keep muscle',
-                        style: TextStyle(color: secondaryText, fontSize: 11.5),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '78kg → 74kg',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 25),
-            Row(
-              children: const [
-                _ProfileStat(
-                  value: '1,980',
-                  label: 'Calories',
-                  color: AppColors.accentOrange,
-                ),
-                _ProfileStat(
-                  value: '132g',
-                  label: 'Protein',
-                  color: AppColors.primary,
-                ),
-                _ProfileStat(value: '86', label: 'Meals'),
-                _ProfileStat(value: '7🔥', label: 'Streak'),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Container(
-              decoration: BoxDecoration(
-                color: context.nutriSurface,
-                borderRadius: BorderRadius.circular(21),
-                boxShadow: context.nutriCardShadow,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Column(
+            NutriReveal(
+              play: widget.isActive,
+              child: Row(
                 children: [
-                  ProfileMenuTile(
-                    icon: '👤',
-                    label: 'Personal Information',
-                    onTap: _showPersonalInformation,
-                  ),
-                  ProfileMenuTile(
-                    icon: '🎯',
-                    label: 'Nutrition Goals',
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const GoalsScreen(),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Text(
+                      'A',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  ProfileMenuTile(
-                    icon: '🥗',
-                    label: 'Preferences',
-                    onTap: () => _showUnavailable('Preferences'),
-                  ),
-                  ProfileMenuTile(
-                    iconData: Icons.favorite_border_rounded,
-                    label: 'Favorites',
-                    onTap: () =>
-                        Navigator.pushNamed(context, AppRoutes.favorites),
-                  ),
-                  ProfileMenuTile(
-                    icon: '🔔',
-                    label: 'Notifications',
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const NotificationsScreen(),
-                      ),
-                    ),
-                  ),
-                  ProfileMenuTile(
-                    icon: '🌐',
-                    label: 'Language',
-                    value: _language,
-                    onTap: _showLanguagePicker,
-                  ),
-                  ProfileMenuTile(
-                    icon: '⚙️',
-                    label: 'Settings',
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const SettingsScreen(),
-                      ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ahmed',
+                          style: TextStyle(
+                            color: primaryText,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          '23 yrs · Lose fat, keep muscle',
+                          style: TextStyle(
+                            color: secondaryText,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '78kg → 74kg',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 25),
+            NutriReveal(
+              play: widget.isActive,
+              start: 0.15,
+              child: Row(
+                children: const [
+                  _ProfileStat(
+                    value: '1,980',
+                    label: 'Calories',
+                    color: AppColors.accentOrange,
+                  ),
+                  _ProfileStat(
+                    value: '132g',
+                    label: 'Protein',
+                    color: AppColors.primary,
+                  ),
+                  _ProfileStat(value: '86', label: 'Meals'),
+                  _ProfileStat(value: '7🔥', label: 'Streak'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            NutriReveal(
+              play: widget.isActive,
+              start: 0.3,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: context.nutriSurface,
+                  borderRadius: BorderRadius.circular(21),
+                  boxShadow: context.nutriCardShadow,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Column(
+                  children: [
+                    ProfileMenuTile(
+                      icon: '👤',
+                      label: 'Personal Information',
+                      onTap: _showPersonalInformation,
+                    ),
+                    ProfileMenuTile(
+                      icon: '🎯',
+                      label: 'Nutrition Goals',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const GoalsScreen(),
+                        ),
+                      ),
+                    ),
+                    ProfileMenuTile(
+                      icon: '🥗',
+                      label: 'Preferences',
+                      onTap: () => _showUnavailable('Preferences'),
+                    ),
+                    ProfileMenuTile(
+                      iconData: Icons.favorite_border_rounded,
+                      label: 'Favorites',
+                      onTap: () =>
+                          Navigator.pushNamed(context, AppRoutes.favorites),
+                    ),
+                    ProfileMenuTile(
+                      icon: '🔔',
+                      label: 'Notifications',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationsScreen(),
+                        ),
+                      ),
+                    ),
+                    ProfileMenuTile(
+                      icon: '🌐',
+                      label: 'Language',
+                      value: _language,
+                      onTap: _showLanguagePicker,
+                    ),
+                    ProfileMenuTile(
+                      icon: '⚙️',
+                      label: 'Settings',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

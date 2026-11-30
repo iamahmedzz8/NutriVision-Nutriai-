@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/app_back_button.dart';
+import 'package:nutrivision/core/widgets/nutri_reveal.dart';
 
 enum _NotificationFilter { all, goals, nutriAi }
 
@@ -53,6 +54,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final visibleItems = _filter == _NotificationFilter.all
         ? _items
         : _items.where((item) => item.category == _filter).toList();
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return Scaffold(
       backgroundColor: context.nutriBackground,
@@ -60,55 +63,75 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
           children: [
-            Row(
-              children: [
-                const AppBackButton(),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Notifications',
-                      style: TextStyle(
-                        color: context.nutriTextPrimary,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
+            NutriReveal(
+              child: Row(
+                children: [
+                  const AppBackButton(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Notifications',
+                        style: TextStyle(
+                          color: context.nutriTextPrimary,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 7,
-              children: [
-                _FilterChip(
-                  label: 'All',
-                  selected: _filter == _NotificationFilter.all,
-                  onTap: () =>
-                      setState(() => _filter = _NotificationFilter.all),
-                ),
-                _FilterChip(
-                  label: 'Goals',
-                  selected: _filter == _NotificationFilter.goals,
-                  onTap: () =>
-                      setState(() => _filter = _NotificationFilter.goals),
-                ),
-                _FilterChip(
-                  label: '✦ NutriAI',
-                  selected: _filter == _NotificationFilter.nutriAi,
-                  onTap: () =>
-                      setState(() => _filter = _NotificationFilter.nutriAi),
-                ),
-              ],
+            NutriReveal(
+              start: 0.1,
+              child: Wrap(
+                spacing: 7,
+                children: [
+                  _FilterChip(
+                    label: 'All',
+                    selected: _filter == _NotificationFilter.all,
+                    onTap: () =>
+                        setState(() => _filter = _NotificationFilter.all),
+                  ),
+                  _FilterChip(
+                    label: 'Goals',
+                    selected: _filter == _NotificationFilter.goals,
+                    onTap: () =>
+                        setState(() => _filter = _NotificationFilter.goals),
+                  ),
+                  _FilterChip(
+                    label: '✦ NutriAI',
+                    selected: _filter == _NotificationFilter.nutriAi,
+                    onTap: () =>
+                        setState(() => _filter = _NotificationFilter.nutriAi),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
-            for (final item in visibleItems) ...[
-              _NotificationCard(item: item),
-              const SizedBox(height: 10),
-            ],
+            NutriReveal(
+              start: 0.2,
+              child: AnimatedSwitcher(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeIn,
+                child: Column(
+                  key: ValueKey(_filter),
+                  children: [
+                    for (final item in visibleItems) ...[
+                      _NotificationCard(item: item),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -138,24 +161,32 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return Material(
-      color: selected ? AppColors.primary : context.nutriSurface,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-          decoration: BoxDecoration(
-            border: selected ? null : Border.all(color: context.nutriBorder),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : context.nutriTextPrimary,
-              fontSize: 12,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      color: Colors.transparent,
+      child: AnimatedContainer(
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : context.nutriSurface,
+          border: selected ? null : Border.all(color: context.nutriBorder),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.white : context.nutriTextPrimary,
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
         ),

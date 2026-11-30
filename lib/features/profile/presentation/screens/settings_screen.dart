@@ -5,6 +5,7 @@ import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
 import 'package:nutrivision/core/widgets/app_back_button.dart';
+import 'package:nutrivision/core/widgets/nutri_reveal.dart';
 import 'package:nutrivision/features/profile/presentation/screens/notifications_screen.dart';
 import 'package:nutrivision/features/profile/presentation/widgets/profile_menu_tile.dart';
 
@@ -127,108 +128,124 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
           children: [
-            Row(
-              children: [
-                const AppBackButton(),
-                const SizedBox(width: 12),
-                Text(
-                  'Settings',
-                  style: TextStyle(
-                    color: context.nutriTextPrimary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _SettingsSection(
-              title: 'Account',
-              children: [
-                ProfileMenuTile(
-                  icon: '✎',
-                  label: 'Edit Profile',
-                  onTap: () => _unavailable('Edit Profile'),
-                ),
-                ProfileMenuTile(
-                  icon: '🔑',
-                  label: 'Change Password',
-                  onTap: () => _unavailable('Change Password'),
-                ),
-              ],
-            ),
-            _SettingsSection(
-              title: 'Preferences',
-              children: [
-                ProfileMenuTile(
-                  icon: '🔔',
-                  label: 'Notifications',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NotificationsScreen(),
+            NutriReveal(
+              child: Row(
+                children: [
+                  const AppBackButton(),
+                  const SizedBox(width: 12),
+                  Text(
+                    'Settings',
+                    style: TextStyle(
+                      color: context.nutriTextPrimary,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-                ProfileMenuTile(
-                  icon: '📏',
-                  label: 'Units',
-                  value: PrefsService.units == 'imperial'
-                      ? 'lb · in'
-                      : 'kg · cm',
-                  onTap: _selectUnits,
-                ),
-                ProfileMenuTile(
-                  icon: '🌐',
-                  label: 'Language',
-                  value: PrefsService.language == 'ar' ? 'العربية' : 'English',
-                  onTap: _selectLanguage,
-                ),
-                ProfileMenuTile(
-                  icon: '🌙',
-                  label: 'Dark Mode',
-                  value: switch (mode) {
-                    ThemeMode.dark => 'On',
-                    ThemeMode.light => 'Off',
-                    ThemeMode.system => 'System',
-                  },
-                  onTap: _selectTheme,
-                ),
-              ],
+                ],
+              ),
             ),
-            _SettingsSection(
-              title: 'Privacy & Security',
-              children: [
-                ProfileMenuTile(
-                  icon: '🛡️',
-                  label: 'Privacy Policy',
-                  onTap: () => _unavailable('Privacy Policy'),
-                ),
-                ProfileMenuTile(
-                  icon: '🔒',
-                  label: 'Security',
-                  onTap: () => _unavailable('Security'),
-                ),
-              ],
-            ),
-            _SettingsSection(
-              title: 'Support',
-              children: [
-                ProfileMenuTile(
-                  icon: '❔',
-                  label: 'Help Center',
-                  onTap: () => _unavailable('Help Center'),
-                ),
-                ProfileMenuTile(
-                  icon: 'ℹ️',
-                  label: 'About NutriVision',
-                  onTap: () => showAboutDialog(
-                    context: context,
-                    applicationName: 'NutriVision',
-                    applicationVersion: '1.0.0',
+            const SizedBox(height: 8),
+            NutriReveal(
+              start: 0.1,
+              child: _SettingsSection(
+                title: 'Account',
+                children: [
+                  ProfileMenuTile(
+                    icon: '✎',
+                    label: 'Edit Profile',
+                    onTap: () => _unavailable('Edit Profile'),
                   ),
-                ),
-              ],
+                  ProfileMenuTile(
+                    icon: '🔑',
+                    label: 'Change Password',
+                    onTap: () => _unavailable('Change Password'),
+                  ),
+                ],
+              ),
+            ),
+            NutriReveal(
+              start: 0.2,
+              child: _SettingsSection(
+                title: 'Preferences',
+                children: [
+                  ProfileMenuTile(
+                    icon: '🔔',
+                    label: 'Notifications',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const NotificationsScreen(),
+                      ),
+                    ),
+                  ),
+                  ProfileMenuTile(
+                    icon: '📏',
+                    label: 'Units',
+                    value: PrefsService.units == 'imperial'
+                        ? 'lb · in'
+                        : 'kg · cm',
+                    onTap: _selectUnits,
+                  ),
+                  ProfileMenuTile(
+                    icon: '🌐',
+                    label: 'Language',
+                    value: PrefsService.language == 'ar'
+                        ? 'العربية'
+                        : 'English',
+                    onTap: _selectLanguage,
+                  ),
+                  ProfileMenuTile(
+                    icon: '🌙',
+                    label: 'Dark Mode',
+                    value: switch (mode) {
+                      ThemeMode.dark => 'On',
+                      ThemeMode.light => 'Off',
+                      ThemeMode.system => 'System',
+                    },
+                    onTap: _selectTheme,
+                  ),
+                ],
+              ),
+            ),
+            NutriReveal(
+              start: 0.3,
+              child: _SettingsSection(
+                title: 'Privacy & Security',
+                children: [
+                  ProfileMenuTile(
+                    icon: '🛡️',
+                    label: 'Privacy Policy',
+                    onTap: () => _unavailable('Privacy Policy'),
+                  ),
+                  ProfileMenuTile(
+                    icon: '🔒',
+                    label: 'Security',
+                    onTap: () => _unavailable('Security'),
+                  ),
+                ],
+              ),
+            ),
+            NutriReveal(
+              start: 0.4,
+              child: _SettingsSection(
+                title: 'Support',
+                children: [
+                  ProfileMenuTile(
+                    icon: '❔',
+                    label: 'Help Center',
+                    onTap: () => _unavailable('Help Center'),
+                  ),
+                  ProfileMenuTile(
+                    icon: 'ℹ️',
+                    label: 'About NutriVision',
+                    onTap: () => showAboutDialog(
+                      context: context,
+                      applicationName: 'NutriVision',
+                      applicationVersion: '1.0.0',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -21,7 +21,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     const MealHistoryScreen(),
     const NutriAiScreen(),
     const ProgressScreen(),
-    const ProfileScreen(),
   ];
 
   void _onTabSelected(NutriNavTab tab) {
@@ -33,7 +32,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _activeTab.index, children: _screens),
+      body: IndexedStack(
+        index: _activeTab.index,
+        children: [
+          ..._screens,
+          ProfileScreen(isActive: _activeTab == NutriNavTab.profile),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
