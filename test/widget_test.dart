@@ -13,8 +13,11 @@ void main() {
     await PrefsService.init();
 
     await tester.pumpWidget(const NutriVisionApp());
-    await tester.pumpAndSettle();
 
-    expect(find.text('NutriVision'), findsOneWidget);
+    expect(find.text('Nutriai'), findsOneWidget);
+    expect(find.text('Smart Nutrition. Powered by AI.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
   });
 }
