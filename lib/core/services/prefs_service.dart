@@ -12,6 +12,7 @@ class PrefsService {
   static const String _kSavedEmail = 'nutrivision_saved_email';
   static const String _kThemeMode = 'nutrivision_theme_mode';
   static const String _kLanguage = 'nutrivision_language';
+  static const String _kUnits = 'nutrivision_units';
 
   static SharedPreferences? _prefs;
 
@@ -36,6 +37,11 @@ class PrefsService {
     await _instance.setString(_kLanguage, value);
     await _instance.setBool(_kLanguageSelected, true);
   }
+
+  static String get units => _instance.getString(_kUnits) ?? 'metric';
+
+  static Future<void> setUnits(String value) =>
+      _instance.setString(_kUnits, value);
 
   static bool get isLanguageSelected =>
       _instance.getBool(_kLanguageSelected) ?? false;
