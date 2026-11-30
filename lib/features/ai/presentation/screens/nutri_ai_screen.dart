@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/features/ai/presentation/widgets/nutri_ai_planning_state.dart';
 
 import 'ai_meal_plan_screen.dart';
 import 'ai_recommendations_screen.dart';
@@ -31,7 +33,9 @@ class MealSuggestion {
 }
 
 class NutriAiScreen extends StatefulWidget {
-  const NutriAiScreen({super.key});
+  final bool isLoading;
+
+  const NutriAiScreen({super.key, this.isLoading = false});
 
   @override
   State<NutriAiScreen> createState() => _NutriAiScreenState();
@@ -105,6 +109,13 @@ class _NutriAiScreenState extends State<NutriAiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.isLoading) {
+      return Scaffold(
+        backgroundColor: context.nutriBackground,
+        body: const SafeArea(child: NutriAiPlanningState()),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(

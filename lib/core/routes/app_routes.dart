@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/widgets/dev_navigation_hub.dart';
+import 'package:nutrivision/core/widgets/nutri_offline_screen.dart';
 import 'package:nutrivision/features/favorites/domain/entities/favorite_item_entity.dart';
 import 'package:nutrivision/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
@@ -54,6 +55,7 @@ class AppRoutes {
   static const String mealDetails = '/meal-details';
   static const String recipeDetails = '/recipe-details';
   static const String favorites = '/favorites';
+  static const String offline = '/offline';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -101,6 +103,11 @@ class AppRoutes {
           builder: (_) => FavoritesScreen(
             initialTab: args?.initialTab ?? FavoriteType.food,
           ),
+        );
+      case offline:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const NutriOfflineScreen(),
         );
       default:
         return MaterialPageRoute<void>(

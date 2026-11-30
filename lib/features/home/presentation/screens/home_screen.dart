@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/routes/app_routes.dart';
 
 import '../../../../core/widgets/dev_navigation_hub.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../meal_tracking/models/meal.dart';
 import '../widgets/home_widgets.dart';
+import '../widgets/no_meals_state.dart';
 
 Color _muted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
@@ -19,8 +20,9 @@ const double kGoalWater = 2.5;
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onSeeAllMeals;
+  final List<Meal>? initialMeals;
 
-  const HomeScreen({super.key, this.onSeeAllMeals});
+  const HomeScreen({super.key, this.onSeeAllMeals, this.initialMeals});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -30,38 +32,40 @@ class _HomeScreenState extends State<HomeScreen> {
   bool arabic = false;
   final String userName = 'Ahmed';
 
-  final List<Meal> meals = [
-    Meal(
-      type: 'Breakfast',
-      icon: '🥣',
-      name: 'Protein Oatmeal',
-      time: '8:15',
-      kcal: 420,
-      protein: 32,
-      carbs: 45,
-      fat: 11,
-    ),
-    Meal(
-      type: 'Lunch',
-      icon: '🍗',
-      name: 'Grilled Chicken Bowl',
-      time: '1:30',
-      kcal: 650,
-      protein: 55,
-      carbs: 60,
-      fat: 18,
-    ),
-    Meal(
-      type: 'Dinner',
-      icon: '🐟',
-      name: 'Tuna Potato Bowl',
-      time: '8:00',
-      kcal: 480,
-      protein: 45,
-      carbs: 15,
-      fat: 13,
-    ),
-  ];
+  late final List<Meal> meals =
+      widget.initialMeals ??
+      [
+        Meal(
+          type: 'Breakfast',
+          icon: '🥣',
+          name: 'Protein Oatmeal',
+          time: '8:15',
+          kcal: 420,
+          protein: 32,
+          carbs: 45,
+          fat: 11,
+        ),
+        Meal(
+          type: 'Lunch',
+          icon: '🍗',
+          name: 'Grilled Chicken Bowl',
+          time: '1:30',
+          kcal: 650,
+          protein: 55,
+          carbs: 60,
+          fat: 18,
+        ),
+        Meal(
+          type: 'Dinner',
+          icon: '🐟',
+          name: 'Tuna Potato Bowl',
+          time: '8:00',
+          kcal: 480,
+          protein: 45,
+          carbs: 15,
+          fat: 13,
+        ),
+      ];
 
   double water = 1.6;
 
@@ -83,6 +87,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final ink = theme.textTheme.bodyLarge?.color ?? AppColors.lightText;
     final muted = _muted(context);
+
+    if (meals.isEmpty) {
+      return Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: SafeArea(
+          child: NoMealsState(
+            onAddMeal: () => Navigator.pushNamed(context, AppRoutes.searchFood),
+          ),
+        ),
+      );
+    }
 
     final kcal = meals.fold<int>(0, (a, m) => a + m.kcal);
     final prot = meals.fold<double>(0, (a, m) => a + m.protein);
@@ -211,18 +226,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               const SizedBox(height: 12),
-
-              if (meals.isEmpty)
-                AppCard(
-                  padding: const EdgeInsets.all(22),
-                  child: Center(
-                    child: Text(
-                      'No meals yet. Add your first meal.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: muted, fontSize: 14),
-                    ),
-                  ),
-                ),
 
               for (final m in meals) ...[
                 MealTile(meal: m),

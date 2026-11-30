@@ -6,6 +6,7 @@ import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
 import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
 import 'package:nutrivision/core/widgets/nutri_card.dart';
+import 'package:nutrivision/core/widgets/nutri_offline_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/ai_meal_plan_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/ai_recommendations_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
@@ -14,12 +15,15 @@ import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart
 import 'package:nutrivision/features/auth/presentation/screens/sign_up_screen.dart';
 import 'package:nutrivision/features/goals/view/goals_screen.dart';
 import 'package:nutrivision/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:nutrivision/features/home/presentation/screens/home_screen.dart';
 import 'package:nutrivision/features/language/presentation/screens/language.dart';
 import 'package:nutrivision/features/meal_history/view/meal_history_screen.dart';
 import 'package:nutrivision/features/meal_tracking/presentation/screens/add_meal_screen.dart';
 import 'package:nutrivision/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/features/progress/view/progress_screen.dart';
+import 'package:nutrivision/features/profile/presentation/screens/notifications_screen.dart';
+import 'package:nutrivision/features/profile/presentation/screens/settings_screen.dart';
 
 class _DevDestination {
   final String section;
@@ -54,6 +58,34 @@ class DevNavigationHub extends StatelessWidget {
       ),
       _DevDestination(
         section: 'Main App',
+        emoji: '⚙️',
+        title: 'Settings',
+        subtitle: 'Account and app preferences',
+        screen: const SettingsScreen(),
+      ),
+      _DevDestination(
+        section: 'Main App',
+        emoji: '🔔',
+        title: 'Notifications',
+        subtitle: 'Goal and NutriAI updates',
+        screen: const NotificationsScreen(),
+      ),
+      _DevDestination(
+        section: 'Main App',
+        emoji: '🍽️',
+        title: 'No Meals State',
+        subtitle: 'Preview the empty meal view',
+        screen: const HomeScreen(initialMeals: []),
+      ),
+      _DevDestination(
+        section: 'Main App',
+        emoji: '📡',
+        title: 'Offline State',
+        subtitle: 'Preview the connection error view',
+        screen: const NutriOfflineScreen(),
+      ),
+      _DevDestination(
+        section: 'Main App',
         emoji: '🥗',
         title: 'Meal History',
         subtitle: 'Browse your tracked meals',
@@ -79,6 +111,13 @@ class DevNavigationHub extends StatelessWidget {
         title: 'NutriAI',
         subtitle: 'Nutrition assistant chat',
         screen: const NutriAiScreen(),
+      ),
+      _DevDestination(
+        section: 'AI',
+        emoji: '⏳',
+        title: 'NutriAI Loading State',
+        subtitle: 'Preview the meal plan skeleton',
+        screen: const NutriAiScreen(isLoading: true),
       ),
       _DevDestination(
         section: 'AI',

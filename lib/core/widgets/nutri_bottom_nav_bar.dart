@@ -96,6 +96,7 @@ class NutriBottomNavBar extends StatelessWidget {
             child: Center(
               child: _NavItem(
                 icon: Icons.person_outline_rounded,
+                selectedEmoji: '😊',
                 label: 'Profile',
                 isSelected: activeTab == NutriNavTab.profile,
                 onTap: () => onTabSelected(NutriNavTab.profile),
@@ -110,12 +111,14 @@ class NutriBottomNavBar extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   final IconData icon;
+  final String? selectedEmoji;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
+    this.selectedEmoji,
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -124,6 +127,9 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isSelected ? AppColors.primary : context.nutriTextSecondary;
+    final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
@@ -132,14 +138,29 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: color),
+            AnimatedScale(
+              scale: isSelected ? 1.12 : 1,
+              duration: duration,
+              curve: Curves.easeOutBack,
+              child: isSelected && selectedEmoji != null
+                  ? Text(
+                      selectedEmoji!,
+                      style: const TextStyle(fontSize: 18, height: 1),
+                    )
+                  : Icon(icon, size: 18, color: color),
+            ),
             const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                ),
               ),
             ),
           ],
