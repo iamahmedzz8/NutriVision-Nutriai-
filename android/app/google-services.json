@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "913908955172",
+    "project_id": "nutrivision-12859",
+    "storage_bucket": "nutrivision-12859.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:913908955172:android:1c222b3d3f96cf4a5a00b1",
+        "android_client_info": {
+          "package_name": "com.ahmedislam.nutrivision"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "913908955172-63lvej88h4m1sibh4rttd3klg2cksm83.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ahmedislam.nutrivision",
+            "certificate_hash": "69097049c159c29a5d1b0fe5b12bc0f5bbaf0e94"
+          }
+        },
+        {
+          "client_id": "913908955172-cp5i7b2r3rphea8m7m9ulov8hjvrbpp0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDH3gWl3sEuRXw78aWUTus0p5bd23Kf4n0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "913908955172-cp5i7b2r3rphea8m7m9ulov8hjvrbpp0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

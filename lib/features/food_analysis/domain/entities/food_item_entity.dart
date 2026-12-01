@@ -1,4 +1,12 @@
+
 enum FoodSortBy { calories, protein, carbs, fat }
+
+enum FoodSource {
+  mock,
+  usda,
+  openFoodFacts,
+  manual,
+}
 
 class FoodItemEntity {
   final String id;
@@ -16,6 +24,11 @@ class FoodItemEntity {
   final double fiberPer100g;
   final double sugarPer100g;
 
+  final FoodSource source;
+  final String? externalId;
+  final String? imageUrl;
+  final String? barcode;
+
   const FoodItemEntity({
     required this.id,
     required this.name,
@@ -31,23 +44,52 @@ class FoodItemEntity {
     required this.fatPer100g,
     this.fiberPer100g = 0,
     this.sugarPer100g = 0,
-  }) : detailServingGrams = detailServingGrams ?? defaultServingGrams;
+    this.source = FoodSource.mock,
+    this.externalId,
+    this.imageUrl,
+    this.barcode,
+  }) : detailServingGrams =
+      detailServingGrams ?? defaultServingGrams;
+
+  double exactCaloriesForGrams(double grams) =>
+      (caloriesPer100g * grams) / 100;
+
+  double exactProteinForGrams(double grams) =>
+      (proteinPer100g * grams) / 100;
+
+  double exactCarbsForGrams(double grams) =>
+      (carbsPer100g * grams) / 100;
+
+  double exactFatForGrams(double grams) =>
+      (fatPer100g * grams) / 100;
 
   int caloriesForGrams(double grams) =>
-      ((caloriesPer100g * grams) / 100).round();
+      exactCaloriesForGrams(grams).round();
 
-  int proteinForGrams(double grams) => ((proteinPer100g * grams) / 100).round();
+  int proteinForGrams(double grams) =>
+      exactProteinForGrams(grams).round();
 
-  int carbsForGrams(double grams) => ((carbsPer100g * grams) / 100).round();
+  int carbsForGrams(double grams) =>
+      exactCarbsForGrams(grams).round();
 
-  int fatForGrams(double grams) => ((fatPer100g * grams) / 100).round();
+  int fatForGrams(double grams) =>
+      exactFatForGrams(grams).round();
 
-  int fiberForGrams(double grams) => ((fiberPer100g * grams) / 100).round();
+  int fiberForGrams(double grams) =>
+      ((fiberPer100g * grams) / 100).round();
 
-  int sugarForGrams(double grams) => ((sugarPer100g * grams) / 100).round();
+  int sugarForGrams(double grams) =>
+      ((sugarPer100g * grams) / 100).round();
 
-  int get defaultCalories => caloriesForGrams(defaultServingGrams);
-  int get defaultProtein => proteinForGrams(defaultServingGrams);
-  int get defaultCarbs => carbsForGrams(defaultServingGrams);
-  int get defaultFat => fatForGrams(defaultServingGrams);
+  int get defaultCalories =>
+      caloriesForGrams(defaultServingGrams);
+
+  int get defaultProtein =>
+      proteinForGrams(defaultServingGrams);
+
+  int get defaultCarbs =>
+      carbsForGrams(defaultServingGrams);
+
+  int get defaultFat =>
+      fatForGrams(defaultServingGrams);
 }
