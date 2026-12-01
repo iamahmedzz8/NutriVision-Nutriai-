@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, create, update: if isOwner(userId);
+
+      match /{collection}/{documentId} {
+        allow read, write: if isOwner(userId)
+          && collection in [
+            'meals',
+            'goals',
+            'weight_logs',
+            'hydration',
+            'favorites',
+            'settings',
+            'meal_plans'
+          ];
+      }
+    }
+  }
+}

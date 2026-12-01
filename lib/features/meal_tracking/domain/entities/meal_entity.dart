@@ -4,14 +4,35 @@ class MealFoodItemEntity {
   final FoodItemEntity food;
   final double servingGrams;
 
-  const MealFoodItemEntity({required this.food, required this.servingGrams});
+  const MealFoodItemEntity({
+    required this.food,
+    required this.servingGrams,
+  });
 
-  int get calories => food.caloriesForGrams(servingGrams);
-  int get proteinGrams => food.proteinForGrams(servingGrams);
-  int get carbsGrams => food.carbsForGrams(servingGrams);
-  int get fatGrams => food.fatForGrams(servingGrams);
+  double get exactCalories =>
+      food.exactCaloriesForGrams(servingGrams);
 
-  MealFoodItemEntity copyWith({FoodItemEntity? food, double? servingGrams}) {
+  double get exactProtein =>
+      food.exactProteinForGrams(servingGrams);
+
+  double get exactCarbs =>
+      food.exactCarbsForGrams(servingGrams);
+
+  double get exactFat =>
+      food.exactFatForGrams(servingGrams);
+
+  int get calories => exactCalories.round();
+
+  int get proteinGrams => exactProtein.round();
+
+  int get carbsGrams => exactCarbs.round();
+
+  int get fatGrams => exactFat.round();
+
+  MealFoodItemEntity copyWith({
+    FoodItemEntity? food,
+    double? servingGrams,
+  }) {
     return MealFoodItemEntity(
       food: food ?? this.food,
       servingGrams: servingGrams ?? this.servingGrams,
@@ -27,6 +48,10 @@ class MealEntity {
   final String emoji;
   final List<MealFoodItemEntity> items;
 
+  final DateTime? loggedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
   const MealEntity({
     required this.id,
     required this.name,
@@ -34,18 +59,43 @@ class MealEntity {
     required this.timeLabel,
     required this.emoji,
     required this.items,
+    this.loggedAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  int get totalCalories =>
-      items.fold<int>(0, (sum, item) => sum + item.calories);
+  double get exactTotalCalories => items.fold<double>(
+    0,
+        (sum, item) => sum + item.exactCalories,
+  );
 
-  int get totalProtein =>
-      items.fold<int>(0, (sum, item) => sum + item.proteinGrams);
+  double get exactTotalProtein => items.fold<double>(
+    0,
+        (sum, item) => sum + item.exactProtein,
+  );
 
-  int get totalCarbs =>
-      items.fold<int>(0, (sum, item) => sum + item.carbsGrams);
+  double get exactTotalCarbs => items.fold<double>(
+    0,
+        (sum, item) => sum + item.exactCarbs,
+  );
 
-  int get totalFat => items.fold<int>(0, (sum, item) => sum + item.fatGrams);
+  double get exactTotalFat => items.fold<double>(
+    0,
+        (sum, item) => sum + item.exactFat,
+  );
+
+  int get totalCalories => exactTotalCalories.round();
+
+  int get totalProtein => exactTotalProtein.round();
+
+  int get totalCarbs => exactTotalCarbs.round();
+
+  int get totalFat => exactTotalFat.round();
+
+  double get totalServingGrams => items.fold<double>(
+    0,
+        (sum, item) => sum + item.servingGrams,
+  );
 
   MealEntity copyWith({
     String? id,
@@ -54,6 +104,9 @@ class MealEntity {
     String? timeLabel,
     String? emoji,
     List<MealFoodItemEntity>? items,
+    DateTime? loggedAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
     return MealEntity(
       id: id ?? this.id,
@@ -62,6 +115,9 @@ class MealEntity {
       timeLabel: timeLabel ?? this.timeLabel,
       emoji: emoji ?? this.emoji,
       items: items ?? this.items,
+      loggedAt: loggedAt ?? this.loggedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

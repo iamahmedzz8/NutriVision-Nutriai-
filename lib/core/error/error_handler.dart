@@ -1,12 +1,22 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:nutrivision/core/error/failure.dart';
 
 class ErrorHandler implements Exception {
   final Failure failure;
 
-  ErrorHandler.handle(Object error) : failure = _handleError(error);
+  ErrorHandler.handle(Object error)
+      : failure = _handleError(error);
 
   static Failure _handleError(Object error) {
+    if (error is ErrorHandler) {
+      return error.failure;
+    }
+
+    if (error is FirebaseException) {
+      return _handleFirebaseError(error);
+    }
+
     if (error is! DioException) {
       return DataSource.customDefault.getFailure();
     }
@@ -19,6 +29,7 @@ class ErrorHandler implements Exception {
         return DataSource.sendTimeout.getFailure();
 
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         return DataSource.receiveTimeout.getFailure();
 
       case DioExceptionType.connectionError:
@@ -29,7 +40,6 @@ class ErrorHandler implements Exception {
 
       case DioExceptionType.badCertificate:
       case DioExceptionType.unknown:
-      case DioExceptionType.transformTimeout:
         return DataSource.customDefault.getFailure();
 
       case DioExceptionType.badResponse:
@@ -37,27 +47,19 @@ class ErrorHandler implements Exception {
     }
   }
 
-  static Failure _handleResponseError(Response<dynamic>? response) {
+  static Failure _handleResponseError(
+      Response<dynamic>? response,
+      ) {
     final statusCode = response?.statusCode;
-    final serverMessage = _extractMessage(response?.data);
-
     final defaultFailure = _failureForStatusCode(statusCode);
 
     return Failure(
-      code: statusCode ?? ResponseCode.customDefault,
-      message: serverMessage ?? defaultFailure.message,
+      code: statusCode ?? defaultFailure.code,
+      message: defaultFailure.message,
     );
   }
 
   static Failure _failureForStatusCode(int? statusCode) {
-    if (statusCode == null) {
-      return DataSource.customDefault.getFailure();
-    }
-
-    if (statusCode >= 500) {
-      return DataSource.internalServerError.getFailure();
-    }
-
     switch (statusCode) {
       case 400:
       case 422:
@@ -72,28 +74,111 @@ class ErrorHandler implements Exception {
       case 404:
         return DataSource.notFound.getFailure();
 
+      case 408:
+        return DataSource.receiveTimeout.getFailure();
+
+      case 429:
+        return DataSource.tooManyRequests.getFailure();
+
+      case 503:
+        return DataSource.serviceUnavailable.getFailure();
+
+      default:
+        if (statusCode != null && statusCode >= 500) {
+          return DataSource.internalServerError.getFailure();
+        }
+
+        return DataSource.customDefault.getFailure();
+    }
+  }
+
+  static Failure _handleFirebaseError(
+      FirebaseException error,
+      ) {
+    switch (error.code) {
+      case 'invalid-email':
+        return Failure(
+          code: 400,
+          message: 'Please enter a valid email address.',
+        );
+
+      case 'user-not-found':
+      case 'wrong-password':
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+        return Failure(
+          code: 401,
+          message: 'Invalid email or password.',
+        );
+
+      case 'email-already-in-use':
+        return Failure(
+          code: 409,
+          message: 'Unable to create an account with this email.',
+        );
+
+      case 'weak-password':
+        return Failure(
+          code: 400,
+          message: 'Please choose a stronger password.',
+        );
+
+      case 'user-disabled':
+        return Failure(
+          code: 403,
+          message: 'This account has been disabled.',
+        );
+
+      case 'operation-not-allowed':
+        return Failure(
+          code: 403,
+          message: 'This authentication method is unavailable.',
+        );
+
+      case 'account-exists-with-different-credential':
+        return Failure(
+          code: 409,
+          message: 'Please sign in using your original sign-in method.',
+        );
+
+      case 'requires-recent-login':
+        return Failure(
+          code: 401,
+          message: 'Please sign in again to continue.',
+        );
+
+      case 'permission-denied':
+        return DataSource.forbidden.getFailure();
+
+      case 'unauthenticated':
+        return DataSource.unAuthorised.getFailure();
+
+      case 'not-found':
+        return DataSource.notFound.getFailure();
+
+      case 'network-request-failed':
+        return DataSource.noInternetConnection.getFailure();
+
+      case 'too-many-requests':
+      case 'resource-exhausted':
+        return DataSource.tooManyRequests.getFailure();
+
+      case 'unavailable':
+        return DataSource.serviceUnavailable.getFailure();
+
+      case 'deadline-exceeded':
+        return DataSource.receiveTimeout.getFailure();
+
+      case 'cancelled':
+        return DataSource.cancel.getFailure();
+
       default:
         return DataSource.customDefault.getFailure();
     }
   }
 
-  static String? _extractMessage(dynamic data) {
-    if (data is Map) {
-      for (final key in ['message', 'title', 'detail']) {
-        final value = data[key];
-
-        if (value is String && value.trim().isNotEmpty) {
-          return value.trim();
-        }
-      }
-    }
-
-    if (data is String && data.trim().isNotEmpty) {
-      return data.trim();
-    }
-
-    return null;
-  }
+  @override
+  String toString() => failure.message;
 }
 
 enum DataSource {
@@ -102,6 +187,8 @@ enum DataSource {
   unAuthorised,
   notFound,
   internalServerError,
+  tooManyRequests,
+  serviceUnavailable,
   connectTimeout,
   cancel,
   receiveTimeout,
@@ -141,6 +228,18 @@ extension DataSourceExtension on DataSource {
         return Failure(
           code: ResponseCode.internalServerError,
           message: ResponseMessage.internalServerError,
+        );
+
+      case DataSource.tooManyRequests:
+        return Failure(
+          code: ResponseCode.tooManyRequests,
+          message: ResponseMessage.tooManyRequests,
+        );
+
+      case DataSource.serviceUnavailable:
+        return Failure(
+          code: ResponseCode.serviceUnavailable,
+          message: ResponseMessage.serviceUnavailable,
         );
 
       case DataSource.connectTimeout:
@@ -187,7 +286,9 @@ class ResponseCode {
   static const int unAuthorised = 401;
   static const int forbidden = 403;
   static const int notFound = 404;
+  static const int tooManyRequests = 429;
   static const int internalServerError = 500;
+  static const int serviceUnavailable = 503;
 
   static const int connectTimeout = -1;
   static const int cancel = -2;
@@ -198,16 +299,42 @@ class ResponseCode {
 }
 
 class ResponseMessage {
-  static const String badRequest = 'Bad Request';
-  static const String unAuthorised = 'Unauthorized';
-  static const String forbidden = 'Forbidden';
-  static const String notFound = 'Not Found';
-  static const String internalServerError = 'Server Error';
+  static const String badRequest =
+      'Invalid request. Please try again.';
 
-  static const String connectTimeout = 'Connection Timeout';
-  static const String cancel = 'Request Canceled';
-  static const String receiveTimeout = 'Receive Timeout';
-  static const String sendTimeout = 'Send Timeout';
-  static const String noInternetConnection = 'No Internet Connection';
-  static const String customDefault = 'Something went wrong';
+  static const String unAuthorised =
+      'Authentication required. Please sign in.';
+
+  static const String forbidden =
+      'You do not have permission to perform this action.';
+
+  static const String notFound =
+      'The requested resource was not found.';
+
+  static const String tooManyRequests =
+      'Usage limit reached. Please try again later.';
+
+  static const String internalServerError =
+      'Server error. Please try again later.';
+
+  static const String serviceUnavailable =
+      'Service temporarily unavailable. Please try again later.';
+
+  static const String connectTimeout =
+      'Connection timeout. Please try again.';
+
+  static const String cancel =
+      'Request canceled.';
+
+  static const String receiveTimeout =
+      'Response timeout. Please try again.';
+
+  static const String sendTimeout =
+      'Request timeout. Please try again.';
+
+  static const String noInternetConnection =
+      'Unable to connect. Please check your internet connection.';
+
+  static const String customDefault =
+      'Something went wrong. Please try again.';
 }
