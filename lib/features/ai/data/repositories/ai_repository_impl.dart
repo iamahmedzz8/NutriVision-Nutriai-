@@ -1,20 +1,20 @@
 
-import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
 class AiRepositoryImpl implements AiRepository {
-  final AiDemoDataSource _demoDataSource;
+  final AiDataSource _dataSource;
 
-  AiRepositoryImpl(this._demoDataSource);
+  AiRepositoryImpl(this._dataSource);
 
   @override
   Future<MealPlanEntity> generateMealPlan({required String prompt}) async {
     if (prompt.trim().isEmpty) {
       throw ArgumentError('prompt is empty');
     }
-    return _demoDataSource.generateMealPlan(prompt: prompt);
+    return _dataSource.generateMealPlan(prompt: prompt);
   }
 
   @override
@@ -22,7 +22,7 @@ class AiRepositoryImpl implements AiRepository {
     if (message.trim().isEmpty) {
       throw ArgumentError('message is empty');
     }
-    return _demoDataSource.sendMessage(message: message);
+    return _dataSource.sendMessage(message: message);
   }
 
   @override
@@ -32,7 +32,7 @@ class AiRepositoryImpl implements AiRepository {
     if (prompt.trim().isEmpty) {
       throw ArgumentError('prompt is empty');
     }
-    return _demoDataSource.getRecommendations(prompt: prompt);
+    return _dataSource.getRecommendations(prompt: prompt);
   }
 
   @override
@@ -41,7 +41,7 @@ class AiRepositoryImpl implements AiRepository {
     required String mealType,
     required List<String> currentFoodNames,
   }) {
-    return _demoDataSource.swapMeal(
+    return _dataSource.swapMeal(
       planId: planId,
       mealType: mealType,
       currentFoodNames: currentFoodNames,

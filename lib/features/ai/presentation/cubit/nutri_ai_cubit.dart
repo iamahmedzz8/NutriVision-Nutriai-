@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 
@@ -12,6 +13,8 @@ import 'nutri_ai_state.dart';
 class NutriAiCubit extends Cubit<NutriAiState> {
   final AiRepository _repository;
   final UpdateMealUseCase _updateMealUseCase;
+
+  /// Round-robin cursor for "Swap Meal": each press swaps the next slot.
   int _swapCursor = 0;
 
   NutriAiCubit(this._repository, this._updateMealUseCase)
@@ -41,7 +44,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
           ChatMessage(text: reply, isUser: false),
         ],
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] sendMessage failed: $error');
+      debugPrint('$stack');
       emit(state.copyWith(
         status: NutriAiStatus.failure,
         errorMessage: 'Could not get a reply. Try again.',
@@ -66,7 +71,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
           ChatMessage(text: reply, isUser: false),
         ],
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] retry failed: $error');
+      debugPrint('$stack');
       emit(state.copyWith(
         status: NutriAiStatus.failure,
         errorMessage: 'Could not get a reply. Try again.',
@@ -88,7 +95,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
         plan: plan,
         planSaved: false,
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] generatePlan failed: $error');
+      debugPrint('$stack');
       emit(state.copyWith(
         status: NutriAiStatus.failure,
         errorMessage: 'Could not generate a plan. Try again.',
@@ -108,7 +117,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
         status: NutriAiStatus.success,
         recommendations: items,
       ));
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] loadRecommendations failed: $error');
+      debugPrint('$stack');
       emit(state.copyWith(
         status: NutriAiStatus.failure,
         errorMessage: 'Could not load recommendations. Try again.',
@@ -116,6 +127,7 @@ class NutriAiCubit extends Cubit<NutriAiState> {
     }
   }
 
+  /// Moves one recommendation to the end of the list (cycles through them).
   void swapRecommendation(String recipeId) {
     final list = List<RecipeEntity>.from(state.recommendations);
     final index = list.indexWhere((r) => r.id == recipeId);
@@ -124,6 +136,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
     list.add(list.removeAt(index));
     emit(state.copyWith(recommendations: list));
   }
+
+  /// Same chain as RecipeDetailsCubit: UpdateMealUseCase.addRecipeToMealPlan.
+  /// Returns the planned meal, or null if it failed or one add is running.
   Future<MealEntity?> addRecommendationToMealPlan(RecipeEntity recipe) async {
     if (state.addingRecipeId != null) return null;
 
@@ -133,7 +148,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
       final meal = await _updateMealUseCase.addRecipeToMealPlan(recipe);
       if (!isClosed) emit(state.copyWith(clearAdding: true));
       return meal;
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] addRecommendationToMealPlan failed: $error');
+      debugPrint('$stack');
       if (!isClosed) emit(state.copyWith(clearAdding: true));
       return null;
     }
@@ -181,6 +198,10 @@ class NutriAiCubit extends Cubit<NutriAiState> {
       servingGrams: grams,
     );
   }
+
+  /// Replaces the next meal of the shown day with another one from the
+  /// datasource. Returns the new meal, or null when it failed or the demo data
+  /// has no alternative for that slot.
   Future<PlannedMeal?> swapNextMeal() async {
     final plan = state.plan;
     if (plan == null || plan.days.isEmpty || state.swappingMeal) return null;
@@ -218,11 +239,17 @@ class NutriAiCubit extends Cubit<NutriAiState> {
       ));
 
       return replacement;
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] swapNextMeal failed: $error');
+      debugPrint('$stack');
       if (!isClosed) emit(state.copyWith(clearSwapping: true));
       return null;
     }
   }
+
+  /// Saves every planned meal of the plan as a planned meal (not consumed).
+  /// Ids are deterministic, so saving again overwrites instead of duplicating.
+  /// Returns how many meals were stored (0 on failure).
   Future<int> savePlan() async {
     final plan = state.plan;
     if (plan == null || plan.days.isEmpty) return 0;
@@ -250,7 +277,9 @@ class NutriAiCubit extends Cubit<NutriAiState> {
         emit(state.copyWith(clearSaving: true, planSaved: true));
       }
       return saved;
-    } catch (_) {
+    } catch (error, stack) {
+      debugPrint('[NutriAI] savePlan failed: $error');
+      debugPrint('$stack');
       if (!isClosed) emit(state.copyWith(clearSaving: true));
       return 0;
     }

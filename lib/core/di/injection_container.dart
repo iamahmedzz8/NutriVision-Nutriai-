@@ -46,6 +46,8 @@ import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart
 import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_firebase_datasource.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -190,9 +192,13 @@ Future<void> initServiceLocator() async {
       mockDataSource: sl<RecipeMockDataSource>(),
     ),
   );
-  sl.registerLazySingleton<AiRepository>(
-        () => AiRepositoryImpl(sl<AiDemoDataSource>()),
+  sl.registerLazySingleton<AiDataSource>(
+        () => AiFirebaseDataSource(recipes: sl<RecipeMockDataSource>()),
   );
+  sl.registerLazySingleton<AiRepository>(
+        () => AiRepositoryImpl(sl<AiDataSource>()),
+  );
+
 
   // Use Cases
   sl.registerLazySingleton<SearchFoodsUseCase>(

@@ -1,9 +1,10 @@
+import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
 import 'package:nutrivision/features/ai/data/models/meal_plan_model.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 import 'package:nutrivision/features/recommendations/data/datasources/recipe_mock_datasource.dart';
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
-class AiDemoDataSource {
+class AiDemoDataSource implements AiDataSource {
   // Same recipes (and ids) that Recipe Details uses, so "View Recipe" and
   // "Add to Meal Plan" resolve to real recipes. No change to DI needed.
   final RecipeMockDataSource _recipes;
