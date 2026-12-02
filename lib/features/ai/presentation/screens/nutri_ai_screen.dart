@@ -1,40 +1,16 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
 import 'package:nutrivision/features/ai/presentation/widgets/nutri_ai_planning_state.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
-import 'ai_meal_plan_screen.dart';
 import 'ai_recommendations_screen.dart';
 
-class ChatMessage {
-  final String text;
-  final bool isUser;
-  final List<MealSuggestion> meals;
-
-  const ChatMessage({
-    required this.text,
-    required this.isUser,
-    this.meals = const [],
-  });
-}
-
-class MealSuggestion {
-  final String name;
-  final int kcal;
-  final int protein;
-  final String emoji;
-
-  const MealSuggestion({
-    required this.name,
-    required this.kcal,
-    required this.protein,
-    required this.emoji,
-  });
-}
-
-class NutriAiScreen extends StatefulWidget {
+class NutriAiScreen extends StatelessWidget {
   final bool isLoading;
 
   const NutriAiScreen({
@@ -43,72 +19,46 @@ class NutriAiScreen extends StatefulWidget {
   });
 
   @override
-  State<NutriAiScreen> createState() =>
-      _NutriAiScreenState();
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return Scaffold(
+        backgroundColor: context.nutriBackground,
+        body: const SafeArea(
+          child: NutriAiPlanningState(),
+        ),
+      );
+    }
+
+    return BlocProvider<NutriAiCubit>(
+      create: (_) => sl<NutriAiCubit>(),
+      child: const _NutriAiView(),
+    );
+  }
 }
 
-class _NutriAiScreenState extends State<NutriAiScreen> {
-  final TextEditingController _controller =
-  TextEditingController();
+class _NutriAiView extends StatefulWidget {
+  const _NutriAiView();
+
+  @override
+  State<_NutriAiView> createState() => _NutriAiViewState();
+}
+
+class _NutriAiViewState extends State<_NutriAiView> {
+  final TextEditingController _controller = TextEditingController();
 
   final ScrollController _scroll = ScrollController();
 
-  // User messages must remain in their original language.
-  final List<ChatMessage> _messages = [];
-
-  // Localized mock conversation.
-  // Replace with Bloc state when the AI API is ready.
-  List<ChatMessage> _demoMessages(
-      AppLocalizations l10n,
-      ) {
-    return [
-      ChatMessage(
-        text: l10n.aiDemoUserMessage,
-        isUser: true,
-      ),
-      ChatMessage(
-        text: l10n.aiDemoAssistantMessage,
-        isUser: false,
-        meals: [
-          MealSuggestion(
-            name: l10n.grilledChickenBowl,
-            kcal: 480,
-            protein: 52,
-            emoji: '🍗',
-          ),
-          MealSuggestion(
-            name: l10n.tunaPotatoBowl,
-            kcal: 420,
-            protein: 45,
-            emoji: '🐟',
-          ),
-          MealSuggestion(
-            name: l10n.turkeyRiceBowl,
-            kcal: 460,
-            protein: 48,
-            emoji: '🥣',
-          ),
-        ],
-      ),
-    ];
-  }
-
   void _send(String text) {
     final value = text.trim();
+    final cubit = context.read<NutriAiCubit>();
 
-    if (value.isEmpty) return;
-
-    setState(() {
-      _messages.add(
-        ChatMessage(
-          text: value,
-          isUser: true,
-        ),
-      );
-    });
+    if (value.isEmpty || cubit.state.isLoading) return;
 
     _controller.clear();
+    cubit.sendMessage(value);
+  }
 
+  void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
 
@@ -131,24 +81,10 @@ class _NutriAiScreenState extends State<NutriAiScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final messages = [
-      ..._demoMessages(l10n),
-      ..._messages,
-    ];
-
     final quickPrompts = [
       l10n.aiPromptToday,
       l10n.aiPromptHighProtein,
     ];
-
-    if (widget.isLoading) {
-      return Scaffold(
-        backgroundColor: context.nutriBackground,
-        body: const SafeArea(
-          child: NutriAiPlanningState(),
-        ),
-      );
-    }
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -158,28 +94,66 @@ class _NutriAiScreenState extends State<NutriAiScreen> {
             const _Header(),
 
             Expanded(
-              child: ListView.separated(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(
-                  16, 8, 16, 8,
-                ),
-                itemCount: messages.length,
-                separatorBuilder: (_, _) =>
-                const SizedBox(height: 10),
-                itemBuilder: (_, i) => _MessageBlock(
-                  message: messages[i],
-                ),
+              child: BlocConsumer<NutriAiCubit, NutriAiState>(
+                listenWhen: (previous, current) =>
+                    previous.messages.length != current.messages.length ||
+                    previous.status != current.status,
+                listener: (_, _) => _scrollToEnd(),
+                builder: (context, state) {
+                  final showError = state.status == NutriAiStatus.failure &&
+                      state.errorMessage != null;
+
+                  final extra = (state.isLoading ? 1 : 0) + (showError ? 1 : 0);
+
+                  return ListView.separated(
+                    controller: _scroll,
+                    padding: const EdgeInsets.fromLTRB(
+                      16, 8, 16, 8,
+                    ),
+                    itemCount: state.messages.length + extra,
+                    separatorBuilder: (_, _) =>
+                    const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      if (i < state.messages.length) {
+                        return _MessageBlock(
+                          message: state.messages[i],
+                        );
+                      }
+
+                      if (state.isLoading) {
+                        return const _TypingBubble();
+                      }
+
+                      return _ErrorBubble(
+                        message: state.errorMessage!,
+                        retryLabel: l10n.retry,
+                        onRetry: () =>
+                            context.read<NutriAiCubit>().retry(),
+                      );
+                    },
+                  );
+                },
               ),
             ),
 
-            _QuickPrompts(
-              prompts: quickPrompts,
-              onTap: _send,
-            ),
+            BlocBuilder<NutriAiCubit, NutriAiState>(
+              buildWhen: (previous, current) =>
+                  previous.isLoading != current.isLoading,
+              builder: (context, state) => Column(
+                children: [
+                  _QuickPrompts(
+                    prompts: quickPrompts,
+                    enabled: !state.isLoading,
+                    onTap: _send,
+                  ),
 
-            _InputBar(
-              controller: _controller,
-              onSend: _send,
+                  _InputBar(
+                    controller: _controller,
+                    enabled: !state.isLoading,
+                    onSend: _send,
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -279,11 +253,6 @@ class _MessageBlock extends StatelessWidget {
           text: message.text,
           isUser: message.isUser,
         ),
-
-        for (final meal in message.meals) ...[
-          const SizedBox(height: 10),
-          _MealSuggestionCard(meal: meal),
-        ],
       ],
     );
   }
@@ -333,160 +302,98 @@ class _Bubble extends StatelessWidget {
   }
 }
 
-class _MealSuggestionCard extends StatelessWidget {
-  final MealSuggestion meal;
-
-  const _MealSuggestionCard({
-    required this.meal,
-  });
+class _TypingBubble extends StatelessWidget {
+  const _TypingBubble();
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.lightBorder,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
         ),
-      ),
-      child: Row(
-        children: [
-          // Meal icon
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.aiPurple.withValues(
-                alpha: 0.12,
-              ),
-              borderRadius:
-              BorderRadius.circular(12),
-            ),
-            child: Text(
-              meal.emoji,
-              style: const TextStyle(fontSize: 22),
-            ),
+        decoration: BoxDecoration(
+          color: AppColors.aiPurple.withValues(
+            alpha: 0.12,
           ),
-
-          const SizedBox(width: 12),
-
-          // Meal information
-          Expanded(
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                Text(
-                  meal.name,
-                  textAlign: TextAlign.start,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.lightText,
-                  ),
-                ),
-
-                const SizedBox(height: 2),
-
-                Text(
-                  '${l10n.calorieAmount(meal.kcal)}'
-                      ' · '
-                      '${l10n.proteinAmount(meal.protein)}',
-                  textAlign: TextAlign.start,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.secondaryText,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // Meal actions
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SmallButton(
-                        label: l10n.viewRecipe,
-                        background:
-                        AppColors.aiPurple.withValues(
-                          alpha: 0.12,
-                        ),
-                        foreground: AppColors.aiPurple,
-                        onTap: () {},
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    Expanded(
-                      child: _SmallButton(
-                        label: l10n.addToMealPlan,
-                        background: AppColors.primary,
-                        foreground: Colors.white,
-                        onTap: () =>
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                const AiMealPlanScreen(),
-                              ),
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.aiPurple,
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _SmallButton extends StatelessWidget {
-  final String label;
-  final Color background;
-  final Color foreground;
-  final VoidCallback onTap;
+class _ErrorBubble extends StatelessWidget {
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
 
-  const _SmallButton({
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.onTap,
+  const _ErrorBubble({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 34,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 10,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(
+            alpha: 0.08,
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4,
-            vertical: 8,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: foreground,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.error.withValues(
+              alpha: 0.3,
             ),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.start,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.error,
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            GestureDetector(
+              onTap: onRetry,
+              child: Text(
+                retryLabel,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.aiPurple,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -495,10 +402,12 @@ class _SmallButton extends StatelessWidget {
 
 class _QuickPrompts extends StatelessWidget {
   final List<String> prompts;
+  final bool enabled;
   final ValueChanged<String> onTap;
 
   const _QuickPrompts({
     required this.prompts,
+    required this.enabled,
     required this.onTap,
   });
 
@@ -523,7 +432,7 @@ class _QuickPrompts extends StatelessWidget {
               side: const BorderSide(
                 color: AppColors.lightBorder,
               ),
-              onPressed: () => onTap(prompt),
+              onPressed: enabled ? () => onTap(prompt) : null,
             ),
         ],
       ),
@@ -533,10 +442,12 @@ class _QuickPrompts extends StatelessWidget {
 
 class _InputBar extends StatelessWidget {
   final TextEditingController controller;
+  final bool enabled;
   final ValueChanged<String> onSend;
 
   const _InputBar({
     required this.controller,
+    required this.enabled,
     required this.onSend,
   });
 
@@ -564,6 +475,7 @@ class _InputBar extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: controller,
+                enabled: enabled,
                 onSubmitted: onSend,
                 textInputAction: TextInputAction.send,
                 textAlign: TextAlign.start,
@@ -577,7 +489,7 @@ class _InputBar extends StatelessWidget {
             Tooltip(
               message: l10n.sendMessage,
               child: GestureDetector(
-                onTap: () => onSend(controller.text),
+                onTap: enabled ? () => onSend(controller.text) : null,
                 child: Container(
                   width: 40,
                   height: 40,

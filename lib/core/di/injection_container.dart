@@ -42,6 +42,11 @@ import 'package:nutrivision/features/recommendations/domain/repositories/recipe_
 import 'package:nutrivision/features/recommendations/domain/usecases/get_recipe_details_usecase.dart';
 import 'package:nutrivision/features/recommendations/presentation/cubit/recipe_details_cubit.dart';
 
+import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator() async {
@@ -157,6 +162,9 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<RecipeMockDataSource>(
         () => RecipeMockDataSource(),
   );
+  sl.registerLazySingleton<AiDemoDataSource>(
+        () => AiDemoDataSource(),
+  );
 
   // Repositories
   sl.registerLazySingleton<FoodRepository>(
@@ -181,6 +189,9 @@ Future<void> initServiceLocator() async {
         () => RecipeRepositoryImpl(
       mockDataSource: sl<RecipeMockDataSource>(),
     ),
+  );
+  sl.registerLazySingleton<AiRepository>(
+        () => AiRepositoryImpl(sl<AiDemoDataSource>()),
   );
 
   // Use Cases
@@ -243,6 +254,9 @@ Future<void> initServiceLocator() async {
       toggleFavoriteUseCase: sl<ToggleFavoriteUseCase>(),
       updateMealUseCase: sl<UpdateMealUseCase>(),
     ),
+  );
+  sl.registerFactory<NutriAiCubit>(
+        () => NutriAiCubit(sl<AiRepository>()),
   );
 
   sl.registerFactoryParam<FavoritesCubit, FavoriteType, void>(
