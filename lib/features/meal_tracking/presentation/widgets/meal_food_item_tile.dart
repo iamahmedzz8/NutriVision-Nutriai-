@@ -1,8 +1,12 @@
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
 import 'package:nutrivision/core/widgets/nutri_card.dart';
+import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 class MealFoodItemTile extends StatelessWidget {
   final MealFoodItemEntity item;
@@ -18,6 +22,24 @@ class MealFoodItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final numberFormat = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+
+    final displayName = FoodLocalization.name(
+      l10n,
+      item.food,
+    );
+
+    final displaySubtitle =
+        '${numberFormat.format(item.servingGrams.round())} '
+        '${l10n.gramUnit}'
+        ' · '
+        '${numberFormat.format(item.calories)} '
+        '${l10n.kcalUnit}';
+
     return NutriCard(
       onTap: onTap,
       padding: const EdgeInsets.all(10),
@@ -29,15 +51,18 @@ class MealFoodItemTile extends StatelessWidget {
             borderRadius: 14,
             emojiSize: 24,
           ),
+
           const SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  item.food.name,
-                  maxLines: 1,
+                  displayName,
+                  textAlign: TextAlign.start,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15,
@@ -45,10 +70,13 @@ class MealFoodItemTile extends StatelessWidget {
                     color: context.nutriTextPrimary,
                   ),
                 ),
+
                 const SizedBox(height: 2),
+
                 Text(
-                  '${item.servingGrams.round()}g · ${item.calories} kcal',
-                  maxLines: 1,
+                  displaySubtitle,
+                  textAlign: TextAlign.start,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
@@ -59,9 +87,10 @@ class MealFoodItemTile extends StatelessWidget {
               ],
             ),
           ),
+
           IconButton(
             onPressed: onRemove,
-            tooltip: 'Remove food',
+            tooltip: l10n.removeFood,
             visualDensity: VisualDensity.compact,
             icon: Icon(
               Icons.close_rounded,

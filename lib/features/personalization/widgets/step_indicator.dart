@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
@@ -16,12 +17,17 @@ class StepIndicator extends StatelessWidget {
     return Row(
       children: List.generate(totalSteps, (index) {
         final isDone = index < currentStep;
+
         return Expanded(
           child: Container(
             height: 4,
-            margin: EdgeInsets.only(right: index == totalSteps - 1 ? 0 : 6),
+            margin: EdgeInsetsDirectional.only(
+              end: index == totalSteps - 1 ? 0 : 6,
+            ),
             decoration: BoxDecoration(
-              color: isDone ? AppColors.primary : AppColors.lightBorder,
+              color: isDone
+                  ? AppColors.primary
+                  : AppColors.lightBorder,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

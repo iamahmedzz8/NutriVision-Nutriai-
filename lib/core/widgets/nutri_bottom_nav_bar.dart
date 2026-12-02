@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 enum NutriNavTab { home, meals, ai, progress, profile }
 
@@ -16,6 +17,10 @@ class NutriBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final arabic =
+        Localizations.localeOf(context).languageCode == 'ar';
+
     return Container(
       height: 61,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -29,38 +34,52 @@ class NutriBottomNavBar extends StatelessWidget {
       ),
       child: Row(
         children: [
+          // Home
           Expanded(
             child: Center(
               child: _NavItem(
                 icon: Icons.home_outlined,
-                label: 'Home',
-                isSelected: activeTab == NutriNavTab.home,
-                onTap: () => onTabSelected(NutriNavTab.home),
+                label: l10n.home,
+                isSelected:
+                activeTab == NutriNavTab.home,
+                onTap: () =>
+                    onTabSelected(NutriNavTab.home),
               ),
             ),
           ),
+
+          // Meals
           Expanded(
             child: Center(
               child: _NavItem(
                 icon: Icons.menu_rounded,
-                label: 'Meals',
-                isSelected: activeTab == NutriNavTab.meals,
-                onTap: () => onTabSelected(NutriNavTab.meals),
+                label: arabic ? 'الوجبات' : 'Meals',
+                isSelected:
+                activeTab == NutriNavTab.meals,
+                onTap: () =>
+                    onTabSelected(NutriNavTab.meals),
               ),
             ),
           ),
+
+          // NutriAI
           Material(
             color: AppColors.aiPurple,
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
-              onTap: () => onTabSelected(NutriNavTab.ai),
+              onTap: () =>
+                  onTabSelected(NutriNavTab.ai),
               borderRadius: BorderRadius.circular(20),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.ltr,
                   children: [
-                    Text(
+                    const Text(
                       '✦',
                       style: TextStyle(
                         fontSize: 12,
@@ -68,10 +87,10 @@ class NutriBottomNavBar extends StatelessWidget {
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(width: 5),
+                    const SizedBox(width: 5),
                     Text(
-                      'NutriAI',
-                      style: TextStyle(
+                      l10n.nutriAI,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -82,24 +101,32 @@ class NutriBottomNavBar extends StatelessWidget {
               ),
             ),
           ),
+
+          // Progress
           Expanded(
             child: Center(
               child: _NavItem(
                 icon: Icons.pie_chart_outline_rounded,
-                label: 'Progress',
-                isSelected: activeTab == NutriNavTab.progress,
-                onTap: () => onTabSelected(NutriNavTab.progress),
+                label: l10n.progress,
+                isSelected:
+                activeTab == NutriNavTab.progress,
+                onTap: () =>
+                    onTabSelected(NutriNavTab.progress),
               ),
             ),
           ),
+
+          // Profile
           Expanded(
             child: Center(
               child: _NavItem(
                 icon: Icons.person_outline_rounded,
                 selectedEmoji: '😊',
-                label: 'Profile',
-                isSelected: activeTab == NutriNavTab.profile,
-                onTap: () => onTabSelected(NutriNavTab.profile),
+                label: l10n.profile,
+                isSelected:
+                activeTab == NutriNavTab.profile,
+                onTap: () =>
+                    onTabSelected(NutriNavTab.profile),
               ),
             ),
           ),
@@ -126,44 +153,70 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.primary : context.nutriTextSecondary;
-    final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
+    final color = isSelected
+        ? AppColors.primary
+        : context.nutriTextSecondary;
+
+    final duration =
+    MediaQuery.maybeOf(context)?.disableAnimations ??
+        false
         ? Duration.zero
         : const Duration(milliseconds: 260);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedScale(
-              scale: isSelected ? 1.12 : 1,
-              duration: duration,
-              curve: Curves.easeOutBack,
-              child: isSelected && selectedEmoji != null
-                  ? Text(
-                      selectedEmoji!,
-                      style: const TextStyle(fontSize: 18, height: 1),
-                    )
-                  : Icon(icon, size: 18, color: color),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 3,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedScale(
+                scale: isSelected ? 1.12 : 1,
+                duration: duration,
+                curve: Curves.easeOutBack,
+                child: isSelected &&
+                    selectedEmoji != null
+                    ? Text(
+                  selectedEmoji!,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    height: 1,
+                  ),
+                )
+                    : Icon(
+                  icon,
+                  size: 18,
                   color: color,
                 ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 2),
+
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: isSelected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

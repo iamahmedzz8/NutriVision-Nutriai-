@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
@@ -13,7 +14,8 @@ import 'package:nutrivision/features/food_analysis/domain/entities/food_item_ent
 import 'package:nutrivision/features/food_analysis/presentation/cubit/food_details_cubit.dart';
 import 'package:nutrivision/features/food_analysis/presentation/cubit/food_details_state.dart';
 import 'package:nutrivision/features/food_analysis/presentation/widgets/macro_breakdown_bar.dart';
-
+import 'package:nutrivision/l10n/app_localizations.dart';
+import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
 class FoodDetailsScreen extends StatelessWidget {
   final String foodId;
   final FoodItemEntity? initialFood;
@@ -29,10 +31,15 @@ class FoodDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<FoodDetailsCubit>(
-      create: (_) =>
-          sl<FoodDetailsCubit>()
-            ..loadFood(foodId: foodId, initialFood: initialFood),
-      child: _FoodDetailsView(foodId: foodId, targetMealId: targetMealId),
+      create: (_) => sl<FoodDetailsCubit>()
+        ..loadFood(
+          foodId: foodId,
+          initialFood: initialFood,
+        ),
+      child: _FoodDetailsView(
+        foodId: foodId,
+        targetMealId: targetMealId,
+      ),
     );
   }
 }
@@ -41,86 +48,141 @@ class _FoodDetailsView extends StatelessWidget {
   final String foodId;
   final String? targetMealId;
 
-  const _FoodDetailsView({required this.foodId, this.targetMealId});
+  const _FoodDetailsView({
+    required this.foodId,
+    this.targetMealId,
+  });
 
   Future<void> _showServingSheet(
-    BuildContext context,
-    double currentGrams,
-  ) async {
+      BuildContext context,
+      double currentGrams,
+      ) async {
     final cubit = context.read<FoodDetailsCubit>();
+
+    final l10n = AppLocalizations.of(context);
+
+    final numberFormat = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+
     double tempGrams = currentGrams;
 
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.nutriSurface,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Adjust Serving Size',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: context.nutriTextPrimary,
-                    ),
+            return SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20, 20, 20, 28,
                   ),
-                  const SizedBox(height: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
                     children: [
+                      // Sheet title
                       Text(
-                        '${tempGrams.round()}g',
+                        l10n.adjustServingSize,
+                        textAlign: TextAlign.start,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color:
+                          sheetContext.nutriTextPrimary,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Current serving
+                      Text(
+                        '${numberFormat.format(tempGrams.round())} '
+                            '${l10n.gramUnit}',
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
                         ),
                       ),
+
                       const SizedBox(height: 8),
+
+                      // Serving presets
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
-                        children: [50.0, 100.0, 150.0, 200.0].map((preset) {
-                          final selected = tempGrams.round() == preset.round();
+                        children: [
+                          50.0,
+                          100.0,
+                          150.0,
+                          200.0,
+                        ].map((preset) {
+                          final selected =
+                              tempGrams.round() ==
+                                  preset.round();
+
                           return ChoiceChip(
-                            label: Text('${preset.round()}g'),
+                            label: Text(
+                              '${numberFormat.format(preset.round())} '
+                                  '${l10n.gramUnit}',
+                            ),
                             selected: selected,
                             onSelected: (_) {
-                              setSheetState(() => tempGrams = preset);
+                              setSheetState(() {
+                                tempGrams = preset;
+                              });
                             },
                           );
                         }).toList(),
                       ),
+
+                      // Serving slider
+                      Slider(
+                        value: tempGrams
+                            .clamp(25.0, 500.0)
+                            .toDouble(),
+                        min: 25,
+                        max: 500,
+                        divisions: 19,
+                        activeColor: AppColors.primary,
+                        label:
+                        '${numberFormat.format(tempGrams.clamp(25.0, 500.0).round())} '
+                            '${l10n.gramUnit}',
+                        onChanged: (value) {
+                          setSheetState(() {
+                            tempGrams = value;
+                          });
+                        },
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      NutriPrimaryButton(
+                        label: l10n.applyServing,
+                        onPressed: () {
+                          if (!cubit.isClosed) {
+                            cubit.updateServingGrams(
+                              tempGrams,
+                            );
+                          }
+
+                          Navigator.pop(sheetContext);
+                        },
+                      ),
                     ],
                   ),
-                  Slider(
-                    value: tempGrams.clamp(25, 500),
-                    min: 25,
-                    max: 500,
-                    divisions: 19,
-                    activeColor: AppColors.primary,
-                    onChanged: (value) {
-                      setSheetState(() => tempGrams = value);
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  NutriPrimaryButton(
-                    label: 'Apply Serving',
-                    onPressed: () {
-                      cubit.updateServingGrams(tempGrams);
-                      Navigator.pop(sheetContext);
-                    },
-                  ),
-                ],
+                ),
               ),
             );
           },
@@ -129,56 +191,117 @@ class _FoodDetailsView extends StatelessWidget {
     );
   }
 
-  Future<void> _onAddToMeal(BuildContext context) async {
-    final updatedMeal = await context.read<FoodDetailsCubit>().addToMeal(
+  Future<void> _onAddToMeal(
+      BuildContext context,
+      ) async {
+    final updatedMeal =
+    await context.read<FoodDetailsCubit>().addToMeal(
       mealId: targetMealId,
     );
-    if (!context.mounted || updatedMeal == null) return;
+
+    if (!context.mounted) return;
+
+    if (updatedMeal == null) {
+      final l10n = AppLocalizations.of(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.failedToAddFood),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      return;
+    }
+
+    final l10n = AppLocalizations.of(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Added to ${updatedMeal.name}'),
+        content: Text(
+          l10n.addedToMeal(updatedMeal.name),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
+
     Navigator.pushNamed(
       context,
       AppRoutes.mealDetails,
-      arguments: MealDetailsArgs(mealId: updatedMeal.id),
+      arguments: MealDetailsArgs(
+        mealId: updatedMeal.id,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final numberFormat = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+
+    String formatGrams(num amount) {
+      return '${numberFormat.format(amount)} '
+          '${l10n.gramUnit}';
+    }
+
     return Scaffold(
       backgroundColor: context.nutriBackground,
+
       body: SafeArea(
-        child: BlocBuilder<FoodDetailsCubit, FoodDetailsState>(
+        child: BlocBuilder<
+            FoodDetailsCubit,
+            FoodDetailsState>(
           builder: (context, state) {
-            if (state.isLoading && state.food == null) {
+            // Loading state
+            if (state.isLoading &&
+                state.food == null) {
               return const Padding(
                 padding: EdgeInsets.all(20),
                 child: NutriLoadingState(),
               );
             }
 
-            if (state.errorMessage != null && state.food == null) {
+            // Error state
+            if (state.errorMessage != null &&
+                state.food == null) {
               return NutriErrorState(
-                message: state.errorMessage!,
-                onRetry: () =>
-                    context.read<FoodDetailsCubit>().loadFood(foodId: foodId),
-                onGoBack: () => Navigator.maybePop(context),
+                message: FoodLocalization.detailsError(
+                  l10n,
+                  state.errorMessage,
+                ),
+                onRetry: () => context
+                    .read<FoodDetailsCubit>()
+                    .loadFood(foodId: foodId),
+                onGoBack: () =>
+                    Navigator.maybePop(context),
               );
             }
 
             final food = state.food;
-            if (food == null) return const SizedBox.shrink();
+
+            if (food == null) {
+              return const SizedBox.shrink();
+            }
+
+            final servingText = l10n.servingAmount(
+              numberFormat.format(
+                state.servingGrams.round(),
+              ),
+            );
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              padding: const EdgeInsets.fromLTRB(
+                20, 12, 20, 28,
+              ),
+
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
                 children: [
+                  // Food image / emoji
                   Stack(
                     children: [
                       Container(
@@ -186,30 +309,39 @@ class _FoodDetailsView extends StatelessWidget {
                         height: 230,
                         decoration: BoxDecoration(
                           color: context.nutriIconTint,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius:
+                          BorderRadius.circular(24),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           food.emoji,
-                          style: const TextStyle(fontSize: 74, height: 1.1),
+                          style: const TextStyle(
+                            fontSize: 74,
+                            height: 1.1,
+                          ),
                         ),
                       ),
+
                       if (Navigator.canPop(context))
-                        Positioned(
+                        PositionedDirectional(
                           top: 12,
-                          left: 12,
+                          start: 12,
                           child: AppBackButton(
-                            backgroundColor: context.nutriSurface.withValues(
-                              alpha: 0.85,
-                            ),
+                            backgroundColor: context
+                                .nutriSurface
+                                .withValues(alpha: 0.85),
                             showBorder: false,
                           ),
                         ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Food name
                   Text(
-                    food.name,
+                    FoodLocalization.name(l10n, food),
+                    textAlign: TextAlign.start,
                     style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
@@ -217,22 +349,36 @@ class _FoodDetailsView extends StatelessWidget {
                       height: 1.2,
                     ),
                   ),
+
                   const SizedBox(height: 2),
+
+                  // Preparation and serving
                   Text(
-                    '${food.preparation} · ${state.servingGrams.round()}g serving',
+                    food.preparation.trim().isEmpty
+                        ? servingText
+                        : '${FoodLocalization.preparation(l10n, food)}'
+                        ' · $servingText',
+                    textAlign: TextAlign.start,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       color: context.nutriTextSecondary,
                     ),
                   ),
+
                   const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+
+                  // Calories
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment:
+                    WrapCrossAlignment.center,
                     children: [
                       Text(
-                        '${state.calories}',
+                        numberFormat.format(
+                          state.calories,
+                        ),
                         style: const TextStyle(
                           fontSize: 44,
                           fontWeight: FontWeight.w800,
@@ -240,90 +386,134 @@ class _FoodDetailsView extends StatelessWidget {
                           height: 1.1,
                         ),
                       ),
-                      const SizedBox(width: 8),
+
                       Text(
-                        'kcal',
+                        l10n.kcalUnit,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: context.nutriTextSecondary,
+                          color:
+                          context.nutriTextSecondary,
                         ),
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Macronutrient distribution
                   MacroBreakdownBar(
                     proteinGrams: state.protein,
                     carbsGrams: state.carbs,
                     fatGrams: state.fat,
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Macronutrient cards
                   Row(
                     children: [
                       Expanded(
                         child: MacroStatTile(
-                          value: '${state.protein}g',
-                          label: 'Protein',
+                          value: formatGrams(
+                            state.protein,
+                          ),
+                          label: l10n.protein,
                           valueColor: AppColors.primary,
                         ),
                       ),
+
                       const SizedBox(width: 8),
+
                       Expanded(
                         child: MacroStatTile(
-                          value: '${state.carbs}g',
-                          label: 'Carbs',
-                          valueColor: AppColors.accentOrange,
+                          value: formatGrams(
+                            state.carbs,
+                          ),
+                          label: l10n.carbs,
+                          valueColor:
+                          AppColors.accentOrange,
                         ),
                       ),
+
                       const SizedBox(width: 8),
+
                       Expanded(
                         child: MacroStatTile(
-                          value: '${state.fat}g',
-                          label: 'Fat',
-                          valueColor: AppColors.hydrationBlue,
+                          value: formatGrams(
+                            state.fat,
+                          ),
+                          label: l10n.fat,
+                          valueColor:
+                          AppColors.hydrationBlue,
                         ),
                       ),
                     ],
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Nutrition facts
                   NutriCard(
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       children: [
                         InkWell(
                           onTap: () =>
-                              _showServingSheet(context, state.servingGrams),
-                          borderRadius: BorderRadius.circular(8),
+                              _showServingSheet(
+                                context,
+                                state.servingGrams,
+                              ),
+                          borderRadius:
+                          BorderRadius.circular(8),
                           child: _NutritionFactRow(
-                            label: 'Serving Size',
-                            value: '${state.servingGrams.round()}g',
+                            label: l10n.servingSize,
+                            value: formatGrams(
+                              state.servingGrams.round(),
+                            ),
                           ),
                         ),
+
                         const SizedBox(height: 14),
+
                         _NutritionFactRow(
-                          label: 'Fiber',
-                          value: '${state.fiber}g',
+                          label: l10n.fiber,
+                          value: formatGrams(
+                            state.fiber,
+                          ),
                         ),
+
                         const SizedBox(height: 14),
+
                         _NutritionFactRow(
-                          label: 'Sugar',
-                          value: '${state.sugar}g',
+                          label: l10n.sugar,
+                          value: formatGrams(
+                            state.sugar,
+                          ),
                         ),
                       ],
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Add food to meal
                   NutriPrimaryButton(
-                    label: state.isAddingToMeal ? 'Adding...' : 'Add to Meal',
+                    label: state.isAddingToMeal
+                        ? l10n.addingToMeal
+                        : l10n.addToMeal,
                     onPressed: state.isAddingToMeal
                         ? null
                         : () => _onAddToMeal(context),
                   ),
+
                   const SizedBox(height: 12),
+
+                  // Favorite action
                   NutriSecondaryButton(
                     label: state.isFavorite
-                        ? 'Added to Favorites'
-                        : 'Add to Favorites',
+                        ? l10n.addedToFavorites
+                        : l10n.addToFavorites,
                     leading: Icon(
                       state.isFavorite
                           ? Icons.favorite_rounded
@@ -333,9 +523,12 @@ class _FoodDetailsView extends StatelessWidget {
                           ? AppColors.figmaError
                           : context.nutriTextPrimary,
                     ),
-                    textColor: state.isFavorite ? AppColors.figmaError : null,
-                    onPressed: () =>
-                        context.read<FoodDetailsCubit>().toggleFavorite(),
+                    textColor: state.isFavorite
+                        ? AppColors.figmaError
+                        : null,
+                    onPressed: () => context
+                        .read<FoodDetailsCubit>()
+                        .toggleFavorite(),
                   ),
                 ],
               ),
@@ -351,27 +544,38 @@ class _NutritionFactRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _NutritionFactRow({required this.label, required this.value});
+  const _NutritionFactRow({
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: context.nutriTextSecondary,
+        Expanded(
+          child: Text(
+            label,
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: context.nutriTextSecondary,
+            ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: context.nutriTextPrimary,
+
+        const SizedBox(width: 12),
+
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: context.nutriTextPrimary,
+            ),
           ),
         ),
       ],

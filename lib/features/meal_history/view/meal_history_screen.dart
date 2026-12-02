@@ -1,42 +1,67 @@
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/meal_timeline.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 class MealHistoryScreen extends StatefulWidget {
   const MealHistoryScreen({super.key});
 
   @override
-  State<MealHistoryScreen> createState() => MealHistoryScreenState();
+  State<MealHistoryScreen> createState() =>
+      MealHistoryScreenState();
 }
 
-class MealHistoryScreenState extends State<MealHistoryScreen> {
+class MealHistoryScreenState
+    extends State<MealHistoryScreen> {
   int selectedTab = 0;
-  List<String> periods = ['Today', 'Week', 'Month'];
 
-  double currentKcal = 1500;
-  double targetKcal = 2000;
+  double currentKcal = 1550;
+  double targetKcal = 2200;
 
   @override
   Widget build(BuildContext context) {
-    double progress = currentKcal / targetKcal;
-    if (progress > 1.0) {
-      progress = 1.0;
-    }
-    if (progress < 0.0) {
-      progress = 0.0;
-    }
+    final l10n = AppLocalizations.of(context);
+
+    final locale = Localizations.localeOf(context);
+    final arabic = locale.languageCode == 'ar';
+
+    final numberFormat = NumberFormat.decimalPattern(
+      locale.toString(),
+    );
+
+    final periods = [
+      l10n.today,
+      l10n.week,
+      l10n.month,
+    ];
+
+    final progress = targetKcal > 0
+        ? (currentKcal / targetKcal)
+        .clamp(0.0, 1.0)
+        .toDouble()
+        : 0.0;
+
+    final canPop = Navigator.canPop(context);
 
     return Scaffold(
       backgroundColor: LightTheme.background,
+
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         leadingWidth: 64,
-        leading: Padding(
-          padding: EdgeInsets.only(left: 16),
+
+        leading: canPop
+            ? Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+          ),
           child: Center(
             child: InkWell(
               onTap: () {
-                Navigator.pop(context);
+                Navigator.maybePop(context);
               },
               borderRadius: BorderRadius.circular(14),
               child: Container(
@@ -44,20 +69,27 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: LightTheme.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: LightTheme.border),
+                  borderRadius:
+                  BorderRadius.circular(14),
+                  border: Border.all(
+                    color: LightTheme.border,
+                  ),
                 ),
                 child: Icon(
-                  Icons.chevron_left,
+                  arabic
+                      ? Icons.chevron_right
+                      : Icons.chevron_left,
                   color: LightTheme.primaryText,
                 ),
               ),
             ),
           ),
-        ),
+        )
+            : null,
+
         title: Text(
-          'Meal History',
-          style: TextStyle(
+          l10n.mealHistory,
+          style: const TextStyle(
             fontFamily: 'Manrope',
             fontSize: 22,
             fontWeight: FontWeight.w600,
@@ -65,11 +97,15 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
           ),
         ),
       ),
+
       body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          16, 12, 16, 24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Period selector
             PeriodSelectorBar(
               options: periods,
               selectedIndex: selectedTab,
@@ -79,39 +115,56 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
                 });
               },
             ),
-            SizedBox(height: 16),
+
+            const SizedBox(height: 16),
+
+            // Daily calorie summary
             Card(
               child: Padding(
-                padding: EdgeInsets.all(18),
+                padding: const EdgeInsets.all(18),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Daily Total',
-                      style: TextStyle(
+                      l10n.dailyTotal,
+                      style: const TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 14,
                         color: LightTheme.secondaryText,
                       ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
-                      '1,550 / 2,200 kcal',
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: LightTheme.primaryText,
+
+                    const SizedBox(height: 6),
+
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment:
+                      AlignmentDirectional.centerStart,
+                      child: Text(
+                        l10n.calorieProgress(
+                          numberFormat.format(currentKcal),
+                          numberFormat.format(targetKcal),
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: LightTheme.primaryText,
+                        ),
                       ),
                     ),
-                    SizedBox(height: 14),
+
+                    const SizedBox(height: 14),
+
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 8,
                         backgroundColor: LightTheme.border,
-                        valueColor: AlwaysStoppedAnimation<Color>(
+                        valueColor:
+                        const AlwaysStoppedAnimation<Color>(
                           LightTheme.primary,
                         ),
                       ),
@@ -120,50 +173,60 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 20),
+
+            const SizedBox(height: 20),
+
+            // Today heading
             Text(
-              'TODAY',
+              l10n.today.toUpperCase(),
               style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.8,
+                letterSpacing: arabic ? 0 : 0.8,
                 color: LightTheme.primaryText,
               ),
             ),
-            SizedBox(height: 12),
+
+            const SizedBox(height: 12),
+
+            // Breakfast
             MealTimelineItem(
               time: '8:15',
-              mealType: 'Breakfast',
-              mealTitle: 'Oatmeal + Banana',
-              calories: '420 kcal',
-              protein: '32g protein',
-              leadingIcon: Icon(
+              mealType: l10n.breakfast,
+              mealTitle: l10n.oatmealBanana,
+              calories: l10n.calorieAmount(420),
+              protein: l10n.proteinAmount(32),
+              leadingIcon: const Icon(
                 Icons.soup_kitchen_outlined,
                 color: LightTheme.hydrationBlue,
                 size: 28,
               ),
             ),
+
+            // Lunch
             MealTimelineItem(
               time: '1:30',
-              mealType: 'Lunch',
-              mealTitle: 'Grilled Chicken + Rice',
-              calories: '650 kcal',
-              protein: '55g protein',
-              leadingIcon: Icon(
+              mealType: l10n.lunch,
+              mealTitle: l10n.grilledChickenRice,
+              calories: l10n.calorieAmount(650),
+              protein: l10n.proteinAmount(55),
+              leadingIcon: const Icon(
                 Icons.set_meal_outlined,
                 color: LightTheme.accentOrange,
                 size: 28,
               ),
             ),
+
+            // Dinner
             MealTimelineItem(
               time: '8:00',
-              mealType: 'Dinner',
-              mealTitle: 'Tuna Potato Bowl',
-              calories: '480 kcal',
-              protein: '45g protein',
+              mealType: l10n.dinner,
+              mealTitle: l10n.tunaPotatoBowl,
+              calories: l10n.calorieAmount(480),
+              protein: l10n.proteinAmount(45),
               showLine: false,
-              leadingIcon: Icon(
+              leadingIcon: const Icon(
                 Icons.phishing_outlined,
                 color: LightTheme.hydrationBlue,
                 size: 28,

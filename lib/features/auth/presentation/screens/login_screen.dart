@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
-
+import 'package:nutrivision/l10n/app_localizations.dart';
 import '../../widgets/auth_footer.dart';
 import '../../widgets/auth_header.dart';
 import '../../widgets/auth_text_field.dart';
@@ -15,6 +15,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -24,65 +25,89 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AuthHeader(
-                title: 'Welcome Back',
-                subtitle: 'Sign in to continue your journey.',
+              // Welcome Header
+              AuthHeader(
+                title: l10n.welcomeBack,
+                subtitle: l10n.signInSubtitle,
               ),
+
               const SizedBox(height: 24),
 
-              const AuthTextField(label: 'Email', hint: 'Enter your Email'),
+              // Email
+
+              AuthTextField(
+                label: l10n.email,
+                hint: l10n.enterEmail,
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+
               const SizedBox(height: 16),
 
-              const AuthTextField(
-                label: 'Password',
-                hint: 'Enter your password',
+              // Password
+              AuthTextField(
+                label: l10n.password,
+                hint: l10n.enterPassword,
                 obscureText: true,
-                suffixIcon: Icon(
+                suffixIcon: const Icon(
                   Icons.visibility_outlined,
                   size: 20,
                   color: AppColors.secondaryText,
                 ),
               ),
+
               const SizedBox(height: 12),
 
+              // Forgot Password
               InkWell(
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const ForgotPasswordScreen(),
+                    builder: (_) =>
+                    const ForgotPasswordScreen(),
                   ),
                 ),
                 child: Text(
-                  'Forgot Password?',
+                  l10n.forgotPassword,
                   style: textTheme.labelLarge?.copyWith(
                     color: AppColors.primary,
                   ),
                 ),
               ),
+
               const SizedBox(height: 20),
 
+              // Sign In
               ElevatedButton(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const PersonalizationScreen(),
+                      builder: (_) =>
+                      const PersonalizationScreen(),
                     ),
                   );
                 },
-                child: const Text('Sign In'),
+                child: Text(l10n.signIn),
               ),
+
               const SizedBox(height: 12),
 
+              // Google Sign In
               const GoogleButton(),
+
               const SizedBox(height: 20),
 
+              // Create Account
               AuthFooter(
-                question: "Don't have an account?",
-                actionText: 'Create Account',
+                question: l10n.dontHaveAccount,
+                actionText: l10n.createAccount,
                 onActionTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  MaterialPageRoute(
+                    builder: (_) =>
+                    const SignUpScreen(),
+                  ),
                 ),
               ),
             ],

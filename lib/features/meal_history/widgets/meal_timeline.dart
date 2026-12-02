@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
@@ -29,19 +30,24 @@ class MealTimelineItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Timeline and time
           SizedBox(
             width: 46,
             child: Column(
               children: [
                 Text(
                   time,
-                  style: TextStyle(
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 12,
                     color: LightTheme.secondaryText,
                   ),
                 ),
-                SizedBox(height: 6),
+
+                const SizedBox(height: 6),
+
                 if (showLine)
                   Expanded(
                     child: Container(
@@ -52,81 +58,113 @@ class MealTimelineItem extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 8),
+
+          const SizedBox(width: 8),
+
+          // Meal card
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Card(
                 child: InkWell(
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
+                        // Meal icon
                         Container(
                           width: 54,
                           height: 54,
                           decoration: BoxDecoration(
                             color: LightTheme.background,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: LightTheme.border),
+                            borderRadius:
+                            BorderRadius.circular(14),
+                            border: Border.all(
+                              color: LightTheme.border,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: leadingIcon,
                         ),
-                        SizedBox(width: 12),
+
+                        const SizedBox(width: 12),
+
+                        // Meal information
                         Expanded(
+                          flex: 3,
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
                             children: [
                               Text(
                                 mealType,
-                                style: TextStyle(
+                                textAlign: TextAlign.start,
+                                style: const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
-                                  color: LightTheme.secondaryText,
+                                  color:
+                                  LightTheme.secondaryText,
                                 ),
                               ),
-                              SizedBox(height: 2),
+
+                              const SizedBox(height: 2),
+
                               Text(
                                 mealTitle,
-                                style: TextStyle(
+                                textAlign: TextAlign.start,
+                                style: const TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: LightTheme.primaryText,
+                                  color:
+                                  LightTheme.primaryText,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(width: 8),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              calories,
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: LightTheme.primaryText,
+
+                        const SizedBox(width: 8),
+
+                        // Nutrition information
+                        Flexible(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment:
+                            CrossAxisAlignment.end,
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                calories,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                  LightTheme.primaryText,
+                                ),
                               ),
-                            ),
-                            SizedBox(height: 3),
-                            Text(
-                              protein,
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: LightTheme.primary,
+
+                              const SizedBox(height: 3),
+
+                              Text(
+                                protein,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: LightTheme.primary,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
