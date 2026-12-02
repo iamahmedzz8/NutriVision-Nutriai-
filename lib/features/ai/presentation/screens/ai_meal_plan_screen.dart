@@ -117,6 +117,10 @@ class _MealPlanView extends StatelessWidget {
             final hasPlan = state.plan != null;
             final failed = state.status == NutriAiStatus.failure;
             final loading = state.isLoading;
+            final swapping = state.swappingMeal;
+            final saving = state.savingPlan;
+            final planSaved = state.planSaved;
+            final busy = loading || swapping || saving;
             // Before the first request starts, treat "initial" as loading.
             final waiting = !hasPlan && !failed;
 
@@ -124,6 +128,36 @@ class _MealPlanView extends StatelessWidget {
                 context.read<NutriAiCubit>().generatePlan(_kPlanPrompt);
 
             final onRegenerate = generate;
+
+            Future<void> onSwap() async {
+              final swapped =
+                  await context.read<NutriAiCubit>().swapNextMeal();
+
+              if (!context.mounted || swapped != null) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(l10n.somethingWentWrong),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+
+            Future<void> onAddToPlan() async {
+              final savedCount =
+                  await context.read<NutriAiCubit>().savePlan();
+
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    savedCount > 0 ? l10n.saved : l10n.somethingWentWrong,
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -243,7 +277,7 @@ class _MealPlanView extends StatelessWidget {
 
             const SizedBox(height: 6),
             ElevatedButton.icon(
-              onPressed: loading ? null : onRegenerate,
+              onPressed: busy ? null : onRegenerate,
               icon: const Icon(
                 Icons.auto_awesome,
                 size: 18,
@@ -281,7 +315,8 @@ class _MealPlanView extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {},
+                    onPressed:
+                        (busy || !hasPlan) ? null : onSwap,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 52),
                       padding: const EdgeInsets.symmetric(
@@ -311,7 +346,9 @@ class _MealPlanView extends StatelessWidget {
 
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: (busy || planSaved || !hasPlan)
+                        ? null
+                        : onAddToPlan,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, 52),
                       padding: const EdgeInsets.symmetric(
@@ -319,6 +356,9 @@ class _MealPlanView extends StatelessWidget {
                         vertical: 12,
                       ),
                       backgroundColor: AppColors.primary,
+                      disabledBackgroundColor:
+                      AppColors.primary.withValues(alpha: 0.5),
+                      disabledForegroundColor: Colors.white,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(

@@ -9,6 +9,7 @@ import 'package:nutrivision/features/ai/presentation/widgets/nutri_ai_planning_s
 import 'package:nutrivision/l10n/app_localizations.dart';
 
 import 'ai_recommendations_screen.dart';
+import 'ai_meal_plan_screen.dart';
 
 class NutriAiScreen extends StatelessWidget {
   final bool isLoading;
@@ -224,6 +225,31 @@ class _Header extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.auto_awesome,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(width: 8),
+
+          Tooltip(
+            message: l10n.mealPlan,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const AiMealPlanScreen(),
+                ),
+              ),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.restaurant_menu_rounded,
                   color: Colors.white,
                 ),
               ),

@@ -17,6 +17,9 @@ class NutriAiState {
   final MealPlanEntity? plan;
   final List<RecipeEntity> recommendations;
   final String? addingRecipeId;
+  final bool swappingMeal;
+  final bool savingPlan;
+  final bool planSaved;
   final String? errorMessage;
 
   const NutriAiState({
@@ -25,6 +28,9 @@ class NutriAiState {
     this.plan,
     this.recommendations = const [],
     this.addingRecipeId,
+    this.swappingMeal = false,
+    this.savingPlan = false,
+    this.planSaved = false,
     this.errorMessage,
   });
 
@@ -37,6 +43,11 @@ class NutriAiState {
     List<RecipeEntity>? recommendations,
     String? addingRecipeId,
     bool clearAdding = false,
+    bool swappingMeal = false,
+    bool clearSwapping = false,
+    bool savingPlan = false,
+    bool clearSaving = false,
+    bool? planSaved,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -47,6 +58,10 @@ class NutriAiState {
       recommendations: recommendations ?? this.recommendations,
       addingRecipeId:
           clearAdding ? null : (addingRecipeId ?? this.addingRecipeId),
+      swappingMeal:
+          clearSwapping ? false : (swappingMeal || this.swappingMeal),
+      savingPlan: clearSaving ? false : (savingPlan || this.savingPlan),
+      planSaved: planSaved ?? this.planSaved,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }

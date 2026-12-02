@@ -34,4 +34,17 @@ class AiRepositoryImpl implements AiRepository {
     }
     return _demoDataSource.getRecommendations(prompt: prompt);
   }
+
+  @override
+  Future<PlannedMeal> swapMeal({
+    required String planId,
+    required String mealType,
+    required List<String> currentFoodNames,
+  }) {
+    return _demoDataSource.swapMeal(
+      planId: planId,
+      mealType: mealType,
+      currentFoodNames: currentFoodNames,
+    );
+  }
 }

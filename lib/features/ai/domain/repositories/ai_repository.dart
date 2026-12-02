@@ -8,4 +8,9 @@ abstract class AiRepository {
   Future<String> sendMessage({required String message});
 
   Future<List<RecipeEntity>> getRecommendations({required String prompt});
+  Future<PlannedMeal> swapMeal({
+    required String planId,
+    required String mealType,
+    required List<String> currentFoodNames,
+  });
 }
