@@ -53,12 +53,18 @@ class MealDetailsCubit extends Cubit<MealDetailsState> {
     final meal = state.meal;
     if (meal == null) return;
 
-    final updatedMeal = await updateMealUseCase.removeFood(
-      mealId: meal.id,
-      foodId: foodId,
-    );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
+    try {
+      final updatedMeal = await updateMealUseCase.removeFood(
+        mealId: meal.id,
+        foodId: foodId,
+      );
+      if (!isClosed) {
+        emit(state.copyWith(meal: updatedMeal, clearError: true));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(state.copyWith(errorMessage: 'Failed to remove food.'));
+      }
     }
   }
 
@@ -70,14 +76,20 @@ class MealDetailsCubit extends Cubit<MealDetailsState> {
     final meal = state.meal;
     if (meal == null) return;
 
-    final updatedMeal = await updateMealUseCase.updateInfo(
-      mealId: meal.id,
-      name: name,
-      mealType: mealType,
-      timeLabel: timeLabel,
-    );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
+    try {
+      final updatedMeal = await updateMealUseCase.updateInfo(
+        mealId: meal.id,
+        name: name,
+        mealType: mealType,
+        timeLabel: timeLabel,
+      );
+      if (!isClosed) {
+        emit(state.copyWith(meal: updatedMeal, clearError: true));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(state.copyWith(errorMessage: 'Failed to update meal.'));
+      }
     }
   }
 
@@ -85,12 +97,18 @@ class MealDetailsCubit extends Cubit<MealDetailsState> {
     final meal = state.meal;
     if (meal == null) return;
 
-    final updatedMeal = await updateMealUseCase.scaleServings(
-      mealId: meal.id,
-      multiplier: multiplier,
-    );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
+    try {
+      final updatedMeal = await updateMealUseCase.scaleServings(
+        mealId: meal.id,
+        multiplier: multiplier,
+      );
+      if (!isClosed) {
+        emit(state.copyWith(meal: updatedMeal, clearError: true));
+      }
+    } catch (_) {
+      if (!isClosed) {
+        emit(state.copyWith(errorMessage: 'Failed to scale servings.'));
+      }
     }
   }
 

@@ -179,4 +179,45 @@ class MealMockDataSource {
     _mealUpdates.add(plannedMeal);
     return plannedMeal;
   }
+
+  Future<MealEntity> createMeal(MealEntity meal) async {
+    final meals = await _ensureSeeded();
+    final id = meal.id.isEmpty
+        ? 'meal_${DateTime.now().microsecondsSinceEpoch}'
+        : meal.id;
+    final created = meal.copyWith(
+      id: id,
+      loggedAt: meal.loggedAt ?? DateTime.now().toUtc(),
+    );
+    meals[id] = created;
+    _mealUpdates.add(created);
+    return created;
+  }
+
+  Future<void> deleteMeal(String mealId) async {
+    final meals = await _ensureSeeded();
+    meals.remove(mealId);
+  }
+
+  Future<List<MealEntity>> getMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      ) async {
+    final meals = await _ensureSeeded();
+    return meals.values.where((m) {
+      final t = m.loggedAt;
+      if (t == null) return false;
+      return !t.isBefore(startUtc) && t.isBefore(endUtc);
+    }).toList();
+  }
+
+  Stream<List<MealEntity>> watchMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      ) async* {
+    yield await getMealsByDateRange(startUtc, endUtc);
+    await for (final _ in _mealUpdates.stream) {
+      yield await getMealsByDateRange(startUtc, endUtc);
+    }
+  }
 }

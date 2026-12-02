@@ -33,4 +33,18 @@ abstract class MealRepository {
   });
 
   Future<MealEntity> addRecipeToMealPlan(RecipeEntity recipe);
+
+  Future<MealEntity> createMeal(MealEntity meal);
+
+  Future<void> deleteMeal(String mealId);
+
+  Future<List<MealEntity>> getMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      );
+
+  Stream<List<MealEntity>> watchMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      );
 }

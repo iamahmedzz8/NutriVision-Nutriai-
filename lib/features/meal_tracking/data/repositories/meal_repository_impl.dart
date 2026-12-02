@@ -75,4 +75,30 @@ class MealRepositoryImpl implements MealRepository {
   Stream<MealEntity> watchMeal(String mealId) {
     return mockDataSource.watchMeal(mealId);
   }
+
+  @override
+  Future<MealEntity> createMeal(MealEntity meal) {
+    return mockDataSource.createMeal(meal);
+  }
+
+  @override
+  Future<void> deleteMeal(String mealId) {
+    return mockDataSource.deleteMeal(mealId);
+  }
+
+  @override
+  Future<List<MealEntity>> getMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      ) {
+    return mockDataSource.getMealsByDateRange(startUtc, endUtc);
+  }
+
+  @override
+  Stream<List<MealEntity>> watchMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      ) {
+    return mockDataSource.watchMealsByDateRange(startUtc, endUtc);
+  }
 }
