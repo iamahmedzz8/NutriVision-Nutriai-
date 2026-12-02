@@ -256,7 +256,11 @@ Future<void> initServiceLocator() async {
     ),
   );
   sl.registerFactory<NutriAiCubit>(
-        () => NutriAiCubit(sl<AiRepository>()),
+
+        () => NutriAiCubit(
+      sl<AiRepository>(),
+      sl<UpdateMealUseCase>(),
+    ),
   );
 
   sl.registerFactoryParam<FavoritesCubit, FavoriteType, void>(

@@ -2,6 +2,7 @@
 import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
+import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
 class AiRepositoryImpl implements AiRepository {
   final AiDemoDataSource _demoDataSource;
@@ -22,5 +23,15 @@ class AiRepositoryImpl implements AiRepository {
       throw ArgumentError('message is empty');
     }
     return _demoDataSource.sendMessage(message: message);
+  }
+
+  @override
+  Future<List<RecipeEntity>> getRecommendations({
+    required String prompt,
+  }) async {
+    if (prompt.trim().isEmpty) {
+      throw ArgumentError('prompt is empty');
+    }
+    return _demoDataSource.getRecommendations(prompt: prompt);
   }
 }

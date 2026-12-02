@@ -1,7 +1,16 @@
 import 'package:nutrivision/features/ai/data/models/meal_plan_model.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
+import 'package:nutrivision/features/recommendations/data/datasources/recipe_mock_datasource.dart';
+import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
 class AiDemoDataSource {
+  // Same recipes (and ids) that Recipe Details uses, so "View Recipe" and
+  // "Add to Meal Plan" resolve to real recipes. No change to DI needed.
+  final RecipeMockDataSource _recipes;
+
+  AiDemoDataSource({RecipeMockDataSource? recipes})
+      : _recipes = recipes ?? RecipeMockDataSource();
+
   Future<MealPlanEntity> generateMealPlan({required String prompt}) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
 
@@ -97,5 +106,13 @@ class AiDemoDataSource {
 
     return 'This is a demo reply. A real AI answer is not connected yet. '
         'You asked: $message';
+  }
+
+  Future<List<RecipeEntity>> getRecommendations({
+    required String prompt,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    return List<RecipeEntity>.from(await _recipes.getRecipes());
   }
 }
