@@ -1,5 +1,8 @@
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 class PlannedMeal {
   final String slot;
@@ -22,84 +25,118 @@ class PlannedMeal {
 class AiMealPlanScreen extends StatelessWidget {
   const AiMealPlanScreen({super.key});
 
-  static const List<PlannedMeal> _meals = [
-    PlannedMeal(
-      slot: 'Breakfast',
-      name: 'Protein Oatmeal',
-      emoji: '🥣',
-      minutes: 10,
-      kcal: 420,
-      protein: 32,
-    ),
-    PlannedMeal(
-      slot: 'Lunch',
-      name: 'Grilled Chicken Bowl',
-      emoji: '🍗',
-      minutes: 25,
-      kcal: 580,
-      protein: 55,
-    ),
-    PlannedMeal(
-      slot: 'Dinner',
-      name: 'Tuna Potato Bowl',
-      emoji: '🐟',
-      minutes: 15,
-      kcal: 460,
-      protein: 45,
-    ),
-    PlannedMeal(
-      slot: 'Snack',
-      name: 'Greek Yogurt & Berries',
-      emoji: '🍎',
-      minutes: 5,
-      kcal: 180,
-      protein: 18,
-    ),
-  ];
-
-  int get _totalKcal => _meals.fold(0, (sum, m) => sum + m.kcal);
-  int get _totalProtein => _meals.fold(0, (sum, m) => sum + m.protein);
+  // Localized mock meals.
+  List<PlannedMeal> _localizedMeals(
+      AppLocalizations l10n,
+      ) {
+    return [
+      PlannedMeal(
+        slot: l10n.breakfast,
+        name: l10n.proteinOatmeal,
+        emoji: '🥣',
+        minutes: 10,
+        kcal: 420,
+        protein: 32,
+      ),
+      PlannedMeal(
+        slot: l10n.lunch,
+        name: l10n.grilledChickenBowl,
+        emoji: '🍗',
+        minutes: 25,
+        kcal: 580,
+        protein: 55,
+      ),
+      PlannedMeal(
+        slot: l10n.dinner,
+        name: l10n.tunaPotatoBowl,
+        emoji: '🐟',
+        minutes: 15,
+        kcal: 460,
+        protein: 45,
+      ),
+      PlannedMeal(
+        slot: l10n.snack,
+        name: l10n.greekYogurtBerries,
+        emoji: '🍎',
+        minutes: 5,
+        kcal: 180,
+        protein: 18,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final meals = _localizedMeals(l10n);
+
+    final totalKcal = meals.fold<int>(
+      0,
+          (sum, meal) => sum + meal.kcal,
+    );
+
+    final totalProtein = meals.fold<int>(
+      0,
+          (sum, meal) => sum + meal.protein,
+    );
+
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            16, 12, 16, 24,
+          ),
           children: [
+            // Header
             Row(
               children: [
-                InkWell(
-                  onTap: () => Navigator.maybePop(context),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.lightSurface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.lightBorder),
+                Tooltip(
+                  message: l10n.back,
+                  child: InkWell(
+                    onTap: () =>
+                        Navigator.maybePop(context),
+                    borderRadius:
+                    BorderRadius.circular(12),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.lightSurface,
+                        borderRadius:
+                        BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.lightBorder,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                      ),
                     ),
-                    child: const Icon(Icons.chevron_left),
                   ),
                 ),
+
                 const SizedBox(width: 12),
-                const Expanded(
+
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Your AI Meal Plan',
-                        style: TextStyle(
+                        l10n.yourAiMealPlan,
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           color: AppColors.lightText,
                         ),
                       ),
+
                       Text(
-                        '\u2726 Personalized for your goal',
-                        style: TextStyle(
+                        '✦ ${l10n.personalizedForGoal}',
+                        style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.aiPurple,
                         ),
@@ -109,69 +146,110 @@ class AiMealPlanScreen extends StatelessWidget {
                 ),
               ],
             ),
+
             const SizedBox(height: 16),
-            _SummaryCard(kcal: _totalKcal, protein: _totalProtein),
+
+            _SummaryCard(
+              kcal: totalKcal,
+              protein: totalProtein,
+            ),
+
             const SizedBox(height: 12),
-            for (final meal in _meals) ...[
+
+            // Planned meals
+            for (final meal in meals) ...[
               _PlannedMealTile(meal: meal),
               const SizedBox(height: 10),
             ],
+
             const SizedBox(height: 6),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(Icons.auto_awesome, size: 18),
-                label: const Text('Regenerate with AI'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.aiPurple,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+
+            // Regenerate
+            ElevatedButton.icon(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.auto_awesome,
+                size: 18,
+              ),
+              label: Text(
+                l10n.regenerateWithAI,
+                textAlign: TextAlign.center,
+              ),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                backgroundColor: AppColors.aiPurple,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius:
+                  BorderRadius.circular(14),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
+
             const SizedBox(height: 10),
+
+            // Meal plan actions
             Row(
               children: [
                 Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: AppColors.lightSurface,
-                        foregroundColor: AppColors.lightText,
-                        side: const BorderSide(color: AppColors.lightBorder),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
                       ),
-                      child: const Text('Swap Meal'),
+                      backgroundColor:
+                      AppColors.lightSurface,
+                      foregroundColor:
+                      AppColors.lightText,
+                      side: const BorderSide(
+                        color: AppColors.lightBorder,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.swapMeal,
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),
+
                 const SizedBox(width: 10),
+
                 Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 12,
                       ),
-                      child: const Text('Add to Plan'),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                        BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      l10n.addToPlan,
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),
@@ -188,43 +266,61 @@ class _SummaryCard extends StatelessWidget {
   final int kcal;
   final int protein;
 
-  const _SummaryCard({required this.kcal, required this.protein});
-
-  String _format(int n) {
-    final s = n.toString();
-    return s.length > 3 ? '${s.substring(0, s.length - 3)},${s.substring(s.length - 3)}' : s;
-  }
+  const _SummaryCard({
+    required this.kcal,
+    required this.protein,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    final numberFormat = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
-        color: AppColors.aiPurple.withValues(alpha: 0.1),
+        color: AppColors.aiPurple.withValues(
+          alpha: 0.1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            _format(kcal),
+            numberFormat.format(kcal),
             style: const TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w800,
               color: AppColors.lightText,
             ),
           ),
-          const SizedBox(width: 6),
-          const Text(
-            'kcal / day',
-            style: TextStyle(fontSize: 12, color: AppColors.secondaryText),
-          ),
-          const SizedBox(width: 10),
-          const Text('\u00b7', style: TextStyle(color: AppColors.secondaryText)),
-          const SizedBox(width: 10),
+
           Text(
-            '${protein}g Protein',
+            l10n.kcalPerDay,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.secondaryText,
+            ),
+          ),
+
+          const Text(
+            '·',
+            style: TextStyle(
+              color: AppColors.secondaryText,
+            ),
+          ),
+
+          Text(
+            l10n.proteinAmount(protein),
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -240,16 +336,22 @@ class _SummaryCard extends StatelessWidget {
 class _PlannedMealTile extends StatelessWidget {
   final PlannedMeal meal;
 
-  const _PlannedMealTile({required this.meal});
+  const _PlannedMealTile({
+    required this.meal,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.lightSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(
+          color: AppColors.lightBorder,
+        ),
       ),
       child: Row(
         children: [
@@ -258,17 +360,30 @@ class _PlannedMealTile extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: AppColors.primary.withValues(
+                alpha: 0.1,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(meal.emoji, style: const TextStyle(fontSize: 24)),
+            child: Text(
+              meal.emoji,
+              style: const TextStyle(fontSize: 24),
+            ),
           ),
+
           const SizedBox(width: 12),
+
           Expanded(
+            flex: 3,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 3,
+                  crossAxisAlignment:
+                  WrapCrossAlignment.center,
                   children: [
                     Text(
                       meal.slot,
@@ -277,12 +392,15 @@ class _PlannedMealTile extends StatelessWidget {
                         color: AppColors.secondaryText,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.timer_outlined,
-                        size: 11, color: AppColors.secondaryText),
-                    const SizedBox(width: 2),
+
+                    const Icon(
+                      Icons.timer_outlined,
+                      size: 11,
+                      color: AppColors.secondaryText,
+                    ),
+
                     Text(
-                      '${meal.minutes} min',
+                      l10n.minutesShort(meal.minutes),
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.secondaryText,
@@ -290,9 +408,12 @@ class _PlannedMealTile extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 3),
+
                 Text(
                   meal.name,
+                  textAlign: TextAlign.start,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -302,27 +423,38 @@ class _PlannedMealTile extends StatelessWidget {
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${meal.kcal} kcal',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.lightText,
+
+          const SizedBox(width: 8),
+
+          Flexible(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment:
+              CrossAxisAlignment.end,
+              children: [
+                Text(
+                  l10n.calorieAmount(meal.kcal),
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.lightText,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                '${meal.protein}g protein',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+
+                const SizedBox(height: 3),
+
+                Text(
+                  l10n.proteinAmount(meal.protein),
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

@@ -1,0 +1,437 @@
+{
+  "@@locale": "en",
+  "appName": "NutriVision",
+  "home": "Home",
+  "search": "Search",
+  "profile": "Profile",
+  "progress": "Progress",
+  "nutriAI": "NutriAI",
+  "favorites": "Favorites",
+  "history": "History",
+  "settings": "Settings",
+  "account": "Account",
+  "editProfile": "Edit Profile",
+  "changePassword": "Change Password",
+  "preferences": "Preferences",
+  "notifications": "Notifications",
+  "units": "Units",
+  "language": "Language",
+  "darkMode": "Dark Mode",
+  "useDeviceSetting": "Use device setting",
+  "on": "On",
+  "off": "Off",
+  "system": "System",
+  "privacyAndSecurity": "Privacy & Security",
+  "privacyPolicy": "Privacy Policy",
+  "security": "Security",
+  "support": "Support",
+  "helpCenter": "Help Center",
+  "aboutNutriVision": "About NutriVision",
+  "comingSoon": "{feature} is coming soon.",
+  "@comingSoon": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "english": "English",
+  "arabic": "العربية",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "continueLabel": "Continue",
+  "next": "Next",
+  "back": "Back",
+  "skip": "Skip",
+  "done": "Done",
+  "loading": "Loading...",
+  "retry": "Try Again",
+  "error": "Something went wrong",
+  "noInternetConnection": "No internet connection",
+  "login": "Log In",
+  "register": "Sign Up",
+  "logout": "Log Out",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "calories": "Calories",
+  "protein": "Protein",
+  "carbs": "Carbs",
+  "fat": "Fat",
+  "fiber": "Fiber",
+  "sugar": "Sugar",
+  "water": "Water",
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "dinner": "Dinner",
+  "snacks": "Snacks",
+  "addMeal": "Add Meal",
+  "editMeal": "Edit Meal",
+  "deleteMeal": "Delete Meal",
+  "mealDetails": "Meal Details",
+  "foodDetails": "Food Details",
+  "searchFood": "Search Food",
+  "dailyGoals": "Daily Goals",
+  "weight": "Weight",
+  "height": "Height",
+  "age": "Age",
+  "today": "Today",
+  "weekly": "Weekly",
+  "monthly": "Monthly",
+  "mealPlan": "Meal Plan",
+  "recommendations": "Recommendations",
+  "scanBarcode": "Scan Barcode",
+  "noMeals": "No meals logged yet",
+  "noResults": "No results found",
+  "onboardingNutritionTitle": "Understand Your Nutrition",
+  "onboardingNutritionSubtitle": "Track calories, macros, and meals effortlessly.",
+  "onboardingAiTitle": "Let AI Guide You",
+  "onboardingAiSubtitle": "Get personalized nutrition recommendations powered by AI.",
+  "onboardingGoalsTitle": "Reach Your Goals",
+  "onboardingGoalsSubtitle": "Track your progress and build healthier habits.",
+  "getStarted": "Get Started",
+  "welcomeBack": "Welcome Back",
+  "signInSubtitle": "Sign in to continue your journey.",
+  "enterEmail": "Enter your Email",
+  "enterPassword": "Enter your password",
+  "signIn": "Sign In",
+  "dontHaveAccount": "Don't have an account?",
+  "createAccount": "Create Account",
+  "continueWithGoogle": "Continue with Google",
+  "signUpSubtitle": "Start your AI nutrition journey",
+  "fullName": "Full Name",
+  "enterName": "Enter your name",
+  "confirmPassword": "Confirm Password",
+  "reEnterPassword": "Re-enter your password",
+  "alreadyHaveAccount": "Already have an account?",
+  "forgotPasswordSubtitle": "Enter your email and we'll send you a link to reset your password.",
+  "sendResetLink": "Send Reset Link",
+  "backToSignIn": "Back to Sign In",
+  "bodyInformation": "Body Information",
+  "bodyInformationSubtitle": "Tell us about your body so NutriAI can personalize your plan.",
+  "stepOf": "STEP {current} OF {total}",
+  "@stepOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "centimeters": "cm",
+  "kilograms": "kg",
+  "gender": "Gender",
+  "male": "Male",
+  "female": "Female",
+  "mealHistory": "Meal History",
+  "week": "Week",
+  "month": "Month",
+  "dailyTotal": "Daily Total",
+  "kcalUnit": "kcal",
+  "gramUnit": "g",
+  "oatmealBanana": "Oatmeal + Banana",
+  "grilledChickenRice": "Grilled Chicken + Rice",
+  "tunaPotatoBowl": "Tuna Potato Bowl",
+  "calorieProgress": "{current} / {target} kcal",
+  "@calorieProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "calorieAmount": "{amount} kcal",
+  "@calorieAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "proteinAmount": "{amount}g protein",
+  "@proteinAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+
+  "yourProgress": "Your Progress",
+  "threeMonths": "3 Months",
+  "weightProgress": "Weight Progress",
+  "averageCalories": "Avg {amount} kcal",
+  "@averageCalories": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "averageProtein": "Avg {amount}g/day",
+  "@averageProtein": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "activity": "Activity",
+  "literUnit": "L",
+  "mondayShort": "M",
+  "tuesdayShort": "T",
+  "wednesdayShort": "W",
+  "thursdayShort": "T",
+  "fridayShort": "F",
+  "saturdayShort": "S",
+  "sundayShort": "S",
+  "sevenDayStreak": "7 Day Streak",
+  "proteinGoalHit": "Protein Goal Hit",
+  "healthyMealsAchievement": "25 Healthy Meals",
+  "calorieGoalAchieved": "Calorie Goal Achieved",
+  "goals": "Goals",
+  "dailyCalories": "Daily Calories",
+  "weightGoal": "Weight Goal",
+  "editGoal": "Edit {label}",
+  "@editGoal": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "saveGoals": "Save Goals",
+  "goalsSaved": "Goals saved",
+  "invalidGoalValue": "Please enter a valid positive number.",
+  "edit": "Edit",
+  "aiAssistantSubtitle": "Your personal AI nutrition assistant",
+  "aiDemoUserMessage": "I want a high-protein dinner under 500 calories.",
+  "aiDemoAssistantMessage": "Absolutely! Here are three options that fit your goal.",
+  "grilledChickenBowl": "Grilled Chicken Bowl",
+  "turkeyRiceBowl": "Turkey Rice Bowl",
+  "aiPromptToday": "What should I eat today?",
+  "aiPromptHighProtein": "High-protein meal",
+  "viewRecipe": "View Recipe",
+  "addToMealPlan": "Add to Meal Plan",
+  "askNutriAI": "Ask NutriAI anything...",
+  "sendMessage": "Send message",
+  "yourAiMealPlan": "Your AI Meal Plan",
+  "personalizedForGoal": "Personalized for your goal",
+  "proteinOatmeal": "Protein Oatmeal",
+  "greekYogurtBerries": "Greek Yogurt & Berries",
+  "snack": "Snack",
+  "regenerateWithAI": "Regenerate with AI",
+  "swapMeal": "Swap Meal",
+  "addToPlan": "Add to Plan",
+  "kcalPerDay": "kcal / day",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aiRecommendations": "AI Recommendations",
+  "aiRecommendationsSubtitle": "Personalized recommendations based on your goals",
+  "highProtein": "High Protein",
+  "lowCalorie": "Low Calorie",
+  "muscleGain": "Muscle Gain",
+  "lemonHerbChickenBowl": "Lemon Herb Chicken Bowl",
+  "generatedByNutriAI": "Generated by NutriAI",
+  "swap": "Swap",
+  "aiThinking": "NutriAI is thinking...",
+  "creatingMealPlan": "Creating your personalized meal plan...",
+  "popularCategories": "Popular Categories",
+  "noFoodsFound": "No foods found",
+  "noFoodsFoundMessage": "No results matched your search or selected category.",
+  "clearFilters": "Clear filters",
+  "foodSearchHint": "Search foods, meals, brands...",
+  "clearSearch": "Clear search",
+  "failedToLoadFoods": "Failed to load foods. Please try again.",
+  "unableToSearchFoods": "Unable to search foods right now.",
+  "unableToFilterFoods": "Unable to filter by category.",
+  "unableToSortFoods": "Unable to sort foods.",
+  "adjustServingSize": "Adjust Serving Size",
+  "applyServing": "Apply Serving",
+  "servingSize": "Serving Size",
+  "servingAmount": "{amount}g serving",
+  "@servingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "addToMeal": "Add to Meal",
+  "addingToMeal": "Adding...",
+  "addedToMeal": "Added to {mealName}",
+  "@addedToMeal": {
+    "placeholders": {
+      "mealName": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToFavorites": "Added to Favorites",
+  "addToFavorites": "Add to Favorites",
+  "somethingWentWrong": "Something went wrong",
+  "goBack": "Go Back",
+  "failedToLoadFoodDetails": "Unable to load food details. Please try again.",
+  "foodNotFound": "Food item could not be found.",
+  "failedToAddFood": "Failed to add food to meal.",
+  "categoryChicken": "Chicken",
+  "categoryRice": "Rice",
+  "categoryEggs": "Eggs",
+  "categoryTuna": "Tuna",
+  "categoryPotatoes": "Potatoes",
+  "categoryOats": "Oats",
+  "categoryFruits": "Fruits",
+  "categoryVegetables": "Vegetables",
+  "chickenBreast": "Chicken Breast",
+  "boiledEgg": "Boiled Egg",
+  "tunaInWater": "Tuna in Water",
+  "whiteRice": "White Rice",
+  "brownRice": "Brown Rice",
+  "salad": "Salad",
+  "bakedSweetPotato": "Baked Sweet Potato",
+  "banana": "Banana",
+  "steamedBroccoli": "Steamed Broccoli",
+  "preparationGrilled": "Grilled",
+  "preparationHardBoiled": "Hard boiled",
+  "preparationDrained": "Drained",
+  "preparationSteamed": "Steamed",
+  "preparationCooked": "Cooked",
+  "preparationCookedWithMilk": "Cooked with milk",
+  "preparationMixedGreens": "Fresh mixed greens",
+  "preparationRoasted": "Roasted",
+  "preparationFresh": "Fresh",
+  "oneLargeServing": "1 large",
+  "bowlServing": "{amount}g bowl",
+  "@bowlServing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mediumServing": "{amount}g medium",
+  "@mediumServing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMediumServing": "1 medium ({amount}g)",
+  "@oneMediumServing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+    },
+  "oneMediumServing": "1 medium ({amount}g)",
+  "favoriteFoods": "Foods",
+  "favoriteRecipes": "Recipes",
+  "favoriteMeals": "Meals",
+  "noFavoriteFoods": "No favorite foods yet",
+  "noFavoriteFoodsMessage": "Save foods from Search Food to access them quickly here.",
+  "noSavedRecipes": "No saved recipes yet",
+  "noSavedRecipesMessage": "Save AI recipes from Recipe Details to view them here.",
+  "noFavoriteMeals": "No favorite meals yet",
+  "noFavoriteMealsMessage": "Your favorite meals will appear here.",
+  "browseRecipe": "Browse Recipe",
+  "viewMeal": "View Meal",
+  "removeFromFavorites": "Remove from Favorites",
+  "failedToLoadFavorites": "Unable to load favorites. Please try again.",
+  "all": "All",
+  "notificationStreak": "You're on a 7-day streak!",
+  "notificationProteinGoal": "You reached your protein goal today.",
+  "notificationNewMealPlan": "NutriAI created a new meal plan for you.",
+  "notificationDrinkWater": "Don't forget to drink water.",
+  "notificationCalorieGoal": "You're close to reaching today's calorie goal.",
+  "minutesAgo": "{minutes}m ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{hours}h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "mealName": "Meal Name",
+  "time": "Time",
+  "saveChanges": "Save Changes",
+  "changeServing": "Change Serving",
+  "scaleMealPortions": "Scale all food portions in this meal.",
+  "applyServingMultiplier": "Apply Serving ({multiplier}x)",
+  "@applyServingMultiplier": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "kcalTotal": "kcal total",
+  "foodsInMeal": "Foods in this meal",
+  "addFood": "Add Food",
+  "noFoodsInMeal": "No foods in this meal",
+  "noFoodsInMealMessage": "Add foods to calculate your meal macros.",
+  "failedToLoadMeal": "Unable to load meal details. Please try again.",
+  "logFirstMeal": "Log your first meal to start tracking your nutrition.",
+  "aiGenerated": "AI Generated",
+  "level": "Level",
+  "ingredients": "Ingredients",
+  "steps": "Steps",
+  "saved": "Saved",
+  "saveRecipe": "Save Recipe",
+  "recipeSavedToFavorites": "Recipe saved to Favorites",
+  "removedFromFavorites": "Removed from Favorites",
+  "mealAddedToPlan": "{mealName} added to your meal plan",
+  "@mealAddedToPlan": {
+    "placeholders": {
+      "mealName": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadRecipe": "Unable to load recipe details. Please try again.",
+  "failedToAddMealToPlan": "Unable to add the meal to your plan.",
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyHard": "Hard",
+  "removeFood": "Remove food",
+  "proteinOatmealBowl": "Protein Oatmeal Bowl",
+  "plannedMeal": "Planned Meal",
+  "amShort": "AM",
+  "pmShort": "PM",
+  "lemonChickenDescription": "High-protein grilled chicken bowl tossed with zesty lemon, herbs, and steamed rice.",
+  "tunaPotatoDescription": "Balanced high-protein dinner pairing flaky tuna with roasted sweet potato and greens.",
+  "recipeChickenIngredient1": "200g Chicken breast",
+  "recipeChickenIngredient2": "150g Cooked rice",
+  "recipeChickenIngredient3": "1 Lemon, juiced",
+  "recipeChickenStep1": "Season chicken with lemon and herbs.",
+  "recipeChickenStep2": "Grill 6 min each side.",
+  "recipeChickenStep3": "Serve over rice with salad.",
+  "recipeTunaIngredient1": "150g Tuna in water",
+  "recipeTunaIngredient2": "150g Baked sweet potato",
+  "recipeTunaIngredient3": "100g Steamed broccoli",
+  "recipeTunaStep1": "Roast cubed sweet potato until tender.",
+  "recipeTunaStep2": "Drain tuna and flake with lemon juice.",
+  "recipeTunaStep3": "Assemble bowl with steamed broccoli."
+}

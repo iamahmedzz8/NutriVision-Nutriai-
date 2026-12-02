@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
@@ -17,19 +18,31 @@ class AuthFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(question, style: textTheme.bodyMedium),
-        const SizedBox(width: 4),
-        InkWell(
-          onTap: onActionTap,
-          child: Text(
-            actionText,
-            style: textTheme.labelLarge?.copyWith(color: AppColors.primary),
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 4,
+        runSpacing: 6,
+        children: [
+          Text(
+            question,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium,
           ),
-        ),
-      ],
+
+          InkWell(
+            onTap: onActionTap,
+            child: Text(
+              actionText,
+              textAlign: TextAlign.center,
+              style: textTheme.labelLarge?.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -13,7 +13,15 @@ class DarkTheme {
   static const Color secondaryText = Color(0xFFA5AEA8);
   static const Color border = Color(0xFF303A34);
 
-  static ThemeData get theme {
+  static ThemeData get theme => forLocale(
+    const Locale('en'),
+  );
+
+  static ThemeData forLocale(Locale locale) {
+    final fontFamily =
+    locale.languageCode == 'ar'
+        ? 'Cairo'
+        : 'Manrope';
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.dark,
@@ -28,56 +36,56 @@ class DarkTheme {
       brightness: Brightness.dark,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
-      fontFamily: 'Manrope',
+      fontFamily: fontFamily,
       appBarTheme: const AppBarTheme(
         backgroundColor: background,
         foregroundColor: primaryText,
         elevation: 0,
         centerTitle: false,
       ),
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         displayLarge: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 36,
           fontWeight: FontWeight.bold,
           color: primaryText,
         ),
         displayMedium: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 30,
           fontWeight: FontWeight.bold,
           color: primaryText,
         ),
         headlineLarge: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 26,
           fontWeight: FontWeight.bold,
           color: primaryText,
         ),
         headlineMedium: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w600,
           color: primaryText,
         ),
         titleLarge: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: primaryText,
         ),
         bodyLarge: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 16,
           color: primaryText,
         ),
         bodyMedium: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 14,
           color: secondaryText,
         ),
         labelLarge: TextStyle(
-          fontFamily: 'Manrope',
+          fontFamily: fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: primaryText,

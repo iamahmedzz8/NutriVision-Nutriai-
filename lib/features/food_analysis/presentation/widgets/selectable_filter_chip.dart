@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -16,24 +17,46 @@ class SelectableFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: isSelected ? AppColors.primary : context.nutriSurface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected
+            ? AppColors.primary
+            : context.nutriSurface,
+
         borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: isSelected ? null : Border.all(color: context.nutriBorder),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : context.nutriTextPrimary,
+
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 9,
+            ),
+
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+
+              border: isSelected
+                  ? null
+                  : Border.all(
+                color: context.nutriBorder,
+              ),
+            ),
+
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: isSelected
+                    ? Colors.white
+                    : context.nutriTextPrimary,
+              ),
             ),
           ),
         ),

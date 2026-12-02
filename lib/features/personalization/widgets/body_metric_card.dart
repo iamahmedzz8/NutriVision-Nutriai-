@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 class BodyMetricCard extends StatelessWidget {
@@ -24,17 +25,39 @@ class BodyMetricCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: textTheme.bodyMedium),
+              Text(
+                label,
+                textAlign: TextAlign.start,
+                style: textTheme.bodyMedium,
+              ),
+
               const SizedBox(height: 4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  // Later: replace with a TextField or a slider value
-                  Text(value, style: textTheme.displayLarge),
-                  const SizedBox(width: 6),
-                  Text(unit, style: textTheme.bodyMedium),
-                ],
+
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    // Later: replace with a TextField
+                    // or a slider value.
+                    Text(
+                      value,
+                      textDirection: TextDirection.ltr,
+                      style: textTheme.displayLarge,
+                    ),
+
+                    const SizedBox(width: 6),
+
+                    Text(
+                      unit,
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

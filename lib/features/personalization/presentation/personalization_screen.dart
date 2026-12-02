@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/features/auth/widgets/auth_back_button.dart';
 import 'package:nutrivision/features/home/presentation/screens/main_navigation_screen.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 import '../widgets/body_metric_card.dart';
 import '../widgets/gender_selector.dart';
@@ -18,14 +20,17 @@ class PersonalizationScreen extends StatelessWidget {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
-      (route) => false,
+      MaterialPageRoute(
+        builder: (_) => const MainNavigationScreen(),
+      ),
+          (route) => false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -35,51 +40,87 @@ class PersonalizationScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const AuthBackButton(),
+
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Body Information',
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.bodyInformation,
+                          style: textTheme.headlineMedium
+                              ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'STEP 2 OF 5',
-                        style: textTheme.bodyMedium?.copyWith(fontSize: 11),
-                      ),
-                    ],
+
+                        const SizedBox(height: 2),
+
+                        Text(
+                          l10n.stepOf(2, 5),
+                          style: textTheme.bodyMedium
+                              ?.copyWith(
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
+
               const SizedBox(height: 16),
 
-              const StepIndicator(currentStep: 2),
+              // Progress indicator
+              const StepIndicator(
+                currentStep: 2,
+              ),
+
               const SizedBox(height: 16),
 
+              // Description
               Text(
-                'Tell us about your body so NutriAI can personalize your plan.',
+                l10n.bodyInformationSubtitle,
+                textAlign: TextAlign.start,
                 style: textTheme.bodyMedium,
               ),
+
               const SizedBox(height: 16),
 
-              const BodyMetricCard(label: 'Height', value: '178', unit: 'cm'),
+              // Height
+              BodyMetricCard(
+                label: l10n.height,
+                value: '178',
+                unit: l10n.centimeters,
+              ),
+
               const SizedBox(height: 12),
 
-              const BodyMetricCard(label: 'Weight', value: '78', unit: 'kg'),
+              // Weight
+              BodyMetricCard(
+                label: l10n.weight,
+                value: '78',
+                unit: l10n.kilograms,
+              ),
+
               const SizedBox(height: 12),
 
+              // Gender
               const GenderSelector(),
+
               const SizedBox(height: 16),
 
+              // Continue
               ElevatedButton(
                 onPressed: () => _continue(context),
-                child: const Text('Continue'),
+                child: Text(l10n.continueLabel),
               ),
             ],
           ),

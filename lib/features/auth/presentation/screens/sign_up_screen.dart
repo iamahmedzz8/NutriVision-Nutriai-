@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 import '../../widgets/auth_back_button.dart';
 import '../../widgets/auth_footer.dart';
@@ -14,6 +16,7 @@ class SignUpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
@@ -23,6 +26,7 @@ class SignUpScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -30,17 +34,19 @@ class SignUpScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Create Account',
-                          style: textTheme.headlineMedium?.copyWith(
+                          l10n.createAccount,
+                          style: textTheme.headlineMedium
+                              ?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Start your AI nutrition journey',
+                          l10n.signUpSubtitle,
                           style: textTheme.bodyMedium,
                         ),
                       ],
@@ -48,62 +54,89 @@ class SignUpScreen extends StatelessWidget {
                   ),
                 ],
               ),
+
               const SizedBox(height: 24),
 
-              const AuthTextField(label: 'Full Name', hint: 'Enter your name'),
+              // Full Name
+              AuthTextField(
+                label: l10n.fullName,
+                hint: l10n.enterName,
+              ),
+
               const SizedBox(height: 16),
 
-              const AuthTextField(label: 'Email', hint: 'Enter your Email'),
+              // Email
+
+              AuthTextField(
+                label: l10n.email,
+                hint: l10n.enterEmail,
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+
               const SizedBox(height: 16),
 
-              const AuthTextField(
-                label: 'Password',
-                hint: 'Enter your password',
+              // Password
+              AuthTextField(
+                label: l10n.password,
+                hint: l10n.enterPassword,
                 obscureText: true,
-                suffixIcon: Icon(
+                suffixIcon: const Icon(
                   Icons.visibility_outlined,
                   size: 20,
                   color: AppColors.secondaryText,
                 ),
               ),
+
               const SizedBox(height: 16),
 
-              const AuthTextField(
-                label: 'Confirm Password',
-                hint: 'Re-enter your password',
+              // Confirm Password
+              AuthTextField(
+                label: l10n.confirmPassword,
+                hint: l10n.reEnterPassword,
                 obscureText: true,
-                suffixIcon: Icon(
+                suffixIcon: const Icon(
                   Icons.visibility_outlined,
                   size: 20,
                   color: AppColors.secondaryText,
                 ),
               ),
+
               const SizedBox(height: 20),
 
+              // Create Account
               ElevatedButton(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const PersonalizationScreen(),
+                      builder: (_) =>
+                      const PersonalizationScreen(),
                     ),
                   );
                 },
-                child: const Text('Create Account'),
+                child: Text(l10n.createAccount),
               ),
+
               const SizedBox(height: 12),
 
+              // Google Sign Up
               const GoogleButton(),
+
               const SizedBox(height: 20),
 
+              // Sign In
               AuthFooter(
-                question: 'Already have an account?',
-                actionText: 'Sign In',
-                onActionTap: () => Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (route) => false,
-                ),
+                question: l10n.alreadyHaveAccount,
+                actionText: l10n.signIn,
+                onActionTap: () =>
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const LoginScreen(),
+                      ),
+                          (route) => false,
+                    ),
               ),
             ],
           ),
