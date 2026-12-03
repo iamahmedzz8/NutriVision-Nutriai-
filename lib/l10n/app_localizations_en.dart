@@ -174,6 +174,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sugar => 'Sugar';
 
   @override
+  String get nutritionNotAvailable => 'N/A';
+
+  @override
   String get water => 'Water';
 
   @override
@@ -362,6 +365,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gramUnit => 'g';
+
+  @override
+  String get milliliterUnit => 'ml';
 
   @override
   String get oatmealBanana => 'Oatmeal + Banana';
@@ -964,4 +970,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeTunaStep3 => 'Assemble bowl with steamed broccoli.';
+
+  @override
+  String get barcodeLookupTitle => 'Find a product';
+
+  @override
+  String get barcodeLookupSubtitle =>
+      'Enter the barcode printed on the food package to find its nutrition information.';
+
+  @override
+  String get barcodeNumber => 'Barcode number';
+
+  @override
+  String get barcodeHint => 'Enter product barcode';
+
+  @override
+  String get findProduct => 'Find Product';
+
+  @override
+  String get lookingUpProduct => 'Looking up product...';
+
+  @override
+  String get barcodeProductNotFound =>
+      'This product was not found in the database.';
+
+  @override
+  String get invalidProductBarcode => 'Please enter a valid product barcode.';
+
+  @override
+  String get unsupportedBarcodeProduct =>
+      'Product nutrition information is incomplete or unsupported.';
+
+  @override
+  String get barcodeLookupFailed => 'Unable to load product. Please try again.';
+
+  @override
+  String get poweredByOpenFoodFacts => 'Powered by Open Food Facts';
+
+  @override
+  String get openBarcodeCamera => 'Open Camera';
+
+  @override
+  String get barcodeScannerInstruction =>
+      'Position the barcode inside the frame.';
+
+  @override
+  String get barcodeScannerSubtitle =>
+      'The barcode will be detected automatically.';
+
+  @override
+  String get enterBarcodeManually => 'Enter Barcode Manually';
+
+  @override
+  String get cameraUnavailable =>
+      'Unable to access the camera. Please check camera permissions.';
+
+  @override
+  String get toggleFlash => 'Toggle Flash';
+
+  @override
+  String get switchCamera => 'Switch Camera';
+
+  @override
+  String get cameraActionFailed => 'Unable to perform camera action.';
+
+  @override
+  String get failedToUpdateFavorite =>
+      'Unable to update favorites. Please try again.';
+
+  @override
+  String get failedToRemoveFavorite =>
+      'Unable to remove favorite. Please try again.';
+
+  @override
+  String get failedToLoadFavoriteStatus => 'Unable to load favorite status.';
 }

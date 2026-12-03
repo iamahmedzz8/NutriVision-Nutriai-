@@ -174,6 +174,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sugar => 'السكر';
 
   @override
+  String get nutritionNotAvailable => 'غير متوفر';
+
+  @override
   String get water => 'المياه';
 
   @override
@@ -361,6 +364,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gramUnit => 'جم';
+
+  @override
+  String get milliliterUnit => 'مل';
 
   @override
   String get oatmealBanana => 'شوفان وموز';
@@ -978,4 +984,77 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recipeTunaStep3 =>
       'رتّب مكونات الوجبة مع البروكلي المطهو على البخار.';
+
+  @override
+  String get barcodeLookupTitle => 'البحث عن منتج';
+
+  @override
+  String get barcodeLookupSubtitle =>
+      'أدخل الباركود المطبوع على عبوة المنتج لمعرفة قيمه الغذائية.';
+
+  @override
+  String get barcodeNumber => 'رقم الباركود';
+
+  @override
+  String get barcodeHint => 'أدخل باركود المنتج';
+
+  @override
+  String get findProduct => 'البحث عن المنتج';
+
+  @override
+  String get lookingUpProduct => 'جارٍ البحث عن المنتج...';
+
+  @override
+  String get barcodeProductNotFound =>
+      'لم يتم العثور على هذا المنتج في قاعدة البيانات.';
+
+  @override
+  String get invalidProductBarcode => 'يرجى إدخال باركود صالح للمنتج.';
+
+  @override
+  String get unsupportedBarcodeProduct =>
+      'البيانات الغذائية للمنتج غير مكتملة أو غير مدعومة.';
+
+  @override
+  String get barcodeLookupFailed =>
+      'تعذر تحميل المنتج. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get poweredByOpenFoodFacts => 'البيانات مقدمة من Open Food Facts';
+
+  @override
+  String get openBarcodeCamera => 'فتح الكاميرا';
+
+  @override
+  String get barcodeScannerInstruction => 'ضع الباركود داخل الإطار.';
+
+  @override
+  String get barcodeScannerSubtitle => 'سيتم التعرف على الباركود تلقائيًا.';
+
+  @override
+  String get enterBarcodeManually => 'إدخال الباركود يدويًا';
+
+  @override
+  String get cameraUnavailable =>
+      'تعذر الوصول إلى الكاميرا. يرجى التحقق من الأذونات.';
+
+  @override
+  String get toggleFlash => 'تشغيل أو إيقاف الفلاش';
+
+  @override
+  String get switchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get cameraActionFailed => 'تعذر تنفيذ إجراء الكاميرا.';
+
+  @override
+  String get failedToUpdateFavorite =>
+      'تعذر تحديث المفضلة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get failedToRemoveFavorite =>
+      'تعذر حذف العنصر من المفضلة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get failedToLoadFavoriteStatus => 'تعذر تحميل حالة المفضلة.';
 }

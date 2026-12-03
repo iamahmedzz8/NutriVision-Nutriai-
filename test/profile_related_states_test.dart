@@ -39,7 +39,9 @@ void main() {
   setUp(() async {
     await sl.reset();
     SharedPreferences.setMockInitialValues({});
-    await initServiceLocator();
+    await initServiceLocator(
+      useMockFoodData: true,
+    );
   });
 
   tearDown(() async => sl.reset());

@@ -73,3 +73,12 @@ secrets.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Additional local secrets
+dart_defines.json
+dart_defines.*.json
+secrets/
+*.pem
+*.p12
+*.pfx
+.run/

@@ -90,16 +90,38 @@ class _RecipeDetailsView extends StatelessWidget {
     );
   }
 
+
   Future<void> _onSaveRecipe(
       BuildContext context,
       ) async {
-    final isSaved = await context
-        .read<RecipeDetailsCubit>()
-        .toggleSaveRecipe();
+    final cubit = context.read<RecipeDetailsCubit>();
+
+    final wasSaved = cubit.state.isSaved;
+
+    final isSaved = await cubit.toggleSaveRecipe();
 
     if (!context.mounted) return;
 
     final l10n = AppLocalizations.of(context);
+
+    if (cubit.state.errorMessage ==
+        'Failed to update favorite.') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.failedToUpdateFavorite,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      return;
+    }
+
+    // Do not show a success message when
+    // the saved state has not changed.
+
+    if (wasSaved == isSaved) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -128,6 +150,7 @@ class _RecipeDetailsView extends StatelessWidget {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

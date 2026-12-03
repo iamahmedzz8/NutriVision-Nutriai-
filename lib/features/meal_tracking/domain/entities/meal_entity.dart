@@ -1,3 +1,4 @@
+
 import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
 
 class MealFoodItemEntity {
@@ -8,6 +9,26 @@ class MealFoodItemEntity {
     required this.food,
     required this.servingGrams,
   });
+
+  // Serving unit helpers.
+
+  ServingUnit get servingUnit => food.servingUnit;
+
+  bool get isLiquid =>
+      servingUnit == ServingUnit.milliliters;
+
+  double get servingAmount => servingGrams;
+
+  String get servingUnitSymbol =>
+      food.servingUnitSymbol;
+
+  double get weightGrams =>
+      isLiquid ? 0 : servingAmount;
+
+  double get volumeMl =>
+      isLiquid ? servingAmount : 0;
+
+  // Exact nutrition calculations.
 
   double get exactCalories =>
       food.exactCaloriesForGrams(servingGrams);
@@ -35,7 +56,8 @@ class MealFoodItemEntity {
   }) {
     return MealFoodItemEntity(
       food: food ?? this.food,
-      servingGrams: servingGrams ?? this.servingGrams,
+      servingGrams:
+      servingGrams ?? this.servingGrams,
     );
   }
 }
@@ -64,38 +86,63 @@ class MealEntity {
     this.updatedAt,
   });
 
-  double get exactTotalCalories => items.fold<double>(
-    0,
-        (sum, item) => sum + item.exactCalories,
-  );
+  // Nutrition totals.
 
-  double get exactTotalProtein => items.fold<double>(
-    0,
-        (sum, item) => sum + item.exactProtein,
-  );
+  double get exactTotalCalories =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.exactCalories,
+      );
 
-  double get exactTotalCarbs => items.fold<double>(
-    0,
-        (sum, item) => sum + item.exactCarbs,
-  );
+  double get exactTotalProtein =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.exactProtein,
+      );
 
-  double get exactTotalFat => items.fold<double>(
-    0,
-        (sum, item) => sum + item.exactFat,
-  );
+  double get exactTotalCarbs =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.exactCarbs,
+      );
 
-  int get totalCalories => exactTotalCalories.round();
+  double get exactTotalFat =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.exactFat,
+      );
 
-  int get totalProtein => exactTotalProtein.round();
+  int get totalCalories =>
+      exactTotalCalories.round();
 
-  int get totalCarbs => exactTotalCarbs.round();
+  int get totalProtein =>
+      exactTotalProtein.round();
 
-  int get totalFat => exactTotalFat.round();
+  int get totalCarbs =>
+      exactTotalCarbs.round();
 
-  double get totalServingGrams => items.fold<double>(
-    0,
-        (sum, item) => sum + item.servingGrams,
-  );
+  int get totalFat =>
+      exactTotalFat.round();
+
+  // Keep mass and volume separate.
+
+  double get totalServingGrams =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.weightGrams,
+      );
+
+  double get totalServingMl =>
+      items.fold<double>(
+        0,
+            (sum, item) => sum + item.volumeMl,
+      );
+
+  bool get hasLiquids =>
+      items.any((item) => item.isLiquid);
+
+  bool get hasSolids =>
+      items.any((item) => !item.isLiquid);
 
   MealEntity copyWith({
     String? id,
