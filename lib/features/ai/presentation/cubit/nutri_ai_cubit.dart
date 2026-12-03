@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 
-import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
+import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
+import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
 import 'package:nutrivision/features/meal_tracking/domain/usecases/update_meal_usecase.dart';
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
@@ -13,12 +13,16 @@ import 'nutri_ai_state.dart';
 class NutriAiCubit extends Cubit<NutriAiState> {
   final AiRepository _repository;
   final UpdateMealUseCase _updateMealUseCase;
+  final MealPlanRepository _mealPlanRepository;
 
   /// Round-robin cursor for "Swap Meal": each press swaps the next slot.
   int _swapCursor = 0;
 
-  NutriAiCubit(this._repository, this._updateMealUseCase)
-      : super(const NutriAiState());
+  NutriAiCubit(
+    this._repository,
+    this._updateMealUseCase,
+    this._mealPlanRepository,
+  ) : super(const NutriAiState());
 
   Future<void> sendMessage(String text) async {
     final trimmed = text.trim();
@@ -136,9 +140,6 @@ class NutriAiCubit extends Cubit<NutriAiState> {
     list.add(list.removeAt(index));
     emit(state.copyWith(recommendations: list));
   }
-
-  /// Same chain as RecipeDetailsCubit: UpdateMealUseCase.addRecipeToMealPlan.
-  /// Returns the planned meal, or null if it failed or one add is running.
   Future<MealEntity?> addRecommendationToMealPlan(RecipeEntity recipe) async {
     if (state.addingRecipeId != null) return null;
 
@@ -156,52 +157,6 @@ class NutriAiCubit extends Cubit<NutriAiState> {
     }
   }
 
-  static String _mealEmoji(String type) {
-    switch (type.toLowerCase()) {
-      case 'breakfast':
-        return '\u{1F963}';
-      case 'lunch':
-        return '\u{1F357}';
-      case 'dinner':
-        return '\u{1F41F}';
-      case 'snack':
-      case 'snacks':
-        return '\u{1F34E}';
-      default:
-        return '\u{1F37D}';
-    }
-  }
-
-  static MealFoodItemEntity _itemFrom(PlannedFood food) {
-    final grams = food.grams <= 0 ? 100.0 : food.grams;
-    double per100(num total) => total / grams * 100;
-
-    final slug = food.name
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
-
-    return MealFoodItemEntity(
-      food: FoodItemEntity(
-        id: 'plan_$slug',
-        name: food.name,
-        preparation: '',
-        emoji: _mealEmoji('snack'),
-        category: 'Meal plan',
-        servingLabel: '${grams.round()} g',
-        defaultServingGrams: grams,
-        caloriesPer100g: per100(food.calories),
-        proteinPer100g: per100(food.proteinGrams),
-        carbsPer100g: per100(food.carbsGrams),
-        fatPer100g: per100(food.fatGrams),
-        source: FoodSource.manual,
-      ),
-      servingGrams: grams,
-    );
-  }
-
-  /// Replaces the next meal of the shown day with another one from the
-  /// datasource. Returns the new meal, or null when it failed or the demo data
-  /// has no alternative for that slot.
   Future<PlannedMeal?> swapNextMeal() async {
     final plan = state.plan;
     if (plan == null || plan.days.isEmpty || state.swappingMeal) return null;
@@ -246,10 +201,6 @@ class NutriAiCubit extends Cubit<NutriAiState> {
       return null;
     }
   }
-
-  /// Saves every planned meal of the plan as a planned meal (not consumed).
-  /// Ids are deterministic, so saving again overwrites instead of duplicating.
-  /// Returns how many meals were stored (0 on failure).
   Future<int> savePlan() async {
     final plan = state.plan;
     if (plan == null || plan.days.isEmpty) return 0;
@@ -258,20 +209,7 @@ class NutriAiCubit extends Cubit<NutriAiState> {
     emit(state.copyWith(savingPlan: true));
 
     try {
-      var saved = 0;
-
-      for (final day in plan.days) {
-        for (final meal in day.meals) {
-          await _updateMealUseCase.addPlannedMeal(
-            id: 'meal_plan_${plan.id}_d${day.dayNumber}_${meal.type}',
-            name: meal.foods.map((food) => food.name).join(', '),
-            mealType: 'Planned Meal',
-            emoji: _mealEmoji(meal.type),
-            items: [for (final food in meal.foods) _itemFrom(food)],
-          );
-          saved++;
-        }
-      }
+      final saved = await _mealPlanRepository.savePlan(plan);
 
       if (!isClosed) {
         emit(state.copyWith(clearSaving: true, planSaved: true));
@@ -284,4 +222,5 @@ class NutriAiCubit extends Cubit<NutriAiState> {
       return 0;
     }
   }
+
 }

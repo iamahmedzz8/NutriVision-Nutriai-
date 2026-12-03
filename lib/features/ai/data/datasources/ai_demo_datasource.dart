@@ -5,8 +5,6 @@ import 'package:nutrivision/features/recommendations/data/datasources/recipe_moc
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
 class AiDemoDataSource implements AiDataSource {
-  // Same recipes (and ids) that Recipe Details uses, so "View Recipe" and
-  // "Add to Meal Plan" resolve to real recipes. No change to DI needed.
   final RecipeMockDataSource _recipes;
 
   AiDemoDataSource({RecipeMockDataSource? recipes})
@@ -14,8 +12,6 @@ class AiDemoDataSource implements AiDataSource {
 
   static const List<String> _mealTypes = ['breakfast', 'lunch'];
 
-  // Two real variants per slot type. generateMealPlan uses variant 0 on day 1
-  // and variant 1 on day 2, so "Swap Meal" always has an honest alternative.
   static const Map<String, List<List<Map<String, dynamic>>>> _mealPool = {
     'breakfast': [
       [
@@ -134,8 +130,6 @@ class AiDemoDataSource implements AiDataSource {
     });
   }
 
-  /// Returns a different meal for one slot. Throws when the demo pool has no
-  /// alternative, instead of pretending a re-label is a new meal.
   Future<PlannedMeal> swapMeal({
     required String planId,
     required String mealType,
@@ -177,6 +171,15 @@ class AiDemoDataSource implements AiDataSource {
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
 
-    return List<RecipeEntity>.from(await _recipes.getRecipes());
+    final recipes = List<RecipeEntity>.from(await _recipes.getRecipes());
+    final goal = prompt.toLowerCase();
+
+    if (goal.contains('low-calorie')) {
+      recipes.sort((a, b) => a.calories.compareTo(b.calories));
+    } else if (goal.contains('protein') || goal.contains('muscle')) {
+      recipes.sort((a, b) => b.proteinGrams.compareTo(a.proteinGrams));
+    }
+
+    return recipes;
   }
 }

@@ -48,6 +48,9 @@ import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
 import 'package:nutrivision/features/ai/data/datasources/ai_firebase_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/meal_plan_remote_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/meal_plan_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -198,6 +201,18 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<AiRepository>(
         () => AiRepositoryImpl(sl<AiDataSource>()),
   );
+  sl.registerLazySingleton<MealPlanRemoteDataSource>(
+        () => MealPlanRemoteDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+  sl.registerLazySingleton<MealPlanRepository>(
+        () => MealPlanRepositoryImpl(
+      remote: sl<MealPlanRemoteDataSource>(),
+      localMeals: sl<MealMockDataSource>(),
+    ),
+  );
 
 
   // Use Cases
@@ -262,10 +277,10 @@ Future<void> initServiceLocator() async {
     ),
   );
   sl.registerFactory<NutriAiCubit>(
-
         () => NutriAiCubit(
       sl<AiRepository>(),
       sl<UpdateMealUseCase>(),
+      sl<MealPlanRepository>(),
     ),
   );
 

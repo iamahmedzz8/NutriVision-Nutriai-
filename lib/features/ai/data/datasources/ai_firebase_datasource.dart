@@ -8,15 +8,7 @@ import 'package:nutrivision/features/recommendations/data/datasources/recipe_moc
 import 'package:nutrivision/features/recommendations/data/models/recipe_model.dart';
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 
-/// Real AI backend: Firebase AI Logic (Gemini Developer API provider).
-///
-/// Swapping from the demo datasource to this one is a DI change only, because
-/// both implement [AiDataSource]. Every reply is asked for as JSON and parsed
-/// defensively, so a malformed answer fails loudly instead of showing
-/// half-made-up food data.
 class AiFirebaseDataSource implements AiDataSource {
-  /// Stable general-use model, billing not required on the Gemini Developer
-  /// API (checked against the Firebase AI Logic model list, December 2026).
   static const String modelName = 'gemini-3.5-flash-lite';
 
   final RecipeMockDataSource _recipeStore;
@@ -154,6 +146,8 @@ Reply with JSON in exactly this shape:
    "emoji": "\u{1F357}",
    "calories": 480,
    "proteinGrams": 52,
+   "carbsGrams": 45,
+   "fatGrams": 14,
    "prepTimeLabel": "20m",
    "difficulty": "Easy",
    "ingredients": ["200g Chicken breast", "150g Cooked rice"],
@@ -161,7 +155,10 @@ Reply with JSON in exactly this shape:
 ]}
 
 Rules: exactly 2 recipes; ingredients written as "<grams>g <food name>";
-3 steps each; calories between 300 and 700.
+3 steps each; calories between 300 and 700; every recipe must include
+carbsGrams and fatGrams as whole numbers (grams per serving, never null).
+Follow any goal in the request (for example low-calorie means 300 to 400
+kcal; muscle gain means high protein).
 '''),
     ]);
 
@@ -187,6 +184,8 @@ Rules: exactly 2 recipes; ingredients written as "<grams>g <food name>";
           rating: _double(item['rating'], 4.5),
           calories: _int(item['calories'], 450),
           proteinGrams: _int(item['proteinGrams'], 35),
+          carbsGrams: _int(item['carbsGrams']),
+          fatGrams: _int(item['fatGrams']),
           prepTimeLabel: _string(item['prepTimeLabel'], '20m'),
           difficulty: _string(item['difficulty'], 'Easy'),
           ingredients: _strings(item['ingredients']),
@@ -199,7 +198,6 @@ Rules: exactly 2 recipes; ingredients written as "<grams>g <food name>";
       throw const FormatException('The AI reply had no recipes.');
     }
 
-    // Keep them in memory so Recipe Details can resolve the id the card shows.
     _recipeStore.cacheGeneratedRecipes(recipes);
 
     return recipes;

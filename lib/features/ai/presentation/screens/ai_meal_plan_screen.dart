@@ -78,7 +78,6 @@ class _MealPlanView extends StatelessWidget {
   static List<_MealRow> _rows(AppLocalizations l10n, MealPlanEntity? plan) {
     if (plan == null || plan.days.isEmpty) return const [];
 
-    // The screen shows one day. The plan can hold several; show the first.
     return [
       for (final meal in plan.days.first.meals)
         _MealRow(
@@ -121,7 +120,6 @@ class _MealPlanView extends StatelessWidget {
             final saving = state.savingPlan;
             final planSaved = state.planSaved;
             final busy = loading || swapping || saving;
-            // Before the first request starts, treat "initial" as loading.
             final waiting = !hasPlan && !failed;
 
             void generate() =>
@@ -242,7 +240,6 @@ class _MealPlanView extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                // Planned meals
                 for (final meal in meals) ...[
                   _PlannedMealTile(meal: meal),
                   const SizedBox(height: 10),

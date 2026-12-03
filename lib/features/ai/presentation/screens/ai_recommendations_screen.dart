@@ -5,12 +5,19 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/widgets/app_back_button.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
 import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
 import 'package:nutrivision/features/recommendations/presentation/localization/recipe_localization.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
+
+const List<String> _kGoalPrompts = [
+  'Healthy high-protein meal ideas',
+  'Healthy low-calorie meal ideas (300 to 400 kcal each)',
+  'Muscle gain meal ideas: high protein with enough calories to build muscle',
+];
 
 const String _kRecommendationsPrompt = 'Healthy high-protein meal ideas';
 
@@ -21,8 +28,6 @@ class RecommendedMeal {
   final int kcal;
   final int protein;
 
-  // RecipeEntity carries no carbs/fat, so these stay null until the data
-  // model has them. The card shows '-' instead of a made-up number.
   final int? carbs;
   final int? fat;
 
@@ -60,7 +65,16 @@ class _RecommendationsView extends StatefulWidget {
 class _RecommendationsViewState extends State<_RecommendationsView> {
   int _selected = 0;
 
-  /// '20m' -> 20. Returns 0 when the label has no number.
+  int _shown = 0;
+
+  void _selectGoal(int index) {
+    final cubit = context.read<NutriAiCubit>();
+    if (index == _selected || cubit.state.isLoading) return;
+
+    setState(() => _selected = index);
+    cubit.loadRecommendations(_kGoalPrompts[index]);
+  }
+
   static int _minutes(String label) {
     final match = RegExp(r'\d+').firstMatch(label);
     return match == null ? 0 : int.parse(match.group(0)!);
@@ -73,6 +87,8 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
       minutes: _minutes(recipe.prepTimeLabel),
       kcal: recipe.calories,
       protein: recipe.proteinGrams,
+      carbs: recipe.carbsGrams,
+      fat: recipe.fatGrams,
     );
   }
 
@@ -153,30 +169,44 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
           ),
           children: [
             // Header
-            Text(
-              l10n.aiRecommendations,
-              textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppColors.lightText,
-              ),
-            ),
+            Row(
+              children: [
+                const AppBackButton(),
 
-            const SizedBox(height: 2),
+                const SizedBox(width: 12),
 
-            Text(
-              '\u2726 ${l10n.aiRecommendationsSubtitle}',
-              textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.aiPurple,
-              ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.aiRecommendations,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.lightText,
+                        ),
+                      ),
+
+                      const SizedBox(height: 2),
+
+                      Text(
+                        '\u2726 ${l10n.aiRecommendationsSubtitle}',
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.aiPurple,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 16),
 
-            // Filters
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -185,11 +215,7 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
                     _FilterChip(
                       label: filters[i],
                       selected: i == _selected,
-                      onTap: () {
-                        setState(() {
-                          _selected = i;
-                        });
-                      },
+                      onTap: () => _selectGoal(i),
                     ),
 
                     if (i < filters.length - 1)
@@ -201,8 +227,24 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
 
             const SizedBox(height: 16),
 
-            // Recommendations
-            BlocBuilder<NutriAiCubit, NutriAiState>(
+            BlocConsumer<NutriAiCubit, NutriAiState>(
+              listenWhen: (previous, current) =>
+                  previous.status != current.status,
+              listener: (context, state) {
+                if (state.status == NutriAiStatus.success) {
+                  _shown = _selected;
+                } else if (state.status == NutriAiStatus.failure &&
+                    state.recommendations.isNotEmpty) {
+                  // Keep the previous list and put the chip back on it.
+                  setState(() => _selected = _shown);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.errorMessage ?? ''),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
               builder: (context, state) {
                 final isFailed =
                     state.status == NutriAiStatus.failure &&
@@ -233,7 +275,7 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
                         child: TextButton(
                           onPressed: () => context
                               .read<NutriAiCubit>()
-                              .loadRecommendations(_kRecommendationsPrompt),
+                              .loadRecommendations(_kGoalPrompts[_selected]),
                           child: Text(l10n.retry),
                         ),
                       ),
@@ -243,16 +285,32 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
 
                 final recipes = state.recommendations;
 
+                final refreshing = state.isLoading;
+
                 return Column(
                   children: [
+                    if (refreshing)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: LinearProgressIndicator(
+                          color: AppColors.aiPurple,
+                        ),
+                      ),
                     for (final recipe in recipes) ...[
-                      RecommendedMealCard(
-                        meal: _toMeal(l10n, recipe),
-                        onViewRecipe: () => _openRecipe(context, recipe),
-                        onAddToPlan: () => _addToMealPlan(context, recipe),
-                        onSwap: () => context
-                            .read<NutriAiCubit>()
-                            .swapRecommendation(recipe.id),
+                      Opacity(
+                        opacity: refreshing ? 0.45 : 1,
+                        child: IgnorePointer(
+                          ignoring: refreshing,
+                          child: RecommendedMealCard(
+                            meal: _toMeal(l10n, recipe),
+                            onViewRecipe: () => _openRecipe(context, recipe),
+                            onAddToPlan: () =>
+                                _addToMealPlan(context, recipe),
+                            onSwap: () => context
+                                .read<NutriAiCubit>()
+                                .swapRecommendation(recipe.id),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 14),
                     ],
@@ -358,7 +416,6 @@ class RecommendedMealCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Meal information
           Row(
             children: [
               Container(
@@ -519,19 +576,15 @@ class _MacroRow extends StatelessWidget {
           ),
 
           _Macro(
-            value: meal.carbs == null
-                ? '-'
-                : '${numberFormat.format(meal.carbs)} '
-                    '${l10n.gramUnit}',
+            value: '${numberFormat.format(meal.carbs ?? 0)} '
+                '${l10n.gramUnit}',
             label: l10n.carbs,
             color: AppColors.lightText,
           ),
 
           _Macro(
-            value: meal.fat == null
-                ? '-'
-                : '${numberFormat.format(meal.fat)} '
-                    '${l10n.gramUnit}',
+            value: '${numberFormat.format(meal.fat ?? 0)} '
+                '${l10n.gramUnit}',
             label: l10n.fat,
             color: AppColors.lightText,
           ),

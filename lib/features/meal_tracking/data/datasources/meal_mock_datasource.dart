@@ -184,8 +184,6 @@ class MealMockDataSource {
         .toSet();
   }
 
-  // Finds the known food for an ingredient name. Exact word match first,
-  // then one name containing the other. Returns null when nothing matches.
   static FoodItemEntity? _matchFood(
     String ingredientName,
     List<FoodItemEntity> foods,
@@ -211,13 +209,6 @@ class MealMockDataSource {
     return null;
   }
 
-  /// Builds the planned meal from the recipe's real ingredients.
-  /// - "<n>g Name" ingredients that match a known food become items with
-  ///   that food's own nutrition data and the stated grams.
-  /// - Ingredients without a gram quantity or without a matching food are
-  ///   skipped (their nutrition is unknown; nothing is invented).
-  /// - If nothing can be mapped, a single item is built from the recipe's own
-  ///   calories and protein (carbs and fat are unknown and stored as 0).
   Future<MealEntity> addRecipeToMealPlan(RecipeEntity recipe) async {
     final meals = await _ensureSeeded();
     final knownFoods = List<FoodItemEntity>.from(
@@ -282,11 +273,6 @@ class MealMockDataSource {
     _mealUpdates.add(plannedMeal);
     return plannedMeal;
   }
-
-  /// Planned meals live in the same map as the seeded meals, with the same
-  /// "Planned Meal" / "Today" convention as addRecipeToMealPlan. A Firestore
-  /// datasource can implement the same method later; the cubit only calls the
-  /// use case, so nothing above this layer changes.
   Future<MealEntity> addPlannedMeal({
     required String id,
     required String name,
