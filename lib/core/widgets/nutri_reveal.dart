@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A short entrance for sections that become visible when a screen opens.
 class NutriReveal extends StatefulWidget {
