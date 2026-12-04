@@ -1,6 +1,6 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -41,7 +41,6 @@ class GoalCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Goal information
             Row(
               crossAxisAlignment:
               CrossAxisAlignment.start,
@@ -54,11 +53,11 @@ class GoalCard extends StatelessWidget {
                       Text(
                         title,
                         textAlign: TextAlign.start,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 13,
                           color:
-                          LightTheme.secondaryText,
+                          context.nutriTextSecondary,
                         ),
                       ),
 
@@ -67,11 +66,11 @@ class GoalCard extends StatelessWidget {
                       Text(
                         valueText,
                         textAlign: TextAlign.start,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: LightTheme.primaryText,
+                          color: context.nutriTextPrimary,
                         ),
                       ),
                     ],
@@ -80,7 +79,6 @@ class GoalCard extends StatelessWidget {
 
                 const SizedBox(width: 8),
 
-                // Edit goal button
                 if (onEdit != null)
                   Tooltip(
                     message: l10n.editGoal(title),
@@ -103,13 +101,12 @@ class GoalCard extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Goal progress bar
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 7,
-                backgroundColor: LightTheme.border,
+                backgroundColor: context.nutriBorder,
                 valueColor:
                 AlwaysStoppedAnimation<Color>(
                   barColor,
@@ -119,14 +116,13 @@ class GoalCard extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            // Localized percentage
             Text(
               percentageText,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 12,
-                color: LightTheme.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
           ],
