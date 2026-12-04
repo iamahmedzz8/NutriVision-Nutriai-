@@ -42,6 +42,15 @@ import 'package:nutrivision/features/recommendations/domain/repositories/recipe_
 import 'package:nutrivision/features/recommendations/domain/usecases/get_recipe_details_usecase.dart';
 import 'package:nutrivision/features/recommendations/presentation/cubit/recipe_details_cubit.dart';
 
+import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_firebase_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/meal_plan_remote_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/meal_plan_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
 import 'package:nutrivision/features/personalization/data/datasources/personalization_remote_data_source.dart';
 import 'package:nutrivision/features/personalization/data/repositories/personalization_repository_impl.dart';
 import 'package:nutrivision/features/personalization/domain/repositories/personalization_repository.dart';
@@ -164,6 +173,9 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<RecipeMockDataSource>(
         () => RecipeMockDataSource(),
   );
+  sl.registerLazySingleton<AiDemoDataSource>(
+        () => AiDemoDataSource(),
+  );
 
   // Repositories
   sl.registerLazySingleton<FoodRepository>(
@@ -189,6 +201,25 @@ Future<void> initServiceLocator() async {
       mockDataSource: sl<RecipeMockDataSource>(),
     ),
   );
+  sl.registerLazySingleton<AiDataSource>(
+        () => AiFirebaseDataSource(recipes: sl<RecipeMockDataSource>()),
+  );
+  sl.registerLazySingleton<AiRepository>(
+        () => AiRepositoryImpl(sl<AiDataSource>()),
+  );
+  sl.registerLazySingleton<MealPlanRemoteDataSource>(
+        () => MealPlanRemoteDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+  sl.registerLazySingleton<MealPlanRepository>(
+        () => MealPlanRepositoryImpl(
+      remote: sl<MealPlanRemoteDataSource>(),
+      localMeals: sl<MealMockDataSource>(),
+    ),
+  );
+
 
   // Use Cases
   sl.registerLazySingleton<SearchFoodsUseCase>(
@@ -249,6 +280,13 @@ Future<void> initServiceLocator() async {
       favoritesRepository: sl<FavoritesRepository>(),
       toggleFavoriteUseCase: sl<ToggleFavoriteUseCase>(),
       updateMealUseCase: sl<UpdateMealUseCase>(),
+    ),
+  );
+  sl.registerFactory<NutriAiCubit>(
+        () => NutriAiCubit(
+      sl<AiRepository>(),
+      sl<UpdateMealUseCase>(),
+      sl<MealPlanRepository>(),
     ),
   );
 
