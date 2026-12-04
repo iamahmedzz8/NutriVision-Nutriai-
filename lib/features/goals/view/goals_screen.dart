@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/goals/widgets/goals_card.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -37,7 +38,6 @@ class GoalsScreenState extends State<GoalsScreen> {
         .round();
   }
 
-  // Supports English, Arabic and Persian digits.
   double? extractNumber(String text) {
     String cleaned = text.trim();
 
@@ -54,7 +54,6 @@ class GoalsScreenState extends State<GoalsScreen> {
         .replaceAll('٫', '.')
         .replaceAll('٬', ',');
 
-    // Accept properly grouped thousands.
     if (RegExp(
       r'^\d{1,3}(,\d{3})+(\.\d+)?$',
     ).hasMatch(cleaned)) {
@@ -93,15 +92,15 @@ class GoalsScreenState extends State<GoalsScreen> {
         final formKey = GlobalKey<FormState>();
 
         return AlertDialog(
-          backgroundColor: LightTheme.surface,
+          backgroundColor: dialogContext.nutriSurface,
 
           title: Text(
             l10n.editGoal(label),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: LightTheme.primaryText,
+              color: dialogContext.nutriTextPrimary,
             ),
           ),
 
@@ -125,10 +124,10 @@ class GoalsScreenState extends State<GoalsScreen> {
 
                 return null;
               },
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 15,
-                color: LightTheme.primaryText,
+                color: dialogContext.nutriTextPrimary,
               ),
             ),
           ),
@@ -140,9 +139,9 @@ class GoalsScreenState extends State<GoalsScreen> {
               },
               child: Text(
                 l10n.cancel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
-                  color: LightTheme.secondaryText,
+                  color: dialogContext.nutriTextSecondary,
                 ),
               ),
             ),
@@ -164,11 +163,11 @@ class GoalsScreenState extends State<GoalsScreen> {
                   );
                 }
               },
-              child: Text(
-                l10n.save,
-                style: const TextStyle(
+              child: const Text(
+                'Save placeholder',
+                style: TextStyle(
                   fontFamily: 'Manrope',
-                  color: LightTheme.surface,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -215,7 +214,7 @@ class GoalsScreenState extends State<GoalsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: LightTheme.background,
+      backgroundColor: context.nutriBackground,
 
       appBar: AppBar(
         leadingWidth: 64,
@@ -234,11 +233,11 @@ class GoalsScreenState extends State<GoalsScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: LightTheme.surface,
+                  color: context.nutriSurface,
                   borderRadius:
                   BorderRadius.circular(14),
                   border: Border.all(
-                    color: LightTheme.border,
+                    color: context.nutriBorder,
                   ),
                 ),
                 child: Directionality(
@@ -247,7 +246,7 @@ class GoalsScreenState extends State<GoalsScreen> {
                     arabic
                         ? Icons.chevron_right
                         : Icons.chevron_left,
-                    color: LightTheme.primaryText,
+                    color: context.nutriIconTint,
                   ),
                 ),
               ),
@@ -257,11 +256,11 @@ class GoalsScreenState extends State<GoalsScreen> {
 
         title: Text(
           l10n.goals,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: 22,
             fontWeight: FontWeight.w600,
-            color: LightTheme.primaryText,
+            color: context.nutriTextPrimary,
           ),
         ),
       ),
@@ -272,7 +271,6 @@ class GoalsScreenState extends State<GoalsScreen> {
         ),
         child: Column(
           children: [
-            // Daily calories
             GoalCard(
               title: l10n.dailyCalories,
               valueText:
@@ -295,7 +293,6 @@ class GoalsScreenState extends State<GoalsScreen> {
 
             const SizedBox(height: 14),
 
-            // Protein
             GoalCard(
               title: l10n.protein,
               valueText:
@@ -318,7 +315,6 @@ class GoalsScreenState extends State<GoalsScreen> {
 
             const SizedBox(height: 14),
 
-            // Water
             GoalCard(
               title: l10n.water,
               valueText:
@@ -341,7 +337,6 @@ class GoalsScreenState extends State<GoalsScreen> {
 
             const SizedBox(height: 14),
 
-            // Target weight
             GoalCard(
               title: l10n.weightGoal,
               valueText:
@@ -364,13 +359,10 @@ class GoalsScreenState extends State<GoalsScreen> {
 
             const SizedBox(height: 20),
 
-            // Save goals
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: Persist goals using the repository.
-
                   ScaffoldMessenger.of(context)
                       .showSnackBar(
                     SnackBar(
@@ -386,13 +378,13 @@ class GoalsScreenState extends State<GoalsScreen> {
                     ),
                   );
                 },
-                child: Text(
-                  l10n.saveGoals,
-                  style: const TextStyle(
+                child: const Text(
+                  'Save Goals placeholder',
+                  style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: LightTheme.surface,
+                    color: Colors.white,
                   ),
                 ),
               ),

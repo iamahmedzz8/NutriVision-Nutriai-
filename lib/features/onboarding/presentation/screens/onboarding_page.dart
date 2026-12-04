@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import '../../widgets/onboarding_indicator.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrivision/core/widgets/dev_navigation_hub.dart';
 import 'package:nutrivision/core/widgets/nutri_offline_screen.dart';
 import 'package:nutrivision/features/favorites/domain/entities/favorite_item_entity.dart';

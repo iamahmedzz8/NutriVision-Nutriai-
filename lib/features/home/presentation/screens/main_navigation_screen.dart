@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrivision/core/widgets/nutri_bottom_nav_bar.dart';
 import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
 import 'package:nutrivision/features/meal_history/view/meal_history_screen.dart';

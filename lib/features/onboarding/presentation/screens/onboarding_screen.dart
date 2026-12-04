@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';

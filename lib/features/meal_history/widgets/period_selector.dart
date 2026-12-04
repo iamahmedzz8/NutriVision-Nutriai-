@@ -1,5 +1,5 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
 class PeriodSelectorBar extends StatelessWidget {
@@ -19,10 +19,10 @@ class PeriodSelectorBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: LightTheme.surface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: LightTheme.border,
+          color: context.nutriBorder,
         ),
       ),
       child: Row(
@@ -61,8 +61,8 @@ class PeriodSelectorBar extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isSelected
-                            ? LightTheme.surface
-                            : LightTheme.secondaryText,
+                            ? Colors.white
+                            : context.nutriTextSecondary,
                       ),
                     ),
                   ),

@@ -1,6 +1,6 @@
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
 class WeightProgressCard extends StatelessWidget {
@@ -26,10 +26,10 @@ class WeightProgressCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 14,
-                color: LightTheme.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
 
@@ -41,11 +41,11 @@ class WeightProgressCard extends StatelessWidget {
               child: Text(
                 summaryText,
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: LightTheme.primaryText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
             ),
@@ -113,7 +113,6 @@ class WeightLinePainter extends CustomPainter {
       ..color = LightTheme.primary
       ..style = PaintingStyle.fill;
 
-    // Single data point.
     if (weights.length == 1) {
       canvas.drawCircle(
         Offset(

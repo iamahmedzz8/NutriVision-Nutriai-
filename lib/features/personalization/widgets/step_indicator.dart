@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
 class StepIndicator extends StatelessWidget {
