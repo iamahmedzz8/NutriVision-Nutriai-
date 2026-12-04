@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "913908955172-i808d6fv185a0cuc8lnj7vf62urhamoa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ahmedislam.nutrivision",
+            "certificate_hash": "ec126c205d537e3d748226bef04ed7d39299be6c"
+          }
+        },
+        {
           "client_id": "913908955172-cp5i7b2r3rphea8m7m9ulov8hjvrbpp0.apps.googleusercontent.com",
           "client_type": 3
         }
