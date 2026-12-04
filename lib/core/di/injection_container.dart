@@ -42,6 +42,13 @@ import 'package:nutrivision/features/recommendations/domain/repositories/recipe_
 import 'package:nutrivision/features/recommendations/domain/usecases/get_recipe_details_usecase.dart';
 import 'package:nutrivision/features/recommendations/presentation/cubit/recipe_details_cubit.dart';
 
+import 'package:nutrivision/features/personalization/data/datasources/personalization_remote_data_source.dart';
+import 'package:nutrivision/features/personalization/data/repositories/personalization_repository_impl.dart';
+import 'package:nutrivision/features/personalization/domain/repositories/personalization_repository.dart';
+import 'package:nutrivision/features/personalization/domain/usecases/get_personalization.dart';
+import 'package:nutrivision/features/personalization/domain/usecases/save_personalization.dart';
+import 'package:nutrivision/features/personalization/presentation/cubit/personalization_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator() async {
@@ -250,6 +257,43 @@ Future<void> initServiceLocator() async {
       getFavoritesUseCase: sl<GetFavoritesUseCase>(),
       favoritesRepository: sl<FavoritesRepository>(),
       initialTab: initialTab,
+    ),
+  );
+  // Personalization
+
+  // Data Source
+  sl.registerLazySingleton<PersonalizationRemoteDataSource>(
+        () => PersonalizationRemoteDataSource(
+      sl<FirebaseFirestore>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<PersonalizationRepository>(
+        () => PersonalizationRepositoryImpl(
+      sl<PersonalizationRemoteDataSource>(),
+      sl<FirebaseAuth>(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton<GetPersonalization>(
+        () => GetPersonalization(
+      sl<PersonalizationRepository>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SavePersonalization>(
+        () => SavePersonalization(
+      sl<PersonalizationRepository>(),
+    ),
+  );
+
+  // Cubit
+  sl.registerFactory<PersonalizationCubit>(
+        () => PersonalizationCubit(
+      sl<GetPersonalization>(),
+      sl<SavePersonalization>(),
     ),
   );
 }
