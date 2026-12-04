@@ -13,6 +13,8 @@ class PrefsService {
   static const String _kThemeMode = 'nutrivision_theme_mode';
   static const String _kLanguage = 'nutrivision_language';
   static const String _kUnits = 'nutrivision_units';
+  static const String _kLastPreferenceUserId =
+      'nutrivision_last_preference_user_id';
 
   static SharedPreferences? _prefs;
 
@@ -42,6 +44,14 @@ class PrefsService {
 
   static Future<void> setUnits(String value) =>
       _instance.setString(_kUnits, value);
+
+  // Used only to prevent a previous account's device theme from appearing for
+  // a different account before its Firestore preferences load.
+  static String? get lastPreferenceUserId =>
+      _instance.getString(_kLastPreferenceUserId);
+
+  static Future<void> setLastPreferenceUserId(String uid) =>
+      _instance.setString(_kLastPreferenceUserId, uid);
 
   static bool get isLanguageSelected =>
       _instance.getBool(_kLanguageSelected) ?? false;

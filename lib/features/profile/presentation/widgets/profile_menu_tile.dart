@@ -6,7 +6,7 @@ class ProfileMenuTile extends StatelessWidget {
   final IconData? iconData;
   final String label;
   final String? value;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const ProfileMenuTile({
     super.key,

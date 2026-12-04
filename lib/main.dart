@@ -6,6 +6,7 @@ import 'package:nutrivision/firebase_options.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/services/account_preferences_sync.dart';
 import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
@@ -38,7 +39,8 @@ class NutriVisionApp extends StatelessWidget {
           create: (_) => LocaleCubit(),
         ),
       ],
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
+      child: AccountPreferencesSync(
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
           return BlocBuilder<LocaleCubit, Locale>(
             builder: (context, locale) {
@@ -62,6 +64,7 @@ class NutriVisionApp extends StatelessWidget {
             },
           );
         },
+        ),
       ),
     );
   }

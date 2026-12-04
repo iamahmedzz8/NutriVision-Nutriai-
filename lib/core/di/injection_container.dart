@@ -41,6 +41,7 @@ import 'package:nutrivision/features/recommendations/data/repositories/recipe_re
 import 'package:nutrivision/features/recommendations/domain/repositories/recipe_repository.dart';
 import 'package:nutrivision/features/recommendations/domain/usecases/get_recipe_details_usecase.dart';
 import 'package:nutrivision/features/recommendations/presentation/cubit/recipe_details_cubit.dart';
+import 'package:nutrivision/features/profile/data/profile_repository.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -52,6 +53,10 @@ Future<void> initServiceLocator() async {
 
   sl.registerLazySingleton<FirebaseFirestore>(
         () => FirebaseFirestore.instance,
+  );
+
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepository(auth: sl<FirebaseAuth>(), firestore: sl<FirebaseFirestore>()),
   );
 
   // Local Storage

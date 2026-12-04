@@ -433,5 +433,19 @@
   "recipeTunaIngredient3": "100g Steamed broccoli",
   "recipeTunaStep1": "Roast cubed sweet potato until tender.",
   "recipeTunaStep2": "Drain tuna and flake with lemon juice.",
-  "recipeTunaStep3": "Assemble bowl with steamed broccoli."
+  "recipeTunaStep3": "Assemble bowl with steamed broccoli.",
+  "signInToSeeProfile": "Sign in to see your profile",
+  "profileLoadError": "Could not load your profile.",
+  "profileSaveError": "Could not save your profile.",
+  "name": "Name",
+  "nameRequired": "Enter your name.",
+  "nameTooLong": "Name must be 80 characters or fewer.",
+  "dietaryPreferences": "Dietary preferences",
+  "profileUpdated": "Profile updated",
+  "settingsSavedOnDevice": "Language and theme work offline. Account preferences sync when you sign in.",
+  "noNotificationsYet": "No notifications yet",
+  "mealReminders": "Meal reminders",
+  "hydrationReminders": "Hydration reminders",
+  "notificationsEnabled": "Notifications enabled",
+  "remindersNotScheduled": "Reminder settings are saved, but scheduled notifications are not available yet."
 }

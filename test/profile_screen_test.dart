@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,27 +12,22 @@ import 'package:nutrivision/features/home/presentation/screens/main_navigation_s
 import 'package:nutrivision/features/profile/presentation/screens/profile_screen.dart';
 import 'package:nutrivision/features/profile/presentation/screens/settings_screen.dart';
 import 'package:nutrivision/features/profile/presentation/screens/notifications_screen.dart';
+import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _buildTestApp() {
   return MultiBlocProvider(
     providers: [
-      BlocProvider<ThemeCubit>(
-        create: (_) => ThemeCubit(),
-      ),
-      BlocProvider<LocaleCubit>(
-        create: (_) => LocaleCubit(),
-      ),
+      BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()),
+      BlocProvider<LocaleCubit>(create: (_) => LocaleCubit()),
     ],
     child: BlocBuilder<LocaleCubit, Locale>(
       builder: (context, locale) {
         return MaterialApp(
           locale: locale,
-          localizationsDelegates:
-          AppLocalizations.localizationsDelegates,
-          supportedLocales:
-          AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           onGenerateRoute: AppRoutes.onGenerateRoute,
           home: const MainNavigationScreen(),
         );
@@ -50,248 +44,161 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await PrefsService.init();
     await initServiceLocator();
+    sl.unregister<ProfileRepository>();
+    sl.registerSingleton<ProfileRepository>(ProfileRepository.guest());
   });
 
   tearDown(() async => sl.reset());
 
-  testWidgets(
-    'Profile tab shows the design content and opens available pages',
-        (tester) async {
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.devicePixelRatio = 1;
+  testWidgets('Profile tab shows guest state and opens available pages', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
 
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(_buildTestApp());
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pumpAndSettle();
 
-      // Open Profile.
-      await tester.tap(find.text('Profile'));
-      await tester.pumpAndSettle();
+    // Open Profile.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(ProfileScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(ProfileScreen), findsOneWidget);
 
-      expect(find.text('Ahmed'), findsOneWidget);
-      expect(find.text('1,980'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+    expect(find.text('Sign in to see your profile'), findsOneWidget);
+    expect(find.text('Ahmed'), findsNothing);
+    expect(find.text('1,980'), findsNothing);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
-      // Open nutrition goals.
-      await tester.ensureVisible(
-        find.text('Nutrition Goals'),
-      );
+    // Open nutrition goals.
+    await tester.ensureVisible(find.text('Goals'));
 
-      await tester.tap(
-        find.text('Nutrition Goals'),
-      );
+    await tester.tap(find.text('Goals'));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(GoalsScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(GoalsScreen), findsOneWidget);
 
-      Navigator.pop(
-        tester.element(find.byType(GoalsScreen)),
-      );
+    Navigator.pop(tester.element(find.byType(GoalsScreen)));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      // Open Favorites.
-      await tester.ensureVisible(
-        find.text('Favorites'),
-      );
+    // Open Favorites.
+    await tester.ensureVisible(find.text('Favorites'));
 
-      await tester.tap(find.text('Favorites'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(FavoritesScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(FavoritesScreen), findsOneWidget);
 
-      Navigator.pop(
-        tester.element(find.byType(FavoritesScreen)),
-      );
+    Navigator.pop(tester.element(find.byType(FavoritesScreen)));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      // Open Settings.
-      await tester.ensureVisible(
-        find.text('Settings'),
-      );
+    // Open Settings.
+    await tester.ensureVisible(find.text('Settings'));
 
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(SettingsScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(SettingsScreen), findsOneWidget);
 
-      // Change language from Settings.
-      await tester.ensureVisible(
-        find.text('Language'),
-      );
+    // Change language from Settings.
+    await tester.ensureVisible(find.text('Language'));
 
-      await tester.tap(find.text('Language'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('العربية').last);
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية').last);
+    await tester.pumpAndSettle();
 
-      expect(PrefsService.language, 'ar');
+    expect(PrefsService.language, 'ar');
 
-      final arabicContext = tester.element(
-        find.byType(SettingsScreen),
-      );
+    final arabicContext = tester.element(find.byType(SettingsScreen));
 
-      final arabicL10n = AppLocalizations.of(
-        arabicContext,
-      );
+    final arabicL10n = AppLocalizations.of(arabicContext);
 
-      expect(
-        Localizations.localeOf(
-          arabicContext,
-        ).languageCode,
-        'ar',
-      );
+    expect(Localizations.localeOf(arabicContext).languageCode, 'ar');
 
-      expect(
-        Directionality.of(arabicContext),
-        TextDirection.rtl,
-      );
+    expect(Directionality.of(arabicContext), TextDirection.rtl);
 
-      expect(
-        find.text(arabicL10n.settings),
-        findsOneWidget,
-      );
+    expect(find.text(arabicL10n.settings), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
 
-      // Return to English before testing
-      // the remaining settings.
-      await tester.ensureVisible(
-        find.text(arabicL10n.language),
-      );
+    // Return to English before testing
+    // the remaining settings.
+    await tester.ensureVisible(find.text(arabicL10n.language));
 
-      await tester.tap(
-        find.text(arabicL10n.language),
-      );
+    await tester.tap(find.text(arabicL10n.language));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      final englishOption = find.text('English');
+    final englishOption = find.text('English');
 
-      final localizedEnglishOption = find.text(
-        arabicL10n.english,
-      );
+    final localizedEnglishOption = find.text(arabicL10n.english);
 
-      if (englishOption.evaluate().isNotEmpty) {
-        await tester.tap(englishOption.last);
-      } else {
-        await tester.tap(localizedEnglishOption.last);
-      }
+    if (englishOption.evaluate().isNotEmpty) {
+      await tester.tap(englishOption.last);
+    } else {
+      await tester.tap(localizedEnglishOption.last);
+    }
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(PrefsService.language, 'en');
+    expect(PrefsService.language, 'en');
 
-      final englishContext = tester.element(
-        find.byType(SettingsScreen),
-      );
+    final englishContext = tester.element(find.byType(SettingsScreen));
 
-      expect(
-        Localizations.localeOf(
-          englishContext,
-        ).languageCode,
-        'en',
-      );
+    expect(Localizations.localeOf(englishContext).languageCode, 'en');
 
-      expect(
-        Directionality.of(englishContext),
-        TextDirection.ltr,
-      );
+    expect(Directionality.of(englishContext), TextDirection.ltr);
 
-      // Dark mode preference.
-      await tester.ensureVisible(
-        find.text('Dark Mode'),
-      );
+    // Dark mode preference.
+    await tester.ensureVisible(find.text('Dark Mode'));
 
-      await tester.tap(find.text('Dark Mode'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('On').last);
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('On').last);
+    await tester.pumpAndSettle();
 
-      expect(PrefsService.themeMode, 'dark');
+    expect(PrefsService.themeMode, 'dark');
 
-      // Measurement units.
-      await tester.ensureVisible(
-        find.text('Units'),
-      );
+    // Measurement units.
+    await tester.ensureVisible(find.text('Units'));
 
-      await tester.tap(find.text('Units'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Units'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('lb · in'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('lb · in'));
+    await tester.pumpAndSettle();
 
-      expect(PrefsService.units, 'imperial');
+    expect(PrefsService.units, 'imperial');
 
-      // Return to Profile before opening Notifications.
-      Navigator.pop(
-        tester.element(find.byType(SettingsScreen)),
-      );
+    // Return to Profile before opening Notifications.
+    Navigator.pop(tester.element(find.byType(SettingsScreen)));
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.text('Notifications'),
-      );
+    await tester.ensureVisible(find.text('Notifications'));
 
-      await tester.tap(find.text('Notifications'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(NotificationsScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(NotificationsScreen), findsOneWidget);
 
-      final l10n = AppLocalizations.of(
-        tester.element(
-          find.byType(NotificationsScreen),
-        ),
-      );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(NotificationsScreen)),
+    );
 
-      expect(
-        find.text(l10n.notificationStreak),
-        findsOneWidget,
-      );
+    expect(find.text(l10n.signInToSeeProfile), findsOneWidget);
+    expect(find.text(l10n.notificationStreak), findsNothing);
 
-      // NutriAI notification filter.
-      await tester.tap(
-        find.text('✦ ${l10n.nutriAI}'),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(l10n.notificationNewMealPlan),
-        findsOneWidget,
-      );
-
-      expect(
-        find.text(l10n.notificationStreak),
-        findsNothing,
-      );
-
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.takeException(), isNull);
+  });
 }
