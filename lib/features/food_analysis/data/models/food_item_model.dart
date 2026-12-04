@@ -1,3 +1,4 @@
+
 import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
 
 class FoodItemModel extends FoodItemEntity {
@@ -8,21 +9,42 @@ class FoodItemModel extends FoodItemEntity {
     required super.emoji,
     required super.category,
     required super.servingLabel,
+
+    super.servingUnit,
+
     required super.defaultServingGrams,
     super.detailServingGrams,
+
     required super.caloriesPer100g,
     required super.proteinPer100g,
     required super.carbsPer100g,
     required super.fatPer100g,
+
     super.fiberPer100g,
     super.sugarPer100g,
+
+    super.hasFiberData,
+    super.hasSugarData,
+
     super.source,
     super.externalId,
     super.imageUrl,
     super.barcode,
   });
 
-  factory FoodItemModel.fromJson(Map<String, dynamic> json) {
+  factory FoodItemModel.fromJson(
+      Map<String, dynamic> json,
+      ) {
+    final source = _parseSource(json['source']);
+
+    final fiber = _readOptionalNutrient(
+      json['fiberPer100g'],
+    );
+
+    final sugar = _readOptionalNutrient(
+      json['sugarPer100g'],
+    );
+
     return FoodItemModel(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -30,30 +52,60 @@ class FoodItemModel extends FoodItemEntity {
       emoji: json['emoji'] as String,
       category: json['category'] as String,
       servingLabel: json['servingLabel'] as String,
+
+      servingUnit: _parseServingUnit(
+        json['servingUnit'],
+      ),
+
       defaultServingGrams:
-      (json['defaultServingGrams'] as num).toDouble(),
+      (json['defaultServingGrams'] as num)
+          .toDouble(),
+
       detailServingGrams:
-      (json['detailServingGrams'] as num?)?.toDouble(),
+      (json['detailServingGrams'] as num?)
+          ?.toDouble(),
+
       caloriesPer100g:
-      (json['caloriesPer100g'] as num).toDouble(),
+      (json['caloriesPer100g'] as num)
+          .toDouble(),
+
       proteinPer100g:
-      (json['proteinPer100g'] as num).toDouble(),
+      (json['proteinPer100g'] as num)
+          .toDouble(),
+
       carbsPer100g:
-      (json['carbsPer100g'] as num).toDouble(),
+      (json['carbsPer100g'] as num)
+          .toDouble(),
+
       fatPer100g:
-      (json['fatPer100g'] as num).toDouble(),
-      fiberPer100g:
-      (json['fiberPer100g'] as num?)?.toDouble() ?? 0,
-      sugarPer100g:
-      (json['sugarPer100g'] as num?)?.toDouble() ?? 0,
-      source: _parseSource(json['source']),
+      (json['fatPer100g'] as num)
+          .toDouble(),
+
+      fiberPer100g: fiber,
+      sugarPer100g: sugar,
+
+      hasFiberData: _readAvailability(
+        json['hasFiberData'],
+        fiber,
+        source,
+      ),
+
+      hasSugarData: _readAvailability(
+        json['hasSugarData'],
+        sugar,
+        source,
+      ),
+
+      source: source,
       externalId: json['externalId'] as String?,
       imageUrl: json['imageUrl'] as String?,
       barcode: json['barcode'] as String?,
     );
   }
 
-  factory FoodItemModel.fromEntity(FoodItemEntity entity) {
+  factory FoodItemModel.fromEntity(
+      FoodItemEntity entity,
+      ) {
     return FoodItemModel(
       id: entity.id,
       name: entity.name,
@@ -61,19 +113,86 @@ class FoodItemModel extends FoodItemEntity {
       emoji: entity.emoji,
       category: entity.category,
       servingLabel: entity.servingLabel,
-      defaultServingGrams: entity.defaultServingGrams,
-      detailServingGrams: entity.detailServingGrams,
+
+      servingUnit: entity.servingUnit,
+
+      defaultServingGrams:
+      entity.defaultServingGrams,
+
+      detailServingGrams:
+      entity.detailServingGrams,
+
       caloriesPer100g: entity.caloriesPer100g,
       proteinPer100g: entity.proteinPer100g,
       carbsPer100g: entity.carbsPer100g,
       fatPer100g: entity.fatPer100g,
+
       fiberPer100g: entity.fiberPer100g,
       sugarPer100g: entity.sugarPer100g,
+
+      hasFiberData: entity.hasFiberData,
+      hasSugarData: entity.hasSugarData,
+
       source: entity.source,
       externalId: entity.externalId,
       imageUrl: entity.imageUrl,
       barcode: entity.barcode,
     );
+  }
+
+  static ServingUnit _parseServingUnit(
+      dynamic value,
+      ) {
+    // Old saved records used grams.
+    if (value == null) {
+      return ServingUnit.grams;
+    }
+
+    return ServingUnit.values.firstWhere(
+          (unit) => unit.name == value,
+      orElse: () => throw FormatException(
+        'Unsupported serving unit: $value',
+      ),
+    );
+  }
+
+  static double? _readOptionalNutrient(
+      dynamic value,
+      ) {
+    final number = value is num
+        ? value.toDouble()
+        : double.tryParse(
+      value?.toString() ?? '',
+    );
+
+    if (number == null ||
+        !number.isFinite ||
+        number < 0) {
+      return null;
+    }
+
+    return number;
+  }
+
+  static bool _readAvailability(
+      dynamic storedValue,
+      double? nutrientValue,
+      FoodSource source,
+      ) {
+    if (nutrientValue == null) {
+      return false;
+    }
+
+    if (storedValue is bool) {
+      return storedValue;
+    }
+
+    if (source == FoodSource.usda ||
+        source == FoodSource.openFoodFacts) {
+      return nutrientValue > 0;
+    }
+
+    return true;
   }
 
   static FoodSource _parseSource(dynamic value) {
@@ -97,14 +216,23 @@ class FoodItemModel extends FoodItemEntity {
       'emoji': emoji,
       'category': category,
       'servingLabel': servingLabel,
+
+      'servingUnit': servingUnit.name,
+
       'defaultServingGrams': defaultServingGrams,
       'detailServingGrams': detailServingGrams,
+
       'caloriesPer100g': caloriesPer100g,
       'proteinPer100g': proteinPer100g,
       'carbsPer100g': carbsPer100g,
       'fatPer100g': fatPer100g,
+
       'fiberPer100g': fiberPer100g,
       'sugarPer100g': sugarPer100g,
+
+      'hasFiberData': hasFiberData,
+      'hasSugarData': hasSugarData,
+
       'source': source.name,
       'externalId': externalId,
       'imageUrl': imageUrl,

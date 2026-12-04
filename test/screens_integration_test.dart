@@ -48,14 +48,29 @@ void _configureScreen(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+// Wait for the search debounce and UI updates.
+Future<void> _waitForSearch(
+    WidgetTester tester,
+    ) async {
+  await tester.pump(
+    const Duration(milliseconds: 500),
+  );
+
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
     await sl.reset();
+
     SharedPreferences.setMockInitialValues({});
+
     await PrefsService.init();
-    await initServiceLocator();
+    await initServiceLocator(
+      useMockFoodData: true,
+    );
   });
 
   tearDown(() async {
@@ -121,7 +136,8 @@ void main() {
         'NonexistentFood123',
       );
 
-      await tester.pumpAndSettle();
+      // Wait for the 450ms search debounce.
+      await _waitForSearch(tester);
 
       expect(
         find.text('No foods found'),

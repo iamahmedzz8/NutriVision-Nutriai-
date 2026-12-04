@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +48,9 @@ void main() {
     await sl.reset();
     SharedPreferences.setMockInitialValues({});
     await PrefsService.init();
-    await initServiceLocator();
+    await initServiceLocator(
+      useMockFoodData: true,
+    );
   });
 
   tearDown(() async => sl.reset());

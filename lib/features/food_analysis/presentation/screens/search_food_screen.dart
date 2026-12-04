@@ -116,6 +116,7 @@ class _SearchFoodViewState
                           CrossAxisAlignment.start,
                           children: [
                             // Header
+
                             Row(
                               children: [
                                 const AppBackButton(),
@@ -125,19 +126,47 @@ class _SearchFoodViewState
                                 Expanded(
                                   child: Text(
                                     l10n.searchFood,
-                                    textAlign:
-                                    TextAlign.start,
+                                    textAlign: TextAlign.start,
                                     style: TextStyle(
                                       fontSize: 24,
-                                      fontWeight:
-                                      FontWeight.w800,
-                                      color: context
-                                          .nutriTextPrimary,
+                                      fontWeight: FontWeight.w800,
+                                      color: context.nutriTextPrimary,
+                                    ),
+                                  ),
+                                ),
+
+                                const SizedBox(width: 8),
+
+                                // Barcode lookup button
+                                Material(
+                                  color: context.nutriIconTint,
+                                  borderRadius: BorderRadius.circular(14),
+
+                                  child: IconButton(
+                                    tooltip: l10n.scanBarcode,
+
+                                    onPressed: () {
+                                      FocusScope.of(context).unfocus();
+
+                                      Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.barcodeLookup,
+                                        arguments: BarcodeLookupArgs(
+                                          targetMealId: widget.targetMealId,
+                                        ),
+                                      );
+                                    },
+
+                                    icon: Icon(
+                                      Icons.qr_code_scanner_rounded,
+                                      size: 24,
+                                      color: Theme.of(context).colorScheme.primary,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
+
 
                             const SizedBox(height: 14),
 

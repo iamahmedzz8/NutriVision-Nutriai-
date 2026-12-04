@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
-import 'package:nutrivision/core/theme/app_theme_colors.dart'; 
-
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 class OptionCard extends StatelessWidget {
   final String title;
   final String? subtitle;

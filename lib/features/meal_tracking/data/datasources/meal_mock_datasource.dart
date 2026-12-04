@@ -88,6 +88,11 @@ class MealMockDataSource {
     );
     if (existingIndex >= 0) {
       final existing = updatedItems[existingIndex];
+      if (existing.food.servingUnit != food.servingUnit) {
+        throw StateError(
+          'Cannot merge food portions with different serving units.',
+        );
+      }
       updatedItems[existingIndex] = existing.copyWith(
         servingGrams: existing.servingGrams + servingGrams,
       );

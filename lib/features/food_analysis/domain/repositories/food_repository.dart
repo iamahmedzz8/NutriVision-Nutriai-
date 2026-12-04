@@ -9,5 +9,9 @@ abstract class FoodRepository {
 
   Future<FoodItemEntity?> getFoodById(String id);
 
+  Future<FoodItemEntity?> getFoodByBarcode(
+      String barcode,
+      );
+
   List<String> getPopularCategories();
 }
