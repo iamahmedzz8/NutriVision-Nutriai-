@@ -47,4 +47,12 @@ abstract class MealRepository {
       DateTime startUtc,
       DateTime endUtc,
       );
+
+  Future<MealEntity> addPlannedMeal({
+    required String id,
+    required String name,
+    required String mealType,
+    required String emoji,
+    required List<MealFoodItemEntity> items,
+  });
 }

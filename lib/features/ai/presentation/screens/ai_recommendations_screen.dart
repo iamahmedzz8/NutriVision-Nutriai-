@@ -1,10 +1,25 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/widgets/app_back_button.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
+import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
+import 'package:nutrivision/features/recommendations/domain/entities/recipe_entity.dart';
+import 'package:nutrivision/features/recommendations/presentation/localization/recipe_localization.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
-import 'ai_meal_plan_screen.dart';
+const List<String> _kGoalPrompts = [
+  'Healthy high-protein meal ideas',
+  'Healthy low-calorie meal ideas (300 to 400 kcal each)',
+  'Muscle gain meal ideas: high protein with enough calories to build muscle',
+];
+
+const String _kRecommendationsPrompt = 'Healthy high-protein meal ideas';
 
 class RecommendedMeal {
   final String name;
@@ -12,8 +27,9 @@ class RecommendedMeal {
   final int minutes;
   final int kcal;
   final int protein;
-  final int carbs;
-  final int fat;
+
+  final int? carbs;
+  final int? fat;
 
   const RecommendedMeal({
     required this.name,
@@ -21,48 +37,117 @@ class RecommendedMeal {
     required this.minutes,
     required this.kcal,
     required this.protein,
-    required this.carbs,
-    required this.fat,
+    this.carbs,
+    this.fat,
   });
 }
 
-class AiRecommendationsScreen extends StatefulWidget {
+class AiRecommendationsScreen extends StatelessWidget {
   const AiRecommendationsScreen({super.key});
 
   @override
-  State<AiRecommendationsScreen> createState() =>
-      _AiRecommendationsScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider<NutriAiCubit>(
+      create: (_) =>
+          sl<NutriAiCubit>()..loadRecommendations(_kRecommendationsPrompt),
+      child: const _RecommendationsView(),
+    );
+  }
 }
 
-class _AiRecommendationsScreenState
-    extends State<AiRecommendationsScreen> {
+class _RecommendationsView extends StatefulWidget {
+  const _RecommendationsView();
+
+  @override
+  State<_RecommendationsView> createState() => _RecommendationsViewState();
+}
+
+class _RecommendationsViewState extends State<_RecommendationsView> {
   int _selected = 0;
 
-  // Localized mock meals.
-  // Replace with Bloc state when the API is ready.
-  List<RecommendedMeal> _localizedMeals(
-      AppLocalizations l10n,
-      ) {
-    return [
-      RecommendedMeal(
-        name: l10n.lemonHerbChickenBowl,
-        emoji: '🍗',
-        minutes: 20,
-        kcal: 480,
-        protein: 52,
-        carbs: 38,
-        fat: 12,
+  int _shown = 0;
+
+  void _selectGoal(int index) {
+    final cubit = context.read<NutriAiCubit>();
+    if (index == _selected || cubit.state.isLoading) return;
+
+    setState(() => _selected = index);
+    cubit.loadRecommendations(_kGoalPrompts[index]);
+  }
+
+  static int _minutes(String label) {
+    final match = RegExp(r'\d+').firstMatch(label);
+    return match == null ? 0 : int.parse(match.group(0)!);
+  }
+
+  RecommendedMeal _toMeal(AppLocalizations l10n, RecipeEntity recipe) {
+    return RecommendedMeal(
+      name: RecipeLocalization.title(l10n, recipe.id, recipe.title),
+      emoji: recipe.emoji,
+      minutes: _minutes(recipe.prepTimeLabel),
+      kcal: recipe.calories,
+      protein: recipe.proteinGrams,
+      carbs: recipe.carbsGrams,
+      fat: recipe.fatGrams,
+    );
+  }
+
+  void _openRecipe(BuildContext context, RecipeEntity recipe) {
+    Navigator.pushNamed(
+      context,
+      AppRoutes.recipeDetails,
+      arguments: RecipeDetailsArgs(recipeId: recipe.id),
+    );
+  }
+
+  Future<void> _addToMealPlan(
+    BuildContext context,
+    RecipeEntity recipe,
+  ) async {
+    final meal = await context
+        .read<NutriAiCubit>()
+        .addRecommendationToMealPlan(recipe);
+
+    if (!context.mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+
+    if (meal == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.failedToAddMealToPlan),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    _showAddedSnackBar(context, l10n, meal);
+  }
+
+  void _showAddedSnackBar(
+    BuildContext context,
+    AppLocalizations l10n,
+    MealEntity meal,
+  ) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.mealAddedToPlan(meal.name)),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: l10n.viewMeal,
+          onPressed: () {
+            if (!context.mounted) return;
+
+            Navigator.pushNamed(
+              context,
+              AppRoutes.mealDetails,
+              arguments: MealDetailsArgs(mealId: meal.id),
+            );
+          },
+        ),
       ),
-      RecommendedMeal(
-        name: l10n.tunaPotatoBowl,
-        emoji: '🐟',
-        minutes: 15,
-        kcal: 420,
-        protein: 45,
-        carbs: 40,
-        fat: 8,
-      ),
-    ];
+    );
   }
 
   @override
@@ -75,8 +160,6 @@ class _AiRecommendationsScreenState
       l10n.muscleGain,
     ];
 
-    final meals = _localizedMeals(l10n);
-
     return Scaffold(
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
@@ -86,45 +169,53 @@ class _AiRecommendationsScreenState
           ),
           children: [
             // Header
-            Text(
-              l10n.aiRecommendations,
-              textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppColors.lightText,
-              ),
-            ),
+            Row(
+              children: [
+                const AppBackButton(),
 
-            const SizedBox(height: 2),
+                const SizedBox(width: 12),
 
-            Text(
-              '✦ ${l10n.aiRecommendationsSubtitle}',
-              textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.aiPurple,
-              ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.aiRecommendations,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.lightText,
+                        ),
+                      ),
+
+                      const SizedBox(height: 2),
+
+                      Text(
+                        '\u2726 ${l10n.aiRecommendationsSubtitle}',
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.aiPurple,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 16),
 
-            // Filters
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (var i = 0;
-                  i < filters.length;
-                  i++) ...[
+                  for (var i = 0; i < filters.length; i++) ...[
                     _FilterChip(
                       label: filters[i],
                       selected: i == _selected,
-                      onTap: () {
-                        setState(() {
-                          _selected = i;
-                        });
-                      },
+                      onTap: () => _selectGoal(i),
                     ),
 
                     if (i < filters.length - 1)
@@ -136,15 +227,101 @@ class _AiRecommendationsScreenState
 
             const SizedBox(height: 16),
 
-            // Recommendations
-            for (final meal in meals) ...[
-              RecommendedMealCard(meal: meal),
-              const SizedBox(height: 14),
-            ],
+            BlocConsumer<NutriAiCubit, NutriAiState>(
+              listenWhen: (previous, current) =>
+                  previous.status != current.status,
+              listener: (context, state) {
+                if (state.status == NutriAiStatus.success) {
+                  _shown = _selected;
+                } else if (state.status == NutriAiStatus.failure &&
+                    state.recommendations.isNotEmpty) {
+                  // Keep the previous list and put the chip back on it.
+                  setState(() => _selected = _shown);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.errorMessage ?? ''),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              builder: (context, state) {
+                final isFailed =
+                    state.status == NutriAiStatus.failure &&
+                        state.recommendations.isEmpty;
+
+                if (!isFailed && state.recommendations.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+
+                if (isFailed) {
+                  return Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          state.errorMessage ?? '',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.secondaryText,
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => context
+                              .read<NutriAiCubit>()
+                              .loadRecommendations(_kGoalPrompts[_selected]),
+                          child: Text(l10n.retry),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                final recipes = state.recommendations;
+
+                final refreshing = state.isLoading;
+
+                return Column(
+                  children: [
+                    if (refreshing)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: LinearProgressIndicator(
+                          color: AppColors.aiPurple,
+                        ),
+                      ),
+                    for (final recipe in recipes) ...[
+                      Opacity(
+                        opacity: refreshing ? 0.45 : 1,
+                        child: IgnorePointer(
+                          ignoring: refreshing,
+                          child: RecommendedMealCard(
+                            meal: _toMeal(l10n, recipe),
+                            onViewRecipe: () => _openRecipe(context, recipe),
+                            onAddToPlan: () =>
+                                _addToMealPlan(context, recipe),
+                            onSwap: () => context
+                                .read<NutriAiCubit>()
+                                .swapRecommendation(recipe.id),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                  ],
+                );
+              },
+            ),
 
             Center(
               child: Text(
-                '✦ ${l10n.generatedByNutriAI}',
+                '\u2726 ${l10n.generatedByNutriAI}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 11,
@@ -212,10 +389,16 @@ class _FilterChip extends StatelessWidget {
 
 class RecommendedMealCard extends StatelessWidget {
   final RecommendedMeal meal;
+  final VoidCallback? onViewRecipe;
+  final VoidCallback? onAddToPlan;
+  final VoidCallback? onSwap;
 
   const RecommendedMealCard({
     super.key,
     required this.meal,
+    this.onViewRecipe,
+    this.onAddToPlan,
+    this.onSwap,
   });
 
   @override
@@ -233,7 +416,6 @@ class RecommendedMealCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Meal information
           Row(
             children: [
               Container(
@@ -319,7 +501,7 @@ class RecommendedMealCard extends StatelessWidget {
                     alpha: 0.12,
                   ),
                   foreground: AppColors.aiPurple,
-                  onTap: () {},
+                  onTap: onViewRecipe ?? () {},
                 ),
               ),
 
@@ -330,12 +512,7 @@ class RecommendedMealCard extends StatelessWidget {
                   label: l10n.addToMealPlan,
                   background: AppColors.primary,
                   foreground: Colors.white,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                      const AiMealPlanScreen(),
-                    ),
-                  ),
+                  onTap: onAddToPlan ?? () {},
                 ),
               ),
 
@@ -346,7 +523,7 @@ class RecommendedMealCard extends StatelessWidget {
                   label: l10n.swap,
                   background: AppColors.lightBackground,
                   foreground: AppColors.lightText,
-                  onTap: () {},
+                  onTap: onSwap ?? () {},
                 ),
               ),
             ],
@@ -399,16 +576,14 @@ class _MacroRow extends StatelessWidget {
           ),
 
           _Macro(
-            value:
-            '${numberFormat.format(meal.carbs)} '
+            value: '${numberFormat.format(meal.carbs ?? 0)} '
                 '${l10n.gramUnit}',
             label: l10n.carbs,
             color: AppColors.lightText,
           ),
 
           _Macro(
-            value:
-            '${numberFormat.format(meal.fat)} '
+            value: '${numberFormat.format(meal.fat ?? 0)} '
                 '${l10n.gramUnit}',
             label: l10n.fat,
             color: AppColors.lightText,
