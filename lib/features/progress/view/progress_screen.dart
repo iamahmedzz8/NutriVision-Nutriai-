@@ -1,6 +1,6 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';
 import 'package:nutrivision/features/progress/widgets/achivements.dart';
@@ -67,7 +67,6 @@ class ProgressScreenState extends State<ProgressScreen> {
       l10n.sundayShort,
     ];
 
-
     final weightSummary = weightPoints.isEmpty
         ? '—'
         : '${numberFormat.format(weightPoints.first)} '
@@ -75,9 +74,8 @@ class ProgressScreenState extends State<ProgressScreen> {
         '${numberFormat.format(weightPoints.last)} '
         '${l10n.kilograms}';
 
-
     return Scaffold(
-      backgroundColor: LightTheme.background,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -86,20 +84,18 @@ class ProgressScreenState extends State<ProgressScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Screen title
               Text(
                 l10n.yourProgress,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: LightTheme.primaryText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              // Period selector
               PeriodSelectorBar(
                 options: periods,
                 selectedIndex: selectedPeriod,
@@ -112,7 +108,6 @@ class ProgressScreenState extends State<ProgressScreen> {
 
               const SizedBox(height: 16),
 
-              // Weight progress
               WeightProgressCard(
                 title: l10n.weightProgress,
                 summaryText: weightPoints.isNotEmpty
@@ -123,7 +118,6 @@ class ProgressScreenState extends State<ProgressScreen> {
 
               const SizedBox(height: 16),
 
-              // Calories chart
               CaloriesBarCard(
                 title: l10n.calories,
                 averageText: l10n.averageCalories(
@@ -136,7 +130,6 @@ class ProgressScreenState extends State<ProgressScreen> {
 
               const SizedBox(height: 16),
 
-              // Nutrition and activity statistics
               Row(
                 children: [
                   Expanded(
@@ -178,7 +171,6 @@ class ProgressScreenState extends State<ProgressScreen> {
 
               const SizedBox(height: 16),
 
-              // Achievements
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
