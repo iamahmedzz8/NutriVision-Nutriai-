@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
 class WeightProgressCard extends StatelessWidget {
@@ -17,34 +19,46 @@ class WeightProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: EdgeInsets.all(18),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: TextStyle(
+              textAlign: TextAlign.start,
+              style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 14,
                 color: LightTheme.secondaryText,
               ),
             ),
-            SizedBox(height: 6),
-            Text(
-              summaryText,
-              style: TextStyle(
-                fontFamily: 'Manrope',
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: LightTheme.primaryText,
+
+            const SizedBox(height: 6),
+
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                summaryText,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: LightTheme.primaryText,
+                ),
               ),
             ),
-            SizedBox(height: 18),
+
+            const SizedBox(height: 18),
+
             SizedBox(
               height: 95,
               width: double.infinity,
               child: CustomPaint(
-                painter: WeightLinePainter(weights: weights),
+                painter: WeightLinePainter(
+                  weights: weights,
+                ),
               ),
             ),
           ],
@@ -57,51 +71,90 @@ class WeightProgressCard extends StatelessWidget {
 class WeightLinePainter extends CustomPainter {
   final List<double> weights;
 
-  WeightLinePainter({required this.weights});
+  WeightLinePainter({
+    required List<double> weights,
+  }) : weights = List<double>.unmodifiable(weights);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (weights.length < 2) {
+    if (weights.isEmpty ||
+        size.width <= 12 ||
+        size.height <= 24 ||
+        weights.any((value) => !value.isFinite)) {
       return;
     }
 
-    double minVal = weights[0];
-    double maxVal = weights[0];
+    const double horizontalPad = 6;
+    const double topPad = 10;
+    const double bottomPad = 14;
 
-    for (int i = 0; i < weights.length; i++) {
-      if (weights[i] < minVal) {
-        minVal = weights[i];
+    final chartWidth =
+        size.width - horizontalPad * 2;
+
+    final chartHeight =
+        size.height - topPad - bottomPad;
+
+    double minVal = weights.first;
+    double maxVal = weights.first;
+
+    for (final weight in weights) {
+      if (weight < minVal) {
+        minVal = weight;
       }
-      if (weights[i] > maxVal) {
-        maxVal = weights[i];
+
+      if (weight > maxVal) {
+        maxVal = weight;
       }
     }
 
-    double range = maxVal - minVal;
-    if (range == 0) {
-      range = 1;
+    final range = maxVal - minVal;
+
+    final dotPaint = Paint()
+      ..color = LightTheme.primary
+      ..style = PaintingStyle.fill;
+
+    // Single data point.
+    if (weights.length == 1) {
+      canvas.drawCircle(
+        Offset(
+          size.width / 2,
+          topPad + chartHeight / 2,
+        ),
+        5,
+        dotPaint,
+      );
+
+      return;
     }
 
-    double topPad = 10;
-    double bottomPad = 14;
-    double chartHeight = size.height - topPad - bottomPad;
-    double stepX = size.width / (weights.length - 1);
+    final stepX = chartWidth / (weights.length - 1);
 
-    List<Offset> points = [];
+    final points = <Offset>[];
+
     for (int i = 0; i < weights.length; i++) {
-      double x = i * stepX;
-      double normalized = (maxVal - weights[i]) / range;
-      double y = topPad + (normalized * chartHeight);
+      final x = horizontalPad + i * stepX;
+
+      final normalized = range == 0
+          ? 0.5
+          : (maxVal - weights[i]) / range;
+
+      final y = topPad + normalized * chartHeight;
+
       points.add(Offset(x, y));
     }
 
-    Path linePath = Path();
-    linePath.moveTo(points[0].dx, points[0].dy);
+    final linePath = Path()
+      ..moveTo(
+        points.first.dx,
+        points.first.dy,
+      );
 
     for (int i = 0; i < points.length - 1; i++) {
-      Offset current = points[i];
-      Offset next = points[i + 1];
-      double midX = (current.dx + next.dx) / 2;
+      final current = points[i];
+      final next = points[i + 1];
+
+      final midX = (current.dx + next.dx) / 2;
+
       linePath.cubicTo(
         midX,
         current.dy,
@@ -112,25 +165,28 @@ class WeightLinePainter extends CustomPainter {
       );
     }
 
-    Paint linePaint = Paint();
-    linePaint.color = LightTheme.primary;
-    linePaint.style = PaintingStyle.stroke;
-    linePaint.strokeWidth = 2.5;
-    linePaint.strokeCap = StrokeCap.round;
+    final linePaint = Paint()
+      ..color = LightTheme.primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
 
     canvas.drawPath(linePath, linePaint);
 
-    Offset lastPoint = points[points.length - 1];
-
-    Paint dotPaint = Paint();
-    dotPaint.color = LightTheme.primary;
-    dotPaint.style = PaintingStyle.fill;
-
-    canvas.drawCircle(lastPoint, 5, dotPaint);
+    canvas.drawCircle(
+      points.last,
+      5,
+      dotPaint,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant WeightLinePainter oldDelegate) {
-    return true;
+  bool shouldRepaint(
+      covariant WeightLinePainter oldDelegate,
+      ) {
+    return !listEquals(
+      oldDelegate.weights,
+      weights,
+    );
   }
 }

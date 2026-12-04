@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
 
-class GoalCard extends StatefulWidget {
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
+
+class GoalCard extends StatelessWidget {
   final String title;
   final String valueText;
   final int percentage;
@@ -18,81 +21,109 @@ class GoalCard extends StatefulWidget {
   });
 
   @override
-  State<GoalCard> createState() => _GoalCardState();
-}
-
-class _GoalCardState extends State<GoalCard> {
-  @override
   Widget build(BuildContext context) {
-    double progress = widget.percentage / 100.0;
-    if (progress > 1.0) {
-      progress = 1.0;
-    }
-    if (progress < 0.0) {
-      progress = 0.0;
-    }
+    final l10n = AppLocalizations.of(context);
+
+    final locale =
+    Localizations.localeOf(context).toString();
+
+    final progress = (percentage / 100.0)
+        .clamp(0.0, 1.0)
+        .toDouble();
+
+    final percentageText =
+    NumberFormat.percentPattern(locale)
+        .format(progress);
 
     return Card(
       child: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Goal information
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 13,
-                        color: LightTheme.secondaryText,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 13,
+                          color:
+                          LightTheme.secondaryText,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 6),
-                    Text(
-                      widget.valueText,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: LightTheme.primaryText,
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        valueText,
+                        textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          fontFamily: 'Manrope',
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: LightTheme.primaryText,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                InkWell(
-                  onTap: widget.onEdit,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.edit_outlined,
-                      size: 18,
-                      color: LightTheme.primary,
-                    ),
+                    ],
                   ),
                 ),
+
+                const SizedBox(width: 8),
+
+                // Edit goal button
+                if (onEdit != null)
+                  Tooltip(
+                    message: l10n.editGoal(title),
+                    child: InkWell(
+                      onTap: onEdit,
+                      borderRadius:
+                      BorderRadius.circular(8),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: LightTheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
-            SizedBox(height: 12),
+
+            const SizedBox(height: 12),
+
+            // Goal progress bar
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: progress ,
+                value: progress,
                 minHeight: 7,
                 backgroundColor: LightTheme.border,
-                valueColor: AlwaysStoppedAnimation<Color>(widget.barColor),
+                valueColor:
+                AlwaysStoppedAnimation<Color>(
+                  barColor,
+                ),
               ),
             ),
-            SizedBox(height: 8),
+
+            const SizedBox(height: 8),
+
+            // Localized percentage
             Text(
-              '${widget.percentage}%',
-              style: TextStyle(
+              percentageText,
+              textAlign: TextAlign.start,
+              style: const TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 12,
                 color: LightTheme.secondaryText,

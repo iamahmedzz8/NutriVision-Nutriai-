@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/.tools/
 
 # Symbolication related
 app.*.symbols
@@ -56,3 +57,19 @@ app.*.map.json
 /ios/ServiceDefinitions.json
 /ios/Runner/GeneratedPluginRegistrant.*
 
+# Kotlin generated files
+/android/.kotlin/
+/android/build/
+
+# Environment files and API secrets
+.env
+.env.*
+!.env.example
+secrets.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Android signing credentials
+/android/key.properties
+*.jks
+*.keystore
