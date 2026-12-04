@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class AuthTextField extends StatelessWidget {
@@ -10,6 +9,8 @@ class AuthTextField extends StatelessWidget {
     this.suffixIcon,
     this.keyboardType,
     this.textDirection,
+    this.controller,
+    this.validator,
   });
 
   final String label;
@@ -18,6 +19,8 @@ class AuthTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final TextInputType? keyboardType;
   final TextDirection? textDirection;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,9 @@ class AuthTextField extends StatelessWidget {
 
         const SizedBox(height: 6),
 
-        TextField(
+        TextFormField(
+          controller: controller,
+          validator: validator,
           obscureText: obscureText,
           keyboardType: keyboardType,
           textDirection: inputDirection,

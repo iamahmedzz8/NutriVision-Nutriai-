@@ -12,13 +12,22 @@ import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:nutrivision/features/splash/presentation/screens/splash_screen.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
+
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  if (kDebugMode) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: const AndroidDebugProvider(),
+      providerApple: const AppleDebugProvider(),
+    );
+  }
 
   await initServiceLocator();
 

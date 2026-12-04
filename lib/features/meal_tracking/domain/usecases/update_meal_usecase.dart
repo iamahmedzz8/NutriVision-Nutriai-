@@ -51,4 +51,20 @@ class UpdateMealUseCase {
   Future<MealEntity> addRecipeToMealPlan(RecipeEntity recipe) {
     return repository.addRecipeToMealPlan(recipe);
   }
+
+  Future<MealEntity> addPlannedMeal({
+    required String id,
+    required String name,
+    required String mealType,
+    required String emoji,
+    required List<MealFoodItemEntity> items,
+  }) {
+    return repository.addPlannedMeal(
+      id: id,
+      name: name,
+      mealType: mealType,
+      emoji: emoji,
+      items: items,
+    );
+  }
 }

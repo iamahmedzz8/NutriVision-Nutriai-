@@ -1008,4 +1008,225 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersNotScheduled =>
       'Reminder settings are saved, but scheduled notifications are not available yet.';
+
+  @override
+  String get persBodyInfoTitle => 'Body Information';
+
+  @override
+  String get persGoalsTitle => 'Goals & Preferences';
+
+  @override
+  String persStep(int step, int total) {
+    return 'STEP $step OF $total';
+  }
+
+  @override
+  String get persBodySubtitle =>
+      'Tell us about your body so NutriAI can personalize your plan.';
+
+  @override
+  String get persHeight => 'Height';
+
+  @override
+  String get persWeight => 'Weight';
+
+  @override
+  String get persAge => 'Age';
+
+  @override
+  String get persTargetWeight => 'Target weight';
+
+  @override
+  String get persCm => 'cm';
+
+  @override
+  String get persKg => 'kg';
+
+  @override
+  String get persYears => 'years';
+
+  @override
+  String get persGender => 'Gender';
+
+  @override
+  String get persMale => 'Male';
+
+  @override
+  String get persFemale => 'Female';
+
+  @override
+  String get persGenderHint => 'Gender is used to estimate your energy needs.';
+
+  @override
+  String get persContinue => 'Continue';
+
+  @override
+  String get persFinish => 'Finish & Save';
+
+  @override
+  String get persRetry => 'Retry';
+
+  @override
+  String get persLoadError => 'Could not load your profile.';
+
+  @override
+  String get persSaveError =>
+      'Could not save your data. Check your connection and try again.';
+
+  @override
+  String get persHeightError => 'Enter a height between 100 and 250 cm';
+
+  @override
+  String get persWeightError => 'Enter a weight between 25 and 300 kg';
+
+  @override
+  String get persAgeError => 'Enter an age between 10 and 100';
+
+  @override
+  String get persTargetError => 'Enter a valid target weight (25–300 kg)';
+
+  @override
+  String get persChooseGender => 'Please choose your gender';
+
+  @override
+  String get persChooseGoal => 'Please choose your goal';
+
+  @override
+  String get persChooseActivity => 'Please choose your activity level';
+
+  @override
+  String get persGoalTitle => 'What\'s your goal?';
+
+  @override
+  String get persGoal => 'Goal';
+
+  @override
+  String get persGoalLose => 'Lose weight';
+
+  @override
+  String get persGoalMaintain => 'Maintain weight';
+
+  @override
+  String get persGoalGain => 'Gain weight';
+
+  @override
+  String get persActivityTitle => 'Activity level';
+
+  @override
+  String get persActivitySedentary => 'Sedentary';
+
+  @override
+  String get persActivitySedentaryHint => 'Little or no exercise';
+
+  @override
+  String get persActivityLight => 'Lightly active';
+
+  @override
+  String get persActivityLightHint => '1–3 workouts a week';
+
+  @override
+  String get persActivityModerate => 'Moderately active';
+
+  @override
+  String get persActivityModerateHint => '3–5 workouts a week';
+
+  @override
+  String get persActivityHigh => 'Very active';
+
+  @override
+  String get persActivityHighHint => '6–7 workouts a week';
+
+  @override
+  String get persActivityVeryHigh => 'Extra active';
+
+  @override
+  String get persActivityVeryHighHint => 'Hard training or a physical job';
+
+  @override
+  String get persDietTitle => 'Diet type';
+
+  @override
+  String get persDietNone => 'No specific diet';
+
+  @override
+  String get persDietVegetarian => 'Vegetarian';
+
+  @override
+  String get persDietVegan => 'Vegan';
+
+  @override
+  String get persDietKeto => 'Keto';
+
+  @override
+  String get persDietLowCarb => 'Low carb';
+
+  @override
+  String get persDietHalal => 'Halal';
+
+  @override
+  String get persAllergiesTitle => 'Allergies';
+
+  @override
+  String get persDislikedTitle => 'Foods you dislike';
+
+  @override
+  String get persRestrictionsTitle => 'Dietary restrictions';
+
+  @override
+  String get persNone => 'None';
+
+  @override
+  String get persPeanuts => 'Peanuts';
+
+  @override
+  String get persTreeNuts => 'Tree nuts';
+
+  @override
+  String get persMilk => 'Milk';
+
+  @override
+  String get persEggs => 'Eggs';
+
+  @override
+  String get persGluten => 'Gluten';
+
+  @override
+  String get persFish => 'Fish';
+
+  @override
+  String get persShellfish => 'Shellfish';
+
+  @override
+  String get persMushrooms => 'Mushrooms';
+
+  @override
+  String get persOnions => 'Onions';
+
+  @override
+  String get persSeafood => 'Seafood';
+
+  @override
+  String get persLiver => 'Liver';
+
+  @override
+  String get persSpicy => 'Spicy food';
+
+  @override
+  String get persLactoseFree => 'Lactose-free';
+
+  @override
+  String get persGlutenFree => 'Gluten-free';
+
+  @override
+  String get persLowSodium => 'Low sodium';
+
+  @override
+  String get persLowSugar => 'Low sugar';
+
+  @override
+  String get persReviewTitle => 'Review your info';
+
+  @override
+  String get persDisclaimer =>
+      'Nutrition calculations are estimates, not medical advice.';
 }
