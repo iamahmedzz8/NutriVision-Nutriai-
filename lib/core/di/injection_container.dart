@@ -48,6 +48,22 @@ import 'package:nutrivision/features/food_analysis/presentation/cubit/barcode_lo
 
 import 'package:nutrivision/features/favorites/data/datasources/favorites_remote_datasource.dart';
 
+import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/ai_firebase_datasource.dart';
+import 'package:nutrivision/features/ai/data/datasources/meal_plan_remote_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/meal_plan_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
+import 'package:nutrivision/features/personalization/data/datasources/personalization_remote_data_source.dart';
+import 'package:nutrivision/features/personalization/data/repositories/personalization_repository_impl.dart';
+import 'package:nutrivision/features/personalization/domain/repositories/personalization_repository.dart';
+import 'package:nutrivision/features/personalization/domain/usecases/get_personalization.dart';
+import 'package:nutrivision/features/personalization/domain/usecases/save_personalization.dart';
+import 'package:nutrivision/features/personalization/presentation/cubit/personalization_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator({
@@ -216,6 +232,9 @@ Future<void> initServiceLocator({
   sl.registerLazySingleton<RecipeMockDataSource>(
         () => RecipeMockDataSource(),
   );
+  sl.registerLazySingleton<AiDemoDataSource>(
+        () => AiDemoDataSource(),
+  );
 
   // ==============================
   // Repositories
@@ -263,6 +282,31 @@ Future<void> initServiceLocator({
       mockDataSource: sl<RecipeMockDataSource>(),
     ),
   );
+  sl.registerLazySingleton<AiDataSource>(
+        () => useMockFoodData
+        ? sl<AiDemoDataSource>()
+        : AiFirebaseDataSource(
+      recipes: sl<RecipeMockDataSource>(),
+    ),
+  );
+  sl.registerLazySingleton<AiRepository>(
+        () => AiRepositoryImpl(sl<AiDataSource>()),
+  );
+  sl.registerLazySingleton<MealPlanRemoteDataSource>(
+        () => MealPlanRemoteDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+  sl.registerLazySingleton<MealPlanRepository>(
+        () => MealPlanRepositoryImpl(
+      remote: useMockFoodData
+          ? null
+          : sl<MealPlanRemoteDataSource>(),
+      localMeals: sl<MealMockDataSource>(),
+    ),
+  );
+
 
   // ==============================
   // Use Cases
@@ -369,6 +413,13 @@ Future<void> initServiceLocator({
       sl<UpdateMealUseCase>(),
     ),
   );
+  sl.registerFactory<NutriAiCubit>(
+        () => NutriAiCubit(
+      sl<AiRepository>(),
+      sl<UpdateMealUseCase>(),
+      sl<MealPlanRepository>(),
+    ),
+  );
 
   sl.registerFactoryParam<
       FavoritesCubit, FavoriteType, void>(
@@ -378,6 +429,43 @@ Future<void> initServiceLocator({
       favoritesRepository:
       sl<FavoritesRepository>(),
       initialTab: initialTab,
+    ),
+  );
+  // Personalization
+
+  // Data Source
+  sl.registerLazySingleton<PersonalizationRemoteDataSource>(
+        () => PersonalizationRemoteDataSource(
+      sl<FirebaseFirestore>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<PersonalizationRepository>(
+        () => PersonalizationRepositoryImpl(
+      sl<PersonalizationRemoteDataSource>(),
+      sl<FirebaseAuth>(),
+    ),
+  );
+
+  // Use Cases
+  sl.registerLazySingleton<GetPersonalization>(
+        () => GetPersonalization(
+      sl<PersonalizationRepository>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SavePersonalization>(
+        () => SavePersonalization(
+      sl<PersonalizationRepository>(),
+    ),
+  );
+
+  // Cubit
+  sl.registerFactory<PersonalizationCubit>(
+        () => PersonalizationCubit(
+      sl<GetPersonalization>(),
+      sl<SavePersonalization>(),
     ),
   );
 }

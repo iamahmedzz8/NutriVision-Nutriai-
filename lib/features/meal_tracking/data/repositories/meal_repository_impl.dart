@@ -28,6 +28,23 @@ class MealRepositoryImpl implements MealRepository {
   }
 
   @override
+  Future<MealEntity> addPlannedMeal({
+    required String id,
+    required String name,
+    required String mealType,
+    required String emoji,
+    required List<MealFoodItemEntity> items,
+  }) {
+    return mockDataSource.addPlannedMeal(
+      id: id,
+      name: name,
+      mealType: mealType,
+      emoji: emoji,
+      items: items,
+    );
+  }
+
+  @override
   Future<MealEntity?> getMealById(String mealId) {
     return mockDataSource.getMealById(mealId);
   }

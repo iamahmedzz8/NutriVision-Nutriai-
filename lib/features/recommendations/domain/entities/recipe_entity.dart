@@ -7,6 +7,8 @@ class RecipeEntity {
   final double rating;
   final int calories;
   final int proteinGrams;
+  final int carbsGrams;
+  final int fatGrams;
   final String prepTimeLabel;
   final String difficulty;
   final List<String> ingredients;
@@ -21,6 +23,8 @@ class RecipeEntity {
     required this.rating,
     required this.calories,
     required this.proteinGrams,
+    this.carbsGrams = 0,
+    this.fatGrams = 0,
     required this.prepTimeLabel,
     required this.difficulty,
     required this.ingredients,
