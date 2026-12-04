@@ -5,7 +5,7 @@ class DarkTheme {
 
   static const Color background = Color(0xFF0F1412);
   static const Color surface = Color(0xFF191F1C);
-  static const Color primary = Color(0xFF0B6B4F);
+  static const Color primary = Color(0xFF3DBE8B);
   static const Color aiPurple = Color(0xFF6B5CE7);
   static const Color hydrationBlue = Color(0xFF3B82C4);
   static const Color accentOrange = Color(0xFFE8812A);
@@ -104,7 +104,7 @@ class DarkTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: background,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(

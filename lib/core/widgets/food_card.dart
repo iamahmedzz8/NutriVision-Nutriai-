@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 import '../../features/meal_tracking/models/food.dart';
 
@@ -34,39 +35,33 @@ class FoodCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
-          ),
-        ],
+        boxShadow: context.nutriCardShadow,
       ),
       child: Column(
         children: [
-          _foodInformation(),
+          _foodInformation(context),
           const SizedBox(height: 14),
-          _servingSection(),
+          _servingSection(context),
           const SizedBox(height: 12),
-          _nutritionSection(),
+          _nutritionSection(context),
           const SizedBox(height: 12),
-          _addButton(),
+          _addButton(context),
         ],
       ),
     );
   }
 
   // Food Information
-  Widget _foodInformation() {
+  Widget _foodInformation(BuildContext context) {
     return Row(
       children: [
         Container(
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: const Color(0xFFE5F0E9),
+            color: context.nutriPrimary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,
@@ -79,18 +74,18 @@ class FoodCard extends StatelessWidget {
             children: [
               Text(
                 food.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.lightText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 food.description,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.secondaryText,
+                  color: context.nutriTextSecondary,
                 ),
               ),
             ],
@@ -101,19 +96,19 @@ class FoodCard extends StatelessWidget {
   }
 
   // Serving Section
-  Widget _servingSection() {
+  Widget _servingSection(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
+        Text(
           'Serving',
-          style: TextStyle(fontSize: 15, color: AppColors.secondaryText),
+          style: TextStyle(fontSize: 15, color: context.nutriTextSecondary),
         ),
         Container(
           width: 130,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFEDEADF),
+            color: context.nutriBackground,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
@@ -122,10 +117,10 @@ class FoodCard extends StatelessWidget {
               StepButton(icon: Icons.remove, onTap: onDecrease),
               Text(
                 '${grams}g',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.lightText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
               StepButton(icon: Icons.add, onTap: onIncrease),
@@ -137,11 +132,11 @@ class FoodCard extends StatelessWidget {
   }
 
   // Nutrition Section
-  Widget _nutritionSection() {
+  Widget _nutritionSection(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F4EF),
+        color: context.nutriBackground,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -168,15 +163,15 @@ class FoodCard extends StatelessWidget {
   }
 
   // Add Button
-  Widget _addButton() {
+  Widget _addButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50,
       child: ElevatedButton(
         onPressed: onAdd,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
+          backgroundColor: context.nutriPrimary,
+          foregroundColor: context.nutriOnPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(25),
@@ -203,7 +198,7 @@ class StepButton extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Icon(icon, size: 20, color: AppColors.lightText),
+      child: Icon(icon, size: 20, color: context.nutriTextPrimary),
     );
   }
 }
@@ -212,13 +207,13 @@ class StepButton extends StatelessWidget {
 class MacroItem extends StatelessWidget {
   final String value;
   final String label;
-  final Color valueColor;
+  final Color? valueColor;
 
   const MacroItem({
     super.key,
     required this.value,
     required this.label,
-    this.valueColor = AppColors.lightText,
+    this.valueColor,
   });
 
   @override
@@ -230,13 +225,13 @@ class MacroItem extends StatelessWidget {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: valueColor,
+            color: valueColor ?? context.nutriTextPrimary,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: AppColors.secondaryText),
+          style: TextStyle(fontSize: 12, color: context.nutriTextSecondary),
         ),
       ],
     );

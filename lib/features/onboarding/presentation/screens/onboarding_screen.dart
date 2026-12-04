@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -31,7 +32,7 @@ class OnboardingScreen extends StatelessWidget {
     return OnboardingPage(
       index: 0,
       emoji: '🥗',
-      cardColor: AppColors.primary.withValues(
+      cardColor: context.nutriPrimary.withValues(
         alpha: 0.1,
       ),
       title: l10n.onboardingNutritionTitle,
@@ -85,7 +86,7 @@ class OnboardingGoalsScreen extends StatelessWidget {
     return OnboardingPage(
       index: 2,
       emoji: '🎯',
-      cardColor: AppColors.primary.withValues(
+      cardColor: context.nutriPrimary.withValues(
         alpha: 0.1,
       ),
       title: l10n.onboardingGoalsTitle,

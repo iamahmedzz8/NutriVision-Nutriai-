@@ -55,7 +55,7 @@ class MetricFieldCard extends StatelessWidget {
               fontWeight: FontWeight.w800,
               color: context.nutriTextPrimary,
             ),
-            cursorColor: AppColors.primary,
+            cursorColor: context.nutriPrimary,
             decoration: InputDecoration(
               border: InputBorder.none,
               hintText: '0',

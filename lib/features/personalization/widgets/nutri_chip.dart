@@ -18,11 +18,11 @@ class NutriChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = selected
-        ? AppColors.primary
+        ? context.nutriPrimary
         : (hasError ? AppColors.figmaError : context.nutriBorder);
 
     return Material(
-      color: selected ? AppColors.primary : context.nutriSurface,
+      color: selected ? context.nutriPrimary : context.nutriSurface,
       shape: StadiumBorder(side: BorderSide(color: borderColor)),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -34,7 +34,7 @@ class NutriChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: selected ? AppColors.white : context.nutriTextPrimary,
+              color: selected ? context.nutriOnPrimary : context.nutriTextPrimary,
             ),
           ),
         ),

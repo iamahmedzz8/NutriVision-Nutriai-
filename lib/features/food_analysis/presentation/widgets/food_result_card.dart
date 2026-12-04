@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
 import 'package:nutrivision/core/widgets/nutri_card.dart';
@@ -133,10 +132,10 @@ class FoodResultCard extends StatelessWidget {
                 Text(
                   _macroSubtitle(l10n, numberFormat),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                   ),
                 ),
               ],

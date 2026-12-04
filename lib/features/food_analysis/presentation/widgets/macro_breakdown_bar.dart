@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class MacroBreakdownBar extends StatelessWidget {
   final int proteinGrams;
@@ -49,7 +50,7 @@ class MacroBreakdownBar extends StatelessWidget {
       height: 10,
       child: Row(
         children: [
-          _BarSegment(width: proteinWidth, color: AppColors.primary),
+          _BarSegment(width: proteinWidth, color: context.nutriPrimary),
           const SizedBox(width: gapWidth),
           _BarSegment(width: carbsWidth, color: AppColors.accentOrange),
           const SizedBox(width: gapWidth),

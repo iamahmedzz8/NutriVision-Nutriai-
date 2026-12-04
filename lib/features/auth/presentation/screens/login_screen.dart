@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
           final isLoading = state.status == AuthStatus.loading;
 
           return Scaffold(
-            backgroundColor: AppColors.lightBackground,
+            backgroundColor: context.nutriBackground,
             body: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
@@ -117,10 +117,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscureText: true,
                         controller: _passwordController,
                         validator: (v) => AuthValidators.password(v, l10n),
-                        suffixIcon: const Icon(
+                        suffixIcon: Icon(
                           Icons.visibility_outlined,
                           size: 20,
-                          color: AppColors.secondaryText,
+                          color: context.nutriTextSecondary,
                         ),
                       ),
 
@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           l10n.forgotPassword,
                           style: textTheme.labelLarge?.copyWith(
-                            color: AppColors.primary,
+                            color: context.nutriPrimary,
                           ),
                         ),
                       ),

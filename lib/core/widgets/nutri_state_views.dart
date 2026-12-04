@@ -78,8 +78,8 @@ class NutriEmptyState extends StatelessWidget {
               ElevatedButton(
                 onPressed: onAction,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.nutriPrimary,
+                  foregroundColor: context.nutriOnPrimary,
                   minimumSize: const Size(140, 48),
                   padding:
                   const EdgeInsets.symmetric(
@@ -278,8 +278,8 @@ class NutriErrorState extends StatelessWidget {
             ElevatedButton(
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.nutriPrimary,
+                foregroundColor: context.nutriOnPrimary,
                 minimumSize: const Size(120, 48),
                 padding:
                 const EdgeInsets.symmetric(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
@@ -118,9 +118,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ListTile(
                     title: Text(option.$2),
                     trailing: selected == option.$1
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_rounded,
-                            color: AppColors.primary,
+                            color: sheetContext.nutriPrimary,
                           )
                         : null,
                     onTap: () {

@@ -13,7 +13,10 @@ import 'package:nutrivision/features/favorites/presentation/screens/favorites_sc
 import 'package:nutrivision/features/favorites/presentation/widgets/favorites_tab_bar.dart';
 import 'package:nutrivision/features/food_analysis/presentation/screens/food_details_screen.dart';
 import 'package:nutrivision/features/food_analysis/presentation/screens/search_food_screen.dart';
+import 'package:nutrivision/features/goals/view/goals_screen.dart';
+import 'package:nutrivision/features/meal_history/view/meal_history_screen.dart';
 import 'package:nutrivision/features/meal_tracking/presentation/screens/meal_details_screen.dart';
+import 'package:nutrivision/features/progress/view/progress_screen.dart';
 import 'package:nutrivision/features/recommendations/presentation/screens/recipe_details_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,6 +64,79 @@ void main() {
   tearDown(() async {
     await sl.reset();
   });
+
+  testWidgets(
+    'Goals, meal history and progress use dark theme colors',
+    (tester) async {
+      _configureScreen(tester);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const GoalsScreen(),
+          themeMode: ThemeMode.dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final goalsContext = tester.element(find.byType(GoalsScreen));
+      final goalsLocalization = AppLocalizations.of(goalsContext);
+      expect(
+        tester.widget<Text>(
+          find.text(goalsLocalization.dailyCalories),
+        ).style?.color,
+        DarkTheme.secondaryText,
+      );
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+        DarkTheme.background,
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const MealHistoryScreen(),
+          themeMode: ThemeMode.dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final historyContext =
+          tester.element(find.byType(MealHistoryScreen));
+      final historyLocalization = AppLocalizations.of(historyContext);
+      expect(
+        tester.widget<Text>(
+          find.text(historyLocalization.dailyTotal),
+        ).style?.color,
+        DarkTheme.secondaryText,
+      );
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+        DarkTheme.background,
+      );
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const ProgressScreen(),
+          themeMode: ThemeMode.dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final progressContext =
+          tester.element(find.byType(ProgressScreen));
+      final progressLocalization = AppLocalizations.of(progressContext);
+      expect(
+        tester.widget<Text>(
+          find.text(progressLocalization.yourProgress),
+        ).style?.color,
+        DarkTheme.primaryText,
+      );
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+        DarkTheme.background,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   // TEST 1
   testWidgets(

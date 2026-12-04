@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class MealTimelineItem extends StatelessWidget {
   final String time;
@@ -39,10 +39,10 @@ class MealTimelineItem extends StatelessWidget {
                   time,
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 12,
-                    color: LightTheme.secondaryText,
+                    color: context.nutriTextSecondary,
                   ),
                 ),
 
@@ -52,7 +52,7 @@ class MealTimelineItem extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 1.5,
-                      color: LightTheme.border,
+                      color: context.nutriBorder,
                     ),
                   ),
               ],
@@ -78,11 +78,11 @@ class MealTimelineItem extends StatelessWidget {
                           width: 54,
                           height: 54,
                           decoration: BoxDecoration(
-                            color: LightTheme.background,
+                            color: context.nutriBackground,
                             borderRadius:
                             BorderRadius.circular(14),
                             border: Border.all(
-                              color: LightTheme.border,
+                              color: context.nutriBorder,
                             ),
                           ),
                           alignment: Alignment.center,
@@ -103,11 +103,10 @@ class MealTimelineItem extends StatelessWidget {
                               Text(
                                 mealType,
                                 textAlign: TextAlign.start,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
-                                  color:
-                                  LightTheme.secondaryText,
+                                  color: context.nutriTextSecondary,
                                 ),
                               ),
 
@@ -116,12 +115,11 @@ class MealTimelineItem extends StatelessWidget {
                               Text(
                                 mealTitle,
                                 textAlign: TextAlign.start,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color:
-                                  LightTheme.primaryText,
+                                  color: context.nutriTextPrimary,
                                 ),
                               ),
                             ],
@@ -142,12 +140,11 @@ class MealTimelineItem extends StatelessWidget {
                               Text(
                                 calories,
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color:
-                                  LightTheme.primaryText,
+                                  color: context.nutriTextPrimary,
                                 ),
                               ),
 
@@ -156,11 +153,11 @@ class MealTimelineItem extends StatelessWidget {
                               Text(
                                 protein,
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: LightTheme.primary,
+                                  color: context.nutriPrimary,
                                 ),
                               ),
                             ],

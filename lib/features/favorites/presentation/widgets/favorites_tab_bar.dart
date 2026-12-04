@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/favorites/domain/entities/favorite_item_entity.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -92,7 +91,7 @@ class _TabSegment extends StatelessWidget {
 
         child: Material(
           color: isSelected
-              ? AppColors.primary
+              ? context.nutriPrimary
               : Colors.transparent,
 
           borderRadius: BorderRadius.circular(12),
@@ -122,7 +121,7 @@ class _TabSegment extends StatelessWidget {
                       ? FontWeight.w700
                       : FontWeight.w600,
                   color: isSelected
-                      ? Colors.white
+                      ? context.nutriOnPrimary
                       : context.nutriTextSecondary,
                 ),
               ),

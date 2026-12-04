@@ -1,13 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
 import '../data/google_auth_service.dart';
-
-
 
 class GoogleButton extends StatefulWidget {
   const GoogleButton({super.key});
@@ -66,11 +64,9 @@ class _GoogleButtonState extends State<GoogleButton> {
         onPressed: _isLoading ? null : _onTap,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 52),
-          backgroundColor: AppColors.lightSurface,
-          foregroundColor: AppColors.lightText,
-          side: const BorderSide(
-            color: AppColors.lightBorder,
-          ),
+          backgroundColor: context.nutriSurface,
+          foregroundColor: context.nutriTextPrimary,
+          side: BorderSide(color: context.nutriBorder),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

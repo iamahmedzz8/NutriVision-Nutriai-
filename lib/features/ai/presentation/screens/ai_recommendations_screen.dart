@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/app_back_button.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
@@ -161,7 +162,7 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -182,10 +183,10 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
                       Text(
                         l10n.aiRecommendations,
                         textAlign: TextAlign.start,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.lightText,
+                          color: context.nutriTextPrimary,
                         ),
                       ),
 
@@ -265,9 +266,9 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
                         child: Text(
                           state.errorMessage ?? '',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.secondaryText,
+                            color: context.nutriTextSecondary,
                           ),
                         ),
                       ),
@@ -362,12 +363,12 @@ class _FilterChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.aiPurple
-                : AppColors.lightSurface,
+                : context.nutriSurface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected
                   ? AppColors.aiPurple
-                  : AppColors.lightBorder,
+                  : context.nutriBorder,
             ),
           ),
           child: Text(
@@ -378,7 +379,7 @@ class _FilterChip extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: selected
                   ? Colors.white
-                  : AppColors.lightText,
+                  : context.nutriTextPrimary,
             ),
           ),
         ),
@@ -408,11 +409,9 @@ class RecommendedMealCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.lightBorder,
-        ),
+        border: Border.all(color: context.nutriBorder),
       ),
       child: Column(
         children: [
@@ -423,7 +422,7 @@ class RecommendedMealCard extends StatelessWidget {
                 height: 50,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(
+                  color: context.nutriPrimary.withValues(
                     alpha: 0.1,
                   ),
                   borderRadius:
@@ -445,10 +444,10 @@ class RecommendedMealCard extends StatelessWidget {
                     Text(
                       meal.name,
                       textAlign: TextAlign.start,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.lightText,
+                        color: context.nutriTextPrimary,
                       ),
                     ),
 
@@ -456,10 +455,10 @@ class RecommendedMealCard extends StatelessWidget {
 
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.timer_outlined,
                           size: 13,
-                          color: AppColors.secondaryText,
+                          color: context.nutriTextSecondary,
                         ),
 
                         const SizedBox(width: 3),
@@ -469,10 +468,9 @@ class RecommendedMealCard extends StatelessWidget {
                             l10n.minutesShort(
                               meal.minutes,
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color:
-                              AppColors.secondaryText,
+                              color: context.nutriTextSecondary,
                             ),
                           ),
                         ),
@@ -510,8 +508,8 @@ class RecommendedMealCard extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   label: l10n.addToMealPlan,
-                  background: AppColors.primary,
-                  foreground: Colors.white,
+                  background: context.nutriPrimary,
+                  foreground: context.nutriOnPrimary,
                   onTap: onAddToPlan ?? () {},
                 ),
               ),
@@ -521,8 +519,8 @@ class RecommendedMealCard extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   label: l10n.swap,
-                  background: AppColors.lightBackground,
-                  foreground: AppColors.lightText,
+                  background: context.nutriBackground,
+                  foreground: context.nutriTextPrimary,
                   onTap: onSwap ?? () {},
                 ),
               ),
@@ -555,7 +553,7 @@ class _MacroRow extends StatelessWidget {
         horizontal: 4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.lightBackground,
+        color: context.nutriBackground,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -572,21 +570,21 @@ class _MacroRow extends StatelessWidget {
             '${numberFormat.format(meal.protein)} '
                 '${l10n.gramUnit}',
             label: l10n.protein,
-            color: AppColors.primary,
+            color: context.nutriPrimary,
           ),
 
           _Macro(
             value: '${numberFormat.format(meal.carbs ?? 0)} '
                 '${l10n.gramUnit}',
             label: l10n.carbs,
-            color: AppColors.lightText,
+            color: context.nutriTextPrimary,
           ),
 
           _Macro(
             value: '${numberFormat.format(meal.fat ?? 0)} '
                 '${l10n.gramUnit}',
             label: l10n.fat,
-            color: AppColors.lightText,
+            color: context.nutriTextPrimary,
           ),
         ],
       ),
@@ -632,9 +630,9 @@ class _Macro extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppColors.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
           ],

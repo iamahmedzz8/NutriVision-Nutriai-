@@ -109,10 +109,10 @@ class _FoodDetailsView extends StatelessWidget {
                       Text(
                         '${numberFormat.format(tempGrams.round())} '
                             '${l10n.gramUnit}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: sheetContext.nutriPrimary,
                         ),
                       ),
 
@@ -155,7 +155,7 @@ class _FoodDetailsView extends StatelessWidget {
                         min: 25,
                         max: 500,
                         divisions: 19,
-                        activeColor: AppColors.primary,
+                        activeColor: sheetContext.nutriPrimary,
                         label:
                         '${numberFormat.format(tempGrams.clamp(25.0, 500.0).round())} '
                             '${l10n.gramUnit}',
@@ -419,7 +419,7 @@ class _FoodDetailsView extends StatelessWidget {
                             state.protein,
                           ),
                           label: l10n.protein,
-                          valueColor: AppColors.primary,
+                          valueColor: context.nutriPrimary,
                         ),
                       ),
 

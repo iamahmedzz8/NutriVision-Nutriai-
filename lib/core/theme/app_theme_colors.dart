@@ -4,6 +4,12 @@ import 'package:nutrivision/core/constants/app_colors.dart';
 extension AppThemeColorsX on BuildContext {
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
+  Color get nutriPrimary =>
+      isDarkMode ? AppColors.primaryLight : AppColors.primary;
+
+  Color get nutriOnPrimary =>
+      isDarkMode ? AppColors.darkBackground : AppColors.white;
+
   Color get nutriBackground =>
       isDarkMode ? AppColors.darkBackground : AppColors.lightBackground;
 

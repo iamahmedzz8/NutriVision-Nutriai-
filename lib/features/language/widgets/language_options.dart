@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class LanguageOption extends StatelessWidget {
   const LanguageOption({
@@ -24,10 +24,10 @@ class LanguageOption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.lightSurface,
+          color: isSelected ? context.nutriPrimary : context.nutriSurface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.lightBorder,
+            color: isSelected ? context.nutriPrimary : context.nutriBorder,
           ),
         ),
         child: Row(
@@ -38,12 +38,16 @@ class LanguageOption extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isSelected ? AppColors.white : AppColors.lightBorder,
+                color: isSelected
+                    ? context.nutriOnPrimary
+                    : context.nutriBorder,
               ),
               child: Text(
                 code,
                 style: textTheme.labelLarge?.copyWith(
-                  color: isSelected ? AppColors.primary : AppColors.lightText,
+                  color: isSelected
+                      ? context.nutriPrimary
+                      : context.nutriTextPrimary,
                 ),
               ),
             ),
@@ -53,12 +57,18 @@ class LanguageOption extends StatelessWidget {
                 name,
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 15,
-                  color: isSelected ? AppColors.white : AppColors.lightText,
+                  color: isSelected
+                      ? context.nutriOnPrimary
+                      : context.nutriTextPrimary,
                 ),
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check, color: AppColors.white, size: 20),
+              Icon(
+                Icons.check,
+                color: context.nutriOnPrimary,
+                size: 20,
+              ),
           ],
         ),
       ),

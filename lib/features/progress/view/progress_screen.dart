@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';
 import 'package:nutrivision/features/progress/widgets/achivements.dart';
@@ -77,7 +78,7 @@ class ProgressScreenState extends State<ProgressScreen> {
 
 
     return Scaffold(
-      backgroundColor: LightTheme.background,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -89,11 +90,11 @@ class ProgressScreenState extends State<ProgressScreen> {
               // Screen title
               Text(
                 l10n.yourProgress,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: LightTheme.primaryText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
 
@@ -144,7 +145,7 @@ class ProgressScreenState extends State<ProgressScreen> {
                       label: l10n.protein,
                       value: l10n.averageProtein(132),
                       progress: 0.82,
-                      progressColor: LightTheme.primary,
+                      progressColor: context.nutriPrimary,
                     ),
                   ),
 

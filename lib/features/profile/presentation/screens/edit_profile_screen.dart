@@ -1,10 +1,24 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/features/profile/presentation/cubit/profile_edit_cubit.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
+
+InputDecoration _profileInputDecoration(
+  String label, {
+  bool alignLabelWithHint = false,
+}) {
+  return InputDecoration(
+    labelText: label,
+    floatingLabelBehavior: FloatingLabelBehavior.always,
+    alignLabelWithHint: alignLabelWithHint,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+  );
+}
 
 class EditProfileScreen extends StatefulWidget {
   final User user;
@@ -69,21 +83,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               controller: _name,
               maxLength: 80,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.name),
+              textInputAction: TextInputAction.next,
+              decoration: _profileInputDecoration(l10n.name),
               validator: (value) => value == null || value.trim().isEmpty
                   ? l10n.nameRequired
                   : null,
             ),
+            const SizedBox(height: 16),
             TextFormField(
               initialValue: widget.user.email ?? '',
-              enabled: false,
-              decoration: InputDecoration(labelText: l10n.email),
+              readOnly: true,
+              decoration: _profileInputDecoration(l10n.email),
             ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _diet,
               maxLength: 1200,
-              maxLines: 3,
-              decoration: InputDecoration(labelText: l10n.dietaryPreferences),
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: _profileInputDecoration(
+                l10n.dietaryPreferences,
+                alignLabelWithHint: true,
+              ),
               validator: (value) {
                 final entries = (value ?? '')
                     .split(',')
@@ -101,8 +122,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               bloc: _cubit,
               builder: (context, state) => FilledButton(
                 onPressed: state.saving ? null : _save,
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.nutriPrimary,
+                  foregroundColor: context.nutriOnPrimary,
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 child: state.saving
-                    ? const CircularProgressIndicator()
+                    ? CircularProgressIndicator(
+                        color: context.nutriOnPrimary,
+                      )
                     : Text(l10n.save),
               ),
             ),

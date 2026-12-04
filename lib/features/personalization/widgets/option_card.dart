@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class OptionCard extends StatelessWidget {
@@ -26,7 +25,7 @@ class OptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: context.nutriCardShadow,
           border: Border.all(
-            color: selected ? AppColors.primary : Colors.transparent,
+            color: selected ? context.nutriPrimary : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -64,7 +63,7 @@ class OptionCard extends StatelessWidget {
                 ),
                 Icon(
                   selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? AppColors.primary : context.nutriBorder,
+                  color: selected ? context.nutriPrimary : context.nutriBorder,
                 ),
               ],
             ),
