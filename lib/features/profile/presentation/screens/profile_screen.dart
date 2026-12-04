@@ -4,6 +4,7 @@ import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/nutri_reveal.dart';
+import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';
 import 'package:nutrivision/features/goals/view/goals_screen.dart';
 import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/features/profile/presentation/screens/edit_profile_screen.dart';
@@ -73,7 +74,9 @@ class _ProfileBody extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 32,
-                    child: Text(name.isEmpty ? '?' : name[0].toUpperCase()),
+                    child: user == null
+                        ? const Icon(Icons.person_outline_rounded, size: 32)
+                        : Text(name.isEmpty ? '?' : name[0].toUpperCase()),
                   ),
                   const SizedBox(width: 13),
                   Expanded(
@@ -99,6 +102,23 @@ class _ProfileBody extends StatelessWidget {
                 ],
               ),
             ),
+            if (user == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LoginScreen(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.login_rounded),
+                    label: Text(l10n.signIn),
+                  ),
+                ),
+              ),
             if (error)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
@@ -120,21 +140,22 @@ class _ProfileBody extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    ProfileMenuTile(
-                      icon: '👤',
-                      label: l10n.editProfile,
-                      onTap: user == null || profile?.exists != true
-                          ? null
-                          : () => Navigator.push(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => EditProfileScreen(
-                                  user: user!,
-                                  initialProfile: profile,
+                    if (user != null)
+                      ProfileMenuTile(
+                        icon: '👤',
+                        label: l10n.editProfile,
+                        onTap: profile?.exists != true
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => EditProfileScreen(
+                                    user: user!,
+                                    initialProfile: profile,
+                                  ),
                                 ),
                               ),
-                            ),
-                    ),
+                      ),
                     ProfileMenuTile(
                       icon: '🎯',
                       label: l10n.goals,
@@ -151,16 +172,17 @@ class _ProfileBody extends StatelessWidget {
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.favorites),
                     ),
-                    ProfileMenuTile(
-                      icon: '🔔',
-                      label: l10n.notifications,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => const NotificationsScreen(),
+                    if (user != null)
+                      ProfileMenuTile(
+                        icon: '🔔',
+                        label: l10n.notifications,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
                         ),
                       ),
-                    ),
                     ProfileMenuTile(
                       icon: '⚙️',
                       label: l10n.settings,

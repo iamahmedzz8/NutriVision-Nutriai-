@@ -237,24 +237,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 8),
 
               // Account
-              NutriReveal(
-                start: 0.1,
-                child: _SettingsSection(
-                  title: l10n.account,
-                  children: [
-                    ProfileMenuTile(
-                      icon: '✎',
-                      label: l10n.editProfile,
-                      onTap: session.data == null ? null : _editProfile,
-                    ),
-                    ProfileMenuTile(
-                      icon: '🔑',
-                      label: l10n.changePassword,
-                      onTap: () => _unavailable(l10n.changePassword),
-                    ),
-                  ],
+              if (session.data != null)
+                NutriReveal(
+                  start: 0.1,
+                  child: _SettingsSection(
+                    title: l10n.account,
+                    children: [
+                      ProfileMenuTile(
+                        icon: '✎',
+                        label: l10n.editProfile,
+                        onTap: _editProfile,
+                      ),
+                      ProfileMenuTile(
+                        icon: '🔑',
+                        label: l10n.changePassword,
+                        onTap: () => _unavailable(l10n.changePassword),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
 
               // Preferences
               NutriReveal(
@@ -262,16 +263,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: _SettingsSection(
                   title: l10n.preferences,
                   children: [
-                    ProfileMenuTile(
-                      icon: '🔔',
-                      label: l10n.notifications,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute<void>(
-                          builder: (_) => const NotificationsScreen(),
+                    if (session.data != null)
+                      ProfileMenuTile(
+                        icon: '🔔',
+                        label: l10n.notifications,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
                         ),
                       ),
-                    ),
                     ProfileMenuTile(
                       icon: '📏',
                       label: l10n.units,

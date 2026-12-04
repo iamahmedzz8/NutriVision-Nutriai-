@@ -6,6 +6,7 @@ import 'package:nutrivision/core/localization/locale_cubit.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
+import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';
 import 'package:nutrivision/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:nutrivision/features/goals/view/goals_screen.dart';
 import 'package:nutrivision/features/home/presentation/screens/main_navigation_screen.dart';
@@ -69,10 +70,20 @@ void main() {
     expect(find.byType(ProfileScreen), findsOneWidget);
 
     expect(find.text('Sign in to see your profile'), findsOneWidget);
+    expect(find.text('Edit Profile'), findsNothing);
+    expect(find.text('Notifications'), findsNothing);
     expect(find.text('Ahmed'), findsNothing);
     expect(find.text('1,980'), findsNothing);
     expect(find.text('Settings'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    Navigator.pop(tester.element(find.byType(LoginScreen)));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to see your profile'), findsOneWidget);
 
     // Open nutrition goals.
     await tester.ensureVisible(find.text('Goals'));
@@ -106,6 +117,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text('Edit Profile'), findsNothing);
+    expect(find.text('Notifications'), findsNothing);
 
     // Change language from Settings.
     await tester.ensureVisible(find.text('Language'));
@@ -180,14 +193,19 @@ void main() {
 
     expect(PrefsService.units, 'imperial');
 
-    // Return to Profile before opening Notifications.
-    Navigator.pop(tester.element(find.byType(SettingsScreen)));
+    expect(tester.takeException(), isNull);
+  });
 
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.text('Notifications'));
-
-    await tester.tap(find.text('Notifications'));
+  testWidgets('Notifications prompts for sign-in without a session', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const NotificationsScreen(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(NotificationsScreen), findsOneWidget);
