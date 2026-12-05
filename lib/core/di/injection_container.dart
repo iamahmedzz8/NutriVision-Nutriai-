@@ -5,14 +5,17 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+import 'package:nutrivision/features/home/presentation/cubit/home_adapters.dart';
+import 'package:nutrivision/features/home/presentation/cubit/home_cubit.dart';
 import 'package:nutrivision/core/network/api_client_factory.dart';
 import 'package:nutrivision/core/network/api_endpoints.dart';
 import 'package:nutrivision/core/network/dio_client.dart';
 import 'package:nutrivision/core/network/network_info.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/services/token_storage_service.dart';
-
+import 'package:nutrivision/features/home/presentation/cubit/home_cubit.dart';
+import 'package:nutrivision/features/home/presentation/cubit/home_adapters.dart';
 import 'package:nutrivision/features/favorites/data/datasources/favorites_local_datasource.dart';
 import 'package:nutrivision/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:nutrivision/features/favorites/domain/entities/favorite_item_entity.dart';
@@ -35,6 +38,7 @@ import 'package:nutrivision/features/meal_tracking/domain/repositories/meal_repo
 import 'package:nutrivision/features/meal_tracking/domain/usecases/get_meal_details_usecase.dart';
 import 'package:nutrivision/features/meal_tracking/domain/usecases/update_meal_usecase.dart';
 import 'package:nutrivision/features/meal_tracking/presentation/cubit/meal_details_cubit.dart';
+import 'package:nutrivision/features/meal_tracking/data/datasources/meal_firestore_datasource.dart';
 
 import 'package:nutrivision/features/recommendations/data/datasources/recipe_mock_datasource.dart';
 import 'package:nutrivision/features/recommendations/data/repositories/recipe_repository_impl.dart';
@@ -61,7 +65,6 @@ import 'package:nutrivision/features/personalization/presentation/cubit/personal
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator() async {
-  // Firebase
   sl.registerLazySingleton<FirebaseAuth>(
         () => FirebaseAuth.instance,
   );
@@ -70,7 +73,6 @@ Future<void> initServiceLocator() async {
         () => FirebaseFirestore.instance,
   );
 
-  // Local Storage
   final sharedPreferences = await SharedPreferences.getInstance();
 
   sl.registerSingleton<SharedPreferences>(sharedPreferences);
@@ -94,7 +96,6 @@ Future<void> initServiceLocator() async {
     ),
   );
 
-  // Networking
   sl.registerLazySingleton<NetworkInfo>(
         () => NetworkInfoImpl(),
   );
@@ -118,7 +119,6 @@ Future<void> initServiceLocator() async {
         () => DioClient(sl<Dio>()),
   );
 
-  // USDA FoodData Central
   sl.registerLazySingleton<Dio>(
         () => ApiClientFactory.create(
       baseUrl: ApiEndpoints.usdaBaseUrl,
@@ -133,7 +133,6 @@ Future<void> initServiceLocator() async {
     instanceName: ApiEndpoints.usdaClient,
   );
 
-  // Open Food Facts
   sl.registerLazySingleton<Dio>(
         () => ApiClientFactory.create(
       baseUrl: ApiEndpoints.openFoodFactsBaseUrl,
@@ -153,7 +152,6 @@ Future<void> initServiceLocator() async {
     instanceName: ApiEndpoints.openFoodFactsClient,
   );
 
-  // Data Sources
   sl.registerLazySingleton<FoodMockDataSource>(
         () => FoodMockDataSource(),
   );
@@ -169,7 +167,12 @@ Future<void> initServiceLocator() async {
       foodDataSource: sl<FoodMockDataSource>(),
     ),
   );
-
+  sl.registerLazySingleton<MealFirestoreDataSource>(
+        () => MealFirestoreDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
   sl.registerLazySingleton<RecipeMockDataSource>(
         () => RecipeMockDataSource(),
   );
@@ -177,7 +180,6 @@ Future<void> initServiceLocator() async {
         () => AiDemoDataSource(),
   );
 
-  // Repositories
   sl.registerLazySingleton<FoodRepository>(
         () => FoodRepositoryImpl(
       mockDataSource: sl<FoodMockDataSource>(),
@@ -193,9 +195,9 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<MealRepository>(
         () => MealRepositoryImpl(
       mockDataSource: sl<MealMockDataSource>(),
+      remote: Firebase.apps.isNotEmpty ? sl<MealFirestoreDataSource>() : null,
     ),
   );
-
   sl.registerLazySingleton<RecipeRepository>(
         () => RecipeRepositoryImpl(
       mockDataSource: sl<RecipeMockDataSource>(),
@@ -221,7 +223,6 @@ Future<void> initServiceLocator() async {
   );
 
 
-  // Use Cases
   sl.registerLazySingleton<SearchFoodsUseCase>(
         () => SearchFoodsUseCase(sl<FoodRepository>()),
   );
@@ -249,9 +250,24 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<GetRecipeDetailsUseCase>(
         () => GetRecipeDetailsUseCase(sl<RecipeRepository>()),
   );
-
-  // Cubits
+  sl.registerFactory<HomeCubit>(
+        () => HomeCubit(
+      mealsSource: HomeMealsAdapter(sl<MealFirestoreDataSource>()),
+      waterSource: HomeWaterAdapter(sl<MealFirestoreDataSource>()),
+    ),
+  );
+  sl.registerFactory<HomeCubit>(
+        () => HomeCubit(
+      mealsSource: HomeMealsAdapter(
+        sl<MealFirestoreDataSource>(),
+      ),
+      waterSource: HomeWaterAdapter(
+        sl<MealFirestoreDataSource>(),
+      ),
+    ),
+  );
   sl.registerFactory<SearchFoodCubit>(
+
         () => SearchFoodCubit(
       searchFoodsUseCase: sl<SearchFoodsUseCase>(),
       foodRepository: sl<FoodRepository>(),
@@ -297,16 +313,12 @@ Future<void> initServiceLocator() async {
       initialTab: initialTab,
     ),
   );
-  // Personalization
-
-  // Data Source
   sl.registerLazySingleton<PersonalizationRemoteDataSource>(
         () => PersonalizationRemoteDataSource(
       sl<FirebaseFirestore>(),
     ),
   );
 
-  // Repository
   sl.registerLazySingleton<PersonalizationRepository>(
         () => PersonalizationRepositoryImpl(
       sl<PersonalizationRemoteDataSource>(),
@@ -314,7 +326,6 @@ Future<void> initServiceLocator() async {
     ),
   );
 
-  // Use Cases
   sl.registerLazySingleton<GetPersonalization>(
         () => GetPersonalization(
       sl<PersonalizationRepository>(),
@@ -327,7 +338,6 @@ Future<void> initServiceLocator() async {
     ),
   );
 
-  // Cubit
   sl.registerFactory<PersonalizationCubit>(
         () => PersonalizationCubit(
       sl<GetPersonalization>(),

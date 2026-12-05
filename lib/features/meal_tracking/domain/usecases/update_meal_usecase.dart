@@ -12,13 +12,52 @@ class UpdateMealUseCase {
     required String mealId,
     required FoodItemEntity food,
     required double servingGrams,
-  }) {
-    return repository.addFoodToMeal(
-      mealId: mealId,
-      food: food,
-      servingGrams: servingGrams,
-    );
+  }) async {
+    final existing = await repository.getMealById(mealId);
+    if (existing != null) {
+      return repository.addFoodToMeal(
+          mealId: mealId, food: food, servingGrams: servingGrams);
+    }
+
+
+    final now = DateTime.now();
+    final type = _typeFor(now);
+    final start = DateTime(now.year, now.month, now.day).toUtc();
+    final end = DateTime(now.year, now.month, now.day + 1).toUtc();
+    final today = await repository.getMealsByDateRange(start, end);
+    final sameType = today.where((m) => m.mealType == type);
+
+    if (sameType.isNotEmpty) {
+      return repository.addFoodToMeal(
+          mealId: sameType.first.id, food: food, servingGrams: servingGrams);
+    }
+
+    return repository.createMeal(MealEntity(
+      id: '',
+      name: type,
+      mealType: type,
+      timeLabel: _label(now),
+      emoji: _emoji(type),
+      items: [MealFoodItemEntity(food: food, servingGrams: servingGrams)],
+      loggedAt: now.toUtc(),
+    ));
   }
+
+  static String _typeFor(DateTime t) =>
+      t.hour < 11 ? 'Breakfast' : t.hour < 16 ? 'Lunch' : t.hour < 21 ? 'Dinner' : 'Snacks';
+
+  static String _label(DateTime t) {
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m ${t.hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  static String _emoji(String type) => switch (type) {
+    'Breakfast' => '🥣',
+    'Lunch' => '🍗',
+    'Dinner' => '🍽️',
+    _ => '🍎',
+  };
 
   Future<MealEntity> removeFood({
     required String mealId,
