@@ -36,6 +36,8 @@ Fields:
 - activityLevel: String?
 - dietaryPreferences: List<String>
 - personalizationCompleted: bool
+- fcmToken: String? (latest Android installation token registered for the account)
+- fcmTokenUpdatedAt: Timestamp? (server time of the latest token write)
 - createdAt: Timestamp
 - updatedAt: Timestamp
 
@@ -149,6 +151,10 @@ Fields:
 - mealRemindersEnabled: bool
 - hydrationRemindersEnabled: bool
 - updatedAt: Timestamp
+
+An automated reminder sender should check these preferences before targeting
+the stored FCM token. A Firebase Console test message with the token targets
+the device directly and uses Android's notification permission.
 
 ## 9. AI Meal Plans
 

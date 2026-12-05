@@ -1,8 +1,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+
 import 'package:nutrivision/core/localization/locale_cubit.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/language/widgets/language_options.dart';
 import 'package:nutrivision/features/language/widgets/language_toggle.dart';
 import 'package:nutrivision/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -86,7 +87,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
           ? TextDirection.rtl
           : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: AppColors.lightBackground,
+        backgroundColor: context.nutriBackground,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -101,7 +102,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                     borderRadius:
                     BorderRadius.circular(14),
                   ),
@@ -109,7 +110,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     'N',
                     style:
                     textTheme.titleLarge?.copyWith(
-                      color: AppColors.white,
+                      color: context.nutriOnPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -169,21 +170,21 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     onPressed:
                     _isSaving ? null : _continue,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.white,
+                      backgroundColor: context.nutriPrimary,
+                      foregroundColor: context.nutriOnPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius:
                         BorderRadius.circular(14),
                       ),
                     ),
                     child: _isSaving
-                        ? const SizedBox(
+                        ? SizedBox(
                       width: 22,
                       height: 22,
                       child:
                       CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.white,
+                        color: context.nutriOnPrimary,
                       ),
                     )
                         : Text(
@@ -192,7 +193,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
                           : 'Continue',
                       style: textTheme.labelLarge
                           ?.copyWith(
-                        color: AppColors.white,
+                        color: context.nutriOnPrimary,
                       ),
                     ),
                   ),

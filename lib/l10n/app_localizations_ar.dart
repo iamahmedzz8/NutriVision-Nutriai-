@@ -1059,6 +1059,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get failedToLoadFavoriteStatus => 'تعذر تحميل حالة المفضلة.';
 
   @override
+  String get signInToSeeProfile => 'سجّل الدخول لعرض ملفك الشخصي';
+
+  @override
+  String get profileLoadError => 'تعذّر تحميل ملفك الشخصي.';
+
+  @override
+  String get profileSaveError => 'تعذّر حفظ ملفك الشخصي.';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get nameRequired => 'أدخل اسمك.';
+
+  @override
+  String get nameTooLong => 'يجب ألا يتجاوز الاسم ٨٠ حرفًا.';
+
+  @override
+  String get dietaryPreferences => 'التفضيلات الغذائية';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get settingsSavedOnDevice =>
+      'تعمل اللغة والمظهر دون اتصال. تتزامن تفضيلات الحساب بعد تسجيل الدخول.';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get mealReminders => 'تذكيرات الوجبات';
+
+  @override
+  String get hydrationReminders => 'تذكيرات شرب الماء';
+
+  @override
+  String get notificationsEnabled => 'الإشعارات مفعّلة';
+
+  @override
+  String get remindersNotScheduled =>
+      'تُحفظ إعدادات التذكير، لكن الإشعارات المجدولة غير متاحة بعد.';
+
+  @override
   String get persBodyInfoTitle => 'بيانات الجسم';
 
   @override

@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
-
-import '../../data/datasources/auth_remote_data_source.dart';
-import '../../data/repositories/auth_repository_impl.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../utils/auth_error_message.dart';
@@ -63,24 +61,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final l10n = AppLocalizations.of(context);
 
     return BlocProvider(
-      create: (_) => AuthCubit(
-        AuthRepositoryImpl(
-          AuthRemoteDataSourceImpl(),
-        ),
-      ),
+      create: (_) => sl<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state.status == AuthStatus.success) {
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                const PersonalizationScreen(),
+                builder: (_) => const PersonalizationScreen(),
               ),
                   (route) => false,
             );
-          } else if (
-          state.status == AuthStatus.failure &&
+          } else if (state.status == AuthStatus.failure &&
               state.failure != null) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
@@ -128,8 +120,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                   style: textTheme
                                       .headlineMedium
                                       ?.copyWith(
-                                    color: context
-                                        .nutriTextPrimary,
+                                    color:
+                                    context.nutriTextPrimary,
                                     fontWeight:
                                     FontWeight.w800,
                                   ),
@@ -139,11 +131,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                                 Text(
                                   l10n.signUpSubtitle,
-                                  style: textTheme
-                                      .bodyMedium
+                                  style: textTheme.bodyMedium
                                       ?.copyWith(
-                                    color: context
-                                        .nutriTextSecondary,
+                                    color:
+                                    context.nutriTextSecondary,
                                   ),
                                 ),
                               ],
@@ -200,7 +191,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         label: l10n.confirmPassword,
                         hint: l10n.reEnterPassword,
                         obscureText: true,
-                        controller: _confirmPasswordController,
+                        controller:
+                        _confirmPasswordController,
                         validator: (v) =>
                             AuthValidators.confirmPassword(
                               v,
@@ -225,7 +217,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
+                          child:
+                          CircularProgressIndicator(
                             strokeWidth: 2,
                             color: colorScheme.onPrimary,
                           ),

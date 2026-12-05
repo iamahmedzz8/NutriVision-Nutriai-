@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
 class CaloriesBarCard extends StatelessWidget {
@@ -48,10 +49,10 @@ class CaloriesBarCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 14,
-                color: LightTheme.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
 
@@ -61,11 +62,11 @@ class CaloriesBarCard extends StatelessWidget {
             Text(
               averageText,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: LightTheme.primaryText,
+                color: context.nutriTextPrimary,
               ),
             ),
 
@@ -114,8 +115,7 @@ class CaloriesBarCard extends StatelessWidget {
                                       color: isHighlighted
                                           ? LightTheme
                                           .accentOrange
-                                          : LightTheme
-                                          .background,
+                                          : context.nutriBorder,
                                       borderRadius:
                                       BorderRadius.circular(
                                         8,
@@ -131,11 +131,10 @@ class CaloriesBarCard extends StatelessWidget {
                                 label,
                                 textDirection: textDirection,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 11,
-                                  color:
-                                  LightTheme.secondaryText,
+                                  color: context.nutriTextSecondary,
                                 ),
                               ),
                             ],

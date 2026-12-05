@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/network/network_info.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -77,20 +77,20 @@ class _NutriOfflineScreenState extends State<NutriOfflineScreen> {
                 ElevatedButton(
                   onPressed: _retrying ? null : _retry,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.nutriPrimary,
+                    foregroundColor: context.nutriOnPrimary,
                     minimumSize: const Size(76, 45),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                   child: _retrying
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.nutriOnPrimary,
                           ),
                         )
                       : const Text(
@@ -104,10 +104,10 @@ class _NutriOfflineScreenState extends State<NutriOfflineScreen> {
                 const SizedBox(height: 9),
                 TextButton(
                   onPressed: () => Navigator.maybePop(context),
-                  child: const Text(
+                  child: Text(
                     'Go Back',
                     style: TextStyle(
-                      color: AppColors.primary,
+                      color: context.nutriPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

@@ -1046,6 +1046,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToLoadFavoriteStatus => 'Unable to load favorite status.';
 
   @override
+  String get signInToSeeProfile => 'Sign in to see your profile';
+
+  @override
+  String get profileLoadError => 'Could not load your profile.';
+
+  @override
+  String get profileSaveError => 'Could not save your profile.';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get nameRequired => 'Enter your name.';
+
+  @override
+  String get nameTooLong => 'Name must be 80 characters or fewer.';
+
+  @override
+  String get dietaryPreferences => 'Dietary preferences';
+
+  @override
+  String get profileUpdated => 'Profile updated';
+
+  @override
+  String get settingsSavedOnDevice =>
+      'Language and theme work offline. Account preferences sync when you sign in.';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get mealReminders => 'Meal reminders';
+
+  @override
+  String get hydrationReminders => 'Hydration reminders';
+
+  @override
+  String get notificationsEnabled => 'Notifications enabled';
+
+  @override
+  String get remindersNotScheduled =>
+      'Reminder settings are saved, but scheduled notifications are not available yet.';
+
+  @override
   String get persBodyInfoTitle => 'Body Information';
 
   @override

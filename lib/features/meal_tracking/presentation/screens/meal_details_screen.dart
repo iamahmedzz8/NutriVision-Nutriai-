@@ -475,7 +475,7 @@ class _MealDetailsView extends StatelessWidget {
                                 ),
                                 label: l10n.protein,
                                 valueColor:
-                                AppColors.primary,
+                                context.nutriPrimary,
                               ),
                             ),
 
@@ -551,10 +551,10 @@ class _MealDetailsView extends StatelessWidget {
                         child: Text(
                           '+ ${l10n.addFood}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: context.nutriPrimary,
                           ),
                         ),
                       ),

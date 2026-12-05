@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class OnboardingIndicator extends StatelessWidget {
   const OnboardingIndicator({super.key, required this.currentIndex});
@@ -16,7 +16,7 @@ class OnboardingIndicator extends StatelessWidget {
           width: isActive ? 22 : 6,
           height: 6,
           decoration: BoxDecoration(
-            color: isActive ? AppColors.primary : AppColors.lightBorder,
+            color: isActive ? context.nutriPrimary : context.nutriBorder,
             borderRadius: BorderRadius.circular(3),
           ),
         );

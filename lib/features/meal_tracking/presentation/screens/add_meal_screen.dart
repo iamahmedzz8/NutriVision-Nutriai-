@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 import '../../../../core/widgets/food_card.dart';
 import '../../models/food.dart';
@@ -106,7 +106,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -125,24 +125,24 @@ class _AddMealScreenState extends State<AddMealScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.lightSurface,
+                        color: context.nutriSurface,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.lightBorder),
+                        border: Border.all(color: context.nutriBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chevron_left_rounded,
                         size: 28,
-                        color: AppColors.lightText,
+                        color: context.nutriTextPrimary,
                       ),
                     ),
                   ),
                   const SizedBox(width: 14),
-                  const Text(
+                  Text(
                     'Add a Meal',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.lightText,
+                      color: context.nutriTextPrimary,
                     ),
                   ),
                 ],
@@ -199,13 +199,13 @@ class _AddMealScreenState extends State<AddMealScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: selected
-                                ? AppColors.primary
-                                : AppColors.lightSurface,
+                                ? context.nutriPrimary
+                                : context.nutriSurface,
                             borderRadius: BorderRadius.circular(30),
                             border: Border.all(
                               color: selected
-                                  ? AppColors.primary
-                                  : AppColors.lightBorder,
+                                  ? context.nutriPrimary
+                                  : context.nutriBorder,
                             ),
                           ),
                           child: Text(
@@ -213,8 +213,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               color: selected
-                                  ? AppColors.white
-                                  : AppColors.lightText,
+                                  ? context.nutriOnPrimary
+                                  : context.nutriTextPrimary,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -266,9 +266,9 @@ class _ActionCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 78),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.lightSurface,
+          color: context.nutriSurface,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: AppColors.lightBorder),
+          border: Border.all(color: context.nutriBorder),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -278,10 +278,10 @@ class _ActionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
-                color: AppColors.lightText,
+                color: context.nutriTextPrimary,
               ),
             ),
           ],

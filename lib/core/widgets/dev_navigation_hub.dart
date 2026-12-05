@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
@@ -252,7 +252,7 @@ class DevNavigationHub extends StatelessWidget {
                     context.isDarkMode
                         ? Icons.light_mode_rounded
                         : Icons.dark_mode_rounded,
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                   ),
                 ),
               ],

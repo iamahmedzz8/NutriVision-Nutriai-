@@ -16,12 +16,7 @@ class AuthFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-
-    final actionColor = context.isDarkMode
-        ? const Color(0xFF80CFAD)
-        : theme.colorScheme.primary;
+    final textTheme = Theme.of(context).textTheme;
 
     return Center(
       child: Wrap(
@@ -44,7 +39,7 @@ class AuthFooter extends StatelessWidget {
               actionText,
               textAlign: TextAlign.center,
               style: textTheme.labelLarge?.copyWith(
-                color: actionColor,
+                color: context.nutriPrimary,
               ),
             ),
           ),

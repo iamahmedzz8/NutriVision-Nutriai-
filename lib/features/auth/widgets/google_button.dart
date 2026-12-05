@@ -79,14 +79,18 @@ class _GoogleButtonState extends State<GoogleButton> {
         onPressed: _isLoading ? null : _onTap,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 52),
+
           backgroundColor: context.nutriSurface,
           foregroundColor: context.nutriTextPrimary,
+
           disabledBackgroundColor: context.nutriSurface,
           disabledForegroundColor:
           context.nutriTextSecondary,
+
           side: BorderSide(
             color: context.nutriBorder,
           ),
+
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -109,7 +113,9 @@ class _GoogleButtonState extends State<GoogleButton> {
               width: 20,
               height: 20,
             ),
+
             const SizedBox(width: 12),
+
             Flexible(
               child: Text(
                 l10n.continueWithGoogle,

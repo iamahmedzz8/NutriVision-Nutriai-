@@ -105,9 +105,7 @@ class _ForgotPasswordScreenState
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
-    final actionColor = context.isDarkMode
-        ? const Color(0xFF80CFAD)
-        : colorScheme.primary;
+    final actionColor = context.nutriPrimary;
 
     return Scaffold(
       backgroundColor: context.nutriBackground,
@@ -132,8 +130,7 @@ class _ForgotPasswordScreenState
                     color: actionColor.withValues(
                       alpha: 0.1,
                     ),
-                    borderRadius:
-                    BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   child: const Text(
                     '🔐',
@@ -197,14 +194,13 @@ class _ForgotPasswordScreenState
               // Return to login
               Center(
                 child: InkWell(
-                  onTap: () =>
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginScreen(),
-                        ),
-                            (route) => false,
-                      ),
+                  onTap: () => Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const LoginScreen(),
+                    ),
+                        (route) => false,
+                  ),
                   child: Text(
                     l10n.backToSignIn,
                     style: textTheme.labelLarge?.copyWith(

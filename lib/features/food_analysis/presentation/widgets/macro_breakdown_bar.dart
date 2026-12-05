@@ -24,7 +24,7 @@ class MacroBreakdownBar extends StatelessWidget {
     final segments = <({int grams, Color color})>[
       (
       grams: proteinGrams,
-      color: AppColors.primary,
+      color: context.nutriPrimary,
       ),
       (
       grams: carbsGrams,
@@ -53,7 +53,6 @@ class MacroBreakdownBar extends StatelessWidget {
     return SizedBox(
       width: totalBarWidth,
       height: barHeight,
-
       child: Row(
         children: [
           for (int i = 0; i < segments.length; i++) ...[
@@ -62,7 +61,6 @@ class MacroBreakdownBar extends StatelessWidget {
 
             Expanded(
               flex: segments[i].grams,
-
               child: _BarSegment(
                 color: segments[i].color,
               ),

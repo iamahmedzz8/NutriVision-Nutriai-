@@ -2042,6 +2042,90 @@ abstract class AppLocalizations {
   /// **'Unable to load favorite status.'**
   String get failedToLoadFavoriteStatus;
 
+  /// No description provided for @signInToSeeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your profile'**
+  String get signInToSeeProfile;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile.'**
+  String get profileSaveError;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get nameRequired;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be 80 characters or fewer.'**
+  String get nameTooLong;
+
+  /// No description provided for @dietaryPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary preferences'**
+  String get dietaryPreferences;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// No description provided for @settingsSavedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and theme work offline. Account preferences sync when you sign in.'**
+  String get settingsSavedOnDevice;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @mealReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminders'**
+  String get mealReminders;
+
+  /// No description provided for @hydrationReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration reminders'**
+  String get hydrationReminders;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsEnabled;
+
+  /// No description provided for @remindersNotScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings are saved, but scheduled notifications are not available yet.'**
+  String get remindersNotScheduled;
+
   /// No description provided for @persBodyInfoTitle.
   ///
   /// In en, this message translates to:

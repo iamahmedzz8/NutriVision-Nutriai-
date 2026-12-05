@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
@@ -97,7 +98,7 @@ class _MealPlanView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: BlocBuilder<NutriAiCubit, NutriAiState>(
           builder: (context, state) {
@@ -176,16 +177,15 @@ class _MealPlanView extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: AppColors.lightSurface,
+                        color: context.nutriSurface,
                         borderRadius:
                         BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.lightBorder,
-                        ),
+                        border: Border.all(color: context.nutriBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
+                        color: context.nutriTextPrimary,
                       ),
                     ),
                   ),
@@ -200,10 +200,10 @@ class _MealPlanView extends StatelessWidget {
                     children: [
                       Text(
                         l10n.yourAiMealPlan,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.lightText,
+                          color: context.nutriTextPrimary,
                         ),
                       ),
 
@@ -320,13 +320,9 @@ class _MealPlanView extends StatelessWidget {
                         horizontal: 8,
                         vertical: 12,
                       ),
-                      backgroundColor:
-                      AppColors.lightSurface,
-                      foregroundColor:
-                      AppColors.lightText,
-                      side: const BorderSide(
-                        color: AppColors.lightBorder,
-                      ),
+                      backgroundColor: context.nutriSurface,
+                      foregroundColor: context.nutriTextPrimary,
+                      side: BorderSide(color: context.nutriBorder),
                       shape: RoundedRectangleBorder(
                         borderRadius:
                         BorderRadius.circular(14),
@@ -352,11 +348,12 @@ class _MealPlanView extends StatelessWidget {
                         horizontal: 8,
                         vertical: 12,
                       ),
-                      backgroundColor: AppColors.primary,
-                      disabledBackgroundColor:
-                      AppColors.primary.withValues(alpha: 0.5),
-                      disabledForegroundColor: Colors.white,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.nutriPrimary,
+                      disabledBackgroundColor: context.nutriPrimary.withValues(
+                        alpha: 0.5,
+                      ),
+                      disabledForegroundColor: context.nutriOnPrimary,
+                      foregroundColor: context.nutriOnPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius:
@@ -471,34 +468,34 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Text(
             numberFormat.format(kcal),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w800,
-              color: AppColors.lightText,
+              color: context.nutriTextPrimary,
             ),
           ),
 
           Text(
             l10n.kcalPerDay,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.secondaryText,
+              color: context.nutriTextSecondary,
             ),
           ),
 
-          const Text(
+          Text(
             '·',
             style: TextStyle(
-              color: AppColors.secondaryText,
+              color: context.nutriTextSecondary,
             ),
           ),
 
           Text(
             l10n.proteinAmount(protein),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: context.nutriPrimary,
             ),
           ),
         ],
@@ -521,11 +518,9 @@ class _PlannedMealTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.lightBorder,
-        ),
+        border: Border.all(color: context.nutriBorder),
       ),
       child: Row(
         children: [
@@ -534,7 +529,7 @@ class _PlannedMealTile extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(
+              color: context.nutriPrimary.withValues(
                 alpha: 0.1,
               ),
               borderRadius: BorderRadius.circular(12),
@@ -561,9 +556,9 @@ class _PlannedMealTile extends StatelessWidget {
                   children: [
                     Text(
                       meal.slot,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.secondaryText,
+                        color: context.nutriTextSecondary,
                       ),
                     ),
                   ],
@@ -574,10 +569,10 @@ class _PlannedMealTile extends StatelessWidget {
                 Text(
                   meal.name,
                   textAlign: TextAlign.start,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.lightText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
               ],
@@ -595,10 +590,10 @@ class _PlannedMealTile extends StatelessWidget {
                 Text(
                   l10n.calorieAmount(meal.kcal),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.lightText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
 
@@ -607,10 +602,10 @@ class _PlannedMealTile extends StatelessWidget {
                 Text(
                   l10n.proteinAmount(meal.protein),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                   ),
                 ),
               ],

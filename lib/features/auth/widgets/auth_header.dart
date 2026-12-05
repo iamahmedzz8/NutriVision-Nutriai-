@@ -14,9 +14,7 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,13 +24,13 @@ class AuthHeader extends StatelessWidget {
           height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colorScheme.primary,
+            color: context.nutriPrimary,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(
             'N',
             style: textTheme.titleLarge?.copyWith(
-              color: colorScheme.onPrimary,
+              color: context.nutriOnPrimary,
               fontWeight: FontWeight.w800,
             ),
           ),

@@ -1,8 +1,12 @@
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/dev_navigation_hub.dart';
@@ -10,10 +14,7 @@ import '../../../meal_tracking/models/meal.dart';
 import '../widgets/home_widgets.dart';
 import '../widgets/no_meals_state.dart';
 
-Color _muted(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkSecondaryText
-        : AppColors.secondaryText;
+Color _muted(BuildContext context) => context.nutriTextSecondary;
 
 const int kGoalKcal = 2200;
 const double kGoalP = 140;
@@ -36,7 +37,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final String userName = 'Ahmed';
+  ProfileRepository? _profileRepository;
+  Stream<User?>? _users;
+  User? _initialUser;
 
   late final List<Meal> meals =
       widget.initialMeals ??
@@ -75,6 +78,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   double water = 1.6;
 
+  @override
+  void initState() {
+    super.initState();
+    if (sl.isRegistered<ProfileRepository>()) {
+      _profileRepository = sl<ProfileRepository>();
+      _users = _profileRepository!.users;
+      _initialUser = _profileRepository!.currentUser;
+    }
+  }
+
   String _greeting(bool arabic) {
     final h = DateTime.now().hour;
 
@@ -87,6 +100,58 @@ class _HomeScreenState extends State<HomeScreen> {
     if (h < 12) return 'Good morning';
     if (h < 18) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  String _displayName(User user, UserProfile? profile) {
+    final profileName = profile?.name.trim();
+    if (profileName?.isNotEmpty == true) return profileName!;
+
+    final authName = user.displayName?.trim();
+    if (authName?.isNotEmpty == true) return authName!;
+
+    return user.email?.split('@').first.trim() ?? '';
+  }
+
+  Widget _greetingText(bool arabic, String name) {
+    final greeting = _greeting(arabic);
+    final text = name.isEmpty
+        ? '$greeting 👋'
+        : arabic
+        ? '$greeting، $name 👋'
+        : '$greeting, $name 👋';
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 23,
+        fontWeight: FontWeight.w800,
+        height: 1.25,
+      ),
+    );
+  }
+
+  Widget _buildGreeting(bool arabic) {
+    final repository = _profileRepository;
+    final users = _users;
+    if (repository == null || users == null) {
+      return _greetingText(arabic, '');
+    }
+
+    return StreamBuilder<User?>(
+      stream: users,
+      initialData: _initialUser,
+      builder: (context, session) {
+        final user = session.data;
+        if (user == null) return _greetingText(arabic, '');
+
+        return StreamBuilder<UserProfile>(
+          key: ValueKey(user.uid),
+          stream: repository.watchProfile(user),
+          initialData: UserProfile.fromDocument(user.uid, null, user),
+          builder: (context, profile) =>
+              _greetingText(arabic, _displayName(user, profile.data)),
+        );
+      },
+    );
   }
 
   void _addWater() {
@@ -102,9 +167,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final ink =
+    final     ink =
         theme.textTheme.bodyLarge?.color ??
-            AppColors.lightText;
+            context.nutriTextPrimary;
 
     final muted = _muted(context);
     final l10n = AppLocalizations.of(context);
@@ -166,16 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment:
                       CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          arabic
-                              ? '${_greeting(arabic)}، $userName 👋'
-                              : '${_greeting(arabic)}, $userName 👋',
-                          style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w800,
-                            height: 1.25,
-                          ),
-                        ),
+                        _buildGreeting(arabic),
                         const SizedBox(height: 2),
                         Text(
                           arabic
@@ -233,7 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       label: l10n.protein,
                       value: prot,
                       goal: kGoalP,
-                      color: AppColors.primary,
+                      color: context.nutriPrimary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -277,8 +333,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: widget.onSeeAllMeals,
                     child: Text(
                       arabic ? 'عرض الكل' : 'See all',
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: context.nutriPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),

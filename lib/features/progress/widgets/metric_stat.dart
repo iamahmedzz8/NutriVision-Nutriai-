@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class MetricStatCard extends StatelessWidget {
   final String label;
@@ -31,10 +31,10 @@ class MetricStatCard extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 12,
-                color: LightTheme.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
 
@@ -43,11 +43,11 @@ class MetricStatCard extends StatelessWidget {
             Text(
               value,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: LightTheme.primaryText,
+                color: context.nutriTextPrimary,
               ),
             ),
 
@@ -58,7 +58,7 @@ class MetricStatCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: safeProgress,
                 minHeight: 6,
-                backgroundColor: LightTheme.border,
+                backgroundColor: context.nutriBorder,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   progressColor,
                 ),

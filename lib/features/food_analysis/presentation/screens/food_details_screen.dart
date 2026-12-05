@@ -150,15 +150,14 @@ class _FoodDetailsView extends StatelessWidget {
 
                       // Current serving
 
-                      Text(
-                        '${numberFormat.format(tempGrams.round())} '
-                            '$unitLabel',
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
-                        ),
+                    Text(
+                      '${numberFormat.format(tempGrams.round())} $unitLabel',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: sheetContext.nutriPrimary,
                       ),
+                    ),
 
                       const SizedBox(height: 8),
 
@@ -193,26 +192,18 @@ class _FoodDetailsView extends StatelessWidget {
                         value: tempGrams
                             .clamp(25.0, maxServing)
                             .toDouble(),
-
                         min: 25,
                         max: maxServing,
-
                         divisions: ((maxServing - 25) / 25).round(),
-
-                        activeColor: AppColors.primary,
-
+                        activeColor: sheetContext.nutriPrimary,
                         label:
-                        '${numberFormat.format(
-                          tempGrams.clamp(25.0, maxServing).round(),
-                        )} $unitLabel',
-
+                        '${numberFormat.format(tempGrams.clamp(25.0, maxServing).round())} $unitLabel',
                         onChanged: (value) {
                           setSheetState(() {
                             tempGrams = value;
                           });
                         },
                       ),
-
 
                       const SizedBox(height: 8),
 
@@ -475,7 +466,7 @@ class _FoodDetailsView extends StatelessWidget {
                             state.protein,
                           ),
                           label: l10n.protein,
-                          valueColor: AppColors.primary,
+                          valueColor: context.nutriPrimary,
                         ),
                       ),
 

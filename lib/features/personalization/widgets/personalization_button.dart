@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class PersonalizationButton extends StatelessWidget {
   final String label;
@@ -21,21 +21,21 @@ class PersonalizationButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: loading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.primary.withAlpha(150),
+          backgroundColor: context.nutriPrimary,
+          foregroundColor: context.nutriOnPrimary,
+          disabledBackgroundColor: context.nutriPrimary.withAlpha(150),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
         ),
         child: loading
-            ? const SizedBox(
+            ? SizedBox(
           width: 22,
           height: 22,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: AppColors.white,
+            color: context.nutriOnPrimary,
           ),
         )
             : Text(

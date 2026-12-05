@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
-
-import '../../data/datasources/auth_remote_data_source.dart';
-import '../../data/repositories/auth_repository_impl.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../utils/auth_error_message.dart';
@@ -59,24 +57,18 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = AppLocalizations.of(context);
 
     return BlocProvider(
-      create: (_) => AuthCubit(
-        AuthRepositoryImpl(
-          AuthRemoteDataSourceImpl(),
-        ),
-      ),
+      create: (_) => sl<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state.status == AuthStatus.success) {
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                const PersonalizationScreen(),
+                builder: (_) => const PersonalizationScreen(),
               ),
                   (route) => false,
             );
-          } else if (
-          state.status == AuthStatus.failure &&
+          } else if (state.status == AuthStatus.failure &&
               state.failure != null) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
@@ -135,10 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscureText: true,
                         controller: _passwordController,
                         validator: (v) =>
-                            AuthValidators.password(
-                              v,
-                              l10n,
-                            ),
+                            AuthValidators.password(v, l10n),
                         suffixIcon: Icon(
                           Icons.visibility_outlined,
                           size: 20,
@@ -160,9 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           l10n.forgotPassword,
                           style: textTheme.labelLarge?.copyWith(
-                            color: context.isDarkMode
-                                ? const Color(0xFF80CFAD)
-                                : colorScheme.primary,
+                            color: context.nutriPrimary,
                           ),
                         ),
                       ),

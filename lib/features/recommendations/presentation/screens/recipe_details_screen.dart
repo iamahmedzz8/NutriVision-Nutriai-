@@ -340,7 +340,7 @@ class _RecipeDetailsView extends StatelessWidget {
                           '${numberFormat.format(recipe.proteinGrams)} '
                               '${l10n.gramUnit}',
                           label: l10n.protein,
-                          valueColor: AppColors.primary,
+                          valueColor: context.nutriPrimary,
                         ),
                       ),
 
@@ -476,9 +476,8 @@ class _RecipeDetailsView extends StatelessWidget {
                               Container(
                                 width: 26,
                                 height: 26,
-                                decoration:
-                                const BoxDecoration(
-                                  color: AppColors.primary,
+                                decoration: BoxDecoration(
+                                  color: context.nutriPrimary,
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
@@ -486,11 +485,11 @@ class _RecipeDetailsView extends StatelessWidget {
                                   numberFormat.format(
                                     index + 1,
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight:
                                     FontWeight.w700,
-                                    color: Colors.white,
+                                    color: context.nutriOnPrimary,
                                   ),
                                 ),
                               ),

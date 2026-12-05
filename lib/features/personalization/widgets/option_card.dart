@@ -1,6 +1,7 @@
+
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
+
 class OptionCard extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -25,7 +26,9 @@ class OptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           boxShadow: context.nutriCardShadow,
           border: Border.all(
-            color: selected ? AppColors.primary : Colors.transparent,
+            color: selected
+                ? context.nutriPrimary
+                : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -33,12 +36,16 @@ class OptionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 14,
+            ),
             child: Row(
               children: [
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
@@ -54,7 +61,8 @@ class OptionCard extends StatelessWidget {
                           subtitle!,
                           style: TextStyle(
                             fontSize: 13,
-                            color: context.nutriTextSecondary,
+                            color:
+                            context.nutriTextSecondary,
                           ),
                         ),
                       ],
@@ -62,8 +70,12 @@ class OptionCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  color: selected ? AppColors.primary : context.nutriBorder,
+                  selected
+                      ? Icons.check_circle
+                      : Icons.circle_outlined,
+                  color: selected
+                      ? context.nutriPrimary
+                      : context.nutriBorder,
                 ),
               ],
             ),
