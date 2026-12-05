@@ -1,27 +1,28 @@
+import 'dart:async';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/firebase_options.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/services/account_preferences_sync.dart';
+import 'package:nutrivision/core/services/fcm_token_sync.dart';
+import 'package:nutrivision/core/services/push_notifications.dart';
 import 'package:nutrivision/core/theme/dark_theme.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
-import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:nutrivision/features/splash/presentation/screens/splash_screen.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:nutrivision/firebase_options.dart';
+import 'package:nutrivision/l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   if (kDebugMode) {
     await FirebaseAppCheck.instance.activate(
       providerAndroid: const AndroidDebugProvider(),
@@ -30,6 +31,10 @@ Future<void> main() async {
   }
 
   await initServiceLocator();
+
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  unawaited(PushNotifications.instance.initialize());
+  FcmTokenSync.instance.start();
 
   runApp(const NutriVisionApp());
 }

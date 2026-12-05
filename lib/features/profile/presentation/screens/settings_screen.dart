@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
+import 'package:nutrivision/core/services/fcm_token_sync.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/theme_cubit.dart';
@@ -25,6 +26,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isChoosing = false;
+  bool _isSigningOut = false;
   ProfileRepository get _repository => sl<ProfileRepository>();
 
   Future<void> _editProfile() async {
@@ -349,8 +351,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         icon: '↪',
                         label: l10n.logout,
                         onTap: () async {
+                          if (_isSigningOut) return;
+                          _isSigningOut = true;
                           try {
-                            await _repository.auth.signOut();
+                            await FcmTokenSync.instance.signOut(_repository.auth);
                             if (!context.mounted) return;
                             Navigator.pushAndRemoveUntil(
                               context,
@@ -360,6 +364,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               (_) => false,
                             );
                           } catch (_) {
+                            _isSigningOut = false;
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text(l10n.profileSaveError)),

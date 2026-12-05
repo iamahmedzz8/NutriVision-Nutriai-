@@ -1,11 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/services/push_notifications.dart';
 import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({super.key, this.openedNotification});
+
+  final PushNotification? openedNotification;
 
   @override
   Widget build(BuildContext context) {
@@ -24,54 +27,78 @@ class NotificationsScreen extends StatelessWidget {
                   key: ValueKey(user.uid),
                   stream: repository.watchPreferences(user),
                   builder: (context, settings) {
-                    if (settings.hasError) {
+                    final notification = openedNotification;
+                    final showNotification =
+                        notification != null &&
+                        notification.belongsTo(user.uid);
+                    if (settings.hasError && !showNotification) {
                       return Center(child: Text(l10n.profileLoadError));
                     }
                     final value = settings.data ?? const ProfilePreferences();
                     return ListView(
                       padding: const EdgeInsets.all(18),
                       children: [
-                        Text(l10n.remindersNotScheduled),
-                        const SizedBox(height: 12),
-                        SwitchListTile(
-                          title: Text(l10n.notificationsEnabled),
-                          value: value.notificationsEnabled,
-                          onChanged: (next) => _update(
-                            context,
-                            repository,
-                            user,
-                            'notificationsEnabled',
-                            next,
+                        if (showNotification) ...[
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.notifications_outlined),
+                              title: notification.title == null
+                                  ? null
+                                  : Text(notification.title!),
+                              subtitle: notification.body == null
+                                  ? null
+                                  : Text(notification.body!),
+                            ),
                           ),
-                        ),
-                        SwitchListTile(
-                          title: Text(l10n.mealReminders),
-                          value: value.mealRemindersEnabled,
-                          onChanged: value.notificationsEnabled
-                              ? (next) => _update(
-                                  context,
-                                  repository,
-                                  user,
-                                  'mealRemindersEnabled',
-                                  next,
-                                )
-                              : null,
-                        ),
-                        SwitchListTile(
-                          title: Text(l10n.hydrationReminders),
-                          value: value.hydrationRemindersEnabled,
-                          onChanged: value.notificationsEnabled
-                              ? (next) => _update(
-                                  context,
-                                  repository,
-                                  user,
-                                  'hydrationRemindersEnabled',
-                                  next,
-                                )
-                              : null,
-                        ),
-                        const SizedBox(height: 28),
-                        Center(child: Text(l10n.noNotificationsYet)),
+                          const SizedBox(height: 12),
+                        ],
+                        if (settings.hasError)
+                          Center(child: Text(l10n.profileLoadError))
+                        else ...[
+                          Text(l10n.remindersNotScheduled),
+                          const SizedBox(height: 12),
+                          SwitchListTile(
+                            title: Text(l10n.notificationsEnabled),
+                            value: value.notificationsEnabled,
+                            onChanged: (next) => _update(
+                              context,
+                              repository,
+                              user,
+                              'notificationsEnabled',
+                              next,
+                            ),
+                          ),
+                          SwitchListTile(
+                            title: Text(l10n.mealReminders),
+                            value: value.mealRemindersEnabled,
+                            onChanged: value.notificationsEnabled
+                                ? (next) => _update(
+                                    context,
+                                    repository,
+                                    user,
+                                    'mealRemindersEnabled',
+                                    next,
+                                  )
+                                : null,
+                          ),
+                          SwitchListTile(
+                            title: Text(l10n.hydrationReminders),
+                            value: value.hydrationRemindersEnabled,
+                            onChanged: value.notificationsEnabled
+                                ? (next) => _update(
+                                    context,
+                                    repository,
+                                    user,
+                                    'hydrationRemindersEnabled',
+                                    next,
+                                  )
+                                : null,
+                          ),
+                          if (!showNotification) ...[
+                            const SizedBox(height: 28),
+                            Center(child: Text(l10n.noNotificationsYet)),
+                          ],
+                        ],
                       ],
                     );
                   },

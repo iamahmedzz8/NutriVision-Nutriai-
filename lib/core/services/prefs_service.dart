@@ -15,6 +15,9 @@ class PrefsService {
   static const String _kUnits = 'nutrivision_units';
   static const String _kLastPreferenceUserId =
       'nutrivision_last_preference_user_id';
+  static const String _kFcmTokenOwner = 'nutrivision_fcm_token_owner';
+  static const String _kRequestedPushPermission =
+      'nutrivision_requested_push_permission';
 
   static SharedPreferences? _prefs;
 
@@ -52,6 +55,22 @@ class PrefsService {
 
   static Future<void> setLastPreferenceUserId(String uid) =>
       _instance.setString(_kLastPreferenceUserId, uid);
+
+  static String? get fcmTokenOwner => _instance.getString(_kFcmTokenOwner);
+
+  static Future<void> setFcmTokenOwner(String? uid) async {
+    if (uid == null) {
+      await _instance.remove(_kFcmTokenOwner);
+    } else {
+      await _instance.setString(_kFcmTokenOwner, uid);
+    }
+  }
+
+  static bool get requestedPushPermission =>
+      _instance.getBool(_kRequestedPushPermission) ?? false;
+
+  static Future<void> markPushPermissionRequested() =>
+      _instance.setBool(_kRequestedPushPermission, true);
 
   static bool get isLanguageSelected =>
       _instance.getBool(_kLanguageSelected) ?? false;
