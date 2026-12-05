@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'Sugar'**
   String get sugar;
 
+  /// No description provided for @nutritionNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get nutritionNotAvailable;
+
   /// No description provided for @water.
   ///
   /// In en, this message translates to:
@@ -787,6 +793,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'g'**
   String get gramUnit;
+
+  /// No description provided for @milliliterUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get milliliterUnit;
 
   /// No description provided for @oatmealBanana.
   ///
@@ -1897,6 +1909,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assemble bowl with steamed broccoli.'**
   String get recipeTunaStep3;
+
+  /// No description provided for @barcodeLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a product'**
+  String get barcodeLookupTitle;
+
+  /// No description provided for @barcodeLookupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the barcode printed on the food package to find its nutrition information.'**
+  String get barcodeLookupSubtitle;
+
+  /// No description provided for @barcodeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode number'**
+  String get barcodeNumber;
+
+  /// No description provided for @barcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter product barcode'**
+  String get barcodeHint;
+
+  /// No description provided for @findProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Product'**
+  String get findProduct;
+
+  /// No description provided for @lookingUpProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up product...'**
+  String get lookingUpProduct;
+
+  /// No description provided for @barcodeProductNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product was not found in the database.'**
+  String get barcodeProductNotFound;
+
+  /// No description provided for @invalidProductBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid product barcode.'**
+  String get invalidProductBarcode;
+
+  /// No description provided for @unsupportedBarcodeProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product nutrition information is incomplete or unsupported.'**
+  String get unsupportedBarcodeProduct;
+
+  /// No description provided for @barcodeLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load product. Please try again.'**
+  String get barcodeLookupFailed;
+
+  /// No description provided for @poweredByOpenFoodFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by Open Food Facts'**
+  String get poweredByOpenFoodFacts;
+
+  /// No description provided for @openBarcodeCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Camera'**
+  String get openBarcodeCamera;
+
+  /// No description provided for @barcodeScannerInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Position the barcode inside the frame.'**
+  String get barcodeScannerInstruction;
+
+  /// No description provided for @barcodeScannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The barcode will be detected automatically.'**
+  String get barcodeScannerSubtitle;
+
+  /// No description provided for @enterBarcodeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Barcode Manually'**
+  String get enterBarcodeManually;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to access the camera. Please check camera permissions.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @toggleFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Flash'**
+  String get toggleFlash;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Camera'**
+  String get switchCamera;
+
+  /// No description provided for @cameraActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to perform camera action.'**
+  String get cameraActionFailed;
+
+  /// No description provided for @failedToUpdateFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update favorites. Please try again.'**
+  String get failedToUpdateFavorite;
+
+  /// No description provided for @failedToRemoveFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to remove favorite. Please try again.'**
+  String get failedToRemoveFavorite;
+
+  /// No description provided for @failedToLoadFavoriteStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load favorite status.'**
+  String get failedToLoadFavoriteStatus;
 
   /// No description provided for @signInToSeeProfile.
   ///

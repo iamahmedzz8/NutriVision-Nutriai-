@@ -1,8 +1,13 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key, required this.title, required this.subtitle});
+  const AuthHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+  });
 
   final String title;
   final String subtitle;
@@ -30,15 +35,25 @@ class AuthHeader extends StatelessWidget {
             ),
           ),
         ),
+
         const SizedBox(height: 20),
+
         Text(
           title,
           style: textTheme.headlineMedium?.copyWith(
+            color: context.nutriTextPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
+
         const SizedBox(height: 8),
-        Text(subtitle, style: textTheme.bodyMedium),
+
+        Text(
+          subtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: context.nutriTextSecondary,
+          ),
+        ),
       ],
     );
   }

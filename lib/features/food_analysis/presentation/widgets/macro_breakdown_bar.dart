@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -17,44 +18,54 @@ class MacroBreakdownBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const totalBarWidth = 190.0;
-    const minSegmentWidth = 10.0;
+    const barHeight = 10.0;
     const gapWidth = 3.0;
-    const availableWidth = totalBarWidth - (gapWidth * 2);
 
-    final totalMacros = proteinGrams + carbsGrams + fatGrams;
-    late final double proteinWidth;
-    late final double carbsWidth;
-    late final double fatWidth;
+    final segments = <({int grams, Color color})>[
+      (
+      grams: proteinGrams,
+      color: context.nutriPrimary,
+      ),
+      (
+      grams: carbsGrams,
+      color: AppColors.accentOrange,
+      ),
+      (
+      grams: fatGrams,
+      color: AppColors.hydrationBlue,
+      ),
+    ].where(
+          (segment) => segment.grams > 0,
+    ).toList();
 
-    if (totalMacros <= 0) {
-      proteinWidth = availableWidth / 3;
-      carbsWidth = availableWidth / 3;
-      fatWidth = availableWidth / 3;
-    } else {
-      final rawProtein = (proteinGrams / totalMacros) * availableWidth;
-      final rawCarbs = (carbsGrams / totalMacros) * availableWidth;
-      final rawFat = (fatGrams / totalMacros) * availableWidth;
-
-      final p = rawProtein < minSegmentWidth ? minSegmentWidth : rawProtein;
-      final c = rawCarbs < minSegmentWidth ? minSegmentWidth : rawCarbs;
-      final f = rawFat < minSegmentWidth ? minSegmentWidth : rawFat;
-      final scale = availableWidth / (p + c + f);
-
-      proteinWidth = p * scale;
-      carbsWidth = c * scale;
-      fatWidth = f * scale;
+    // No macronutrients: display a neutral bar.
+    if (segments.isEmpty) {
+      return Container(
+        width: totalBarWidth,
+        height: barHeight,
+        decoration: BoxDecoration(
+          color: context.nutriBorder,
+          borderRadius: BorderRadius.circular(999),
+        ),
+      );
     }
 
     return SizedBox(
       width: totalBarWidth,
-      height: 10,
+      height: barHeight,
       child: Row(
         children: [
-          _BarSegment(width: proteinWidth, color: context.nutriPrimary),
-          const SizedBox(width: gapWidth),
-          _BarSegment(width: carbsWidth, color: AppColors.accentOrange),
-          const SizedBox(width: gapWidth),
-          _BarSegment(width: fatWidth, color: AppColors.hydrationBlue),
+          for (int i = 0; i < segments.length; i++) ...[
+            if (i > 0)
+              const SizedBox(width: gapWidth),
+
+            Expanded(
+              flex: segments[i].grams,
+              child: _BarSegment(
+                color: segments[i].color,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -62,15 +73,15 @@ class MacroBreakdownBar extends StatelessWidget {
 }
 
 class _BarSegment extends StatelessWidget {
-  final double width;
   final Color color;
 
-  const _BarSegment({required this.width, required this.color});
+  const _BarSegment({
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: width,
       height: 10,
       decoration: BoxDecoration(
         color: color,

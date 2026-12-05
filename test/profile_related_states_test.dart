@@ -1,12 +1,16 @@
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
+import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/widgets/nutri_offline_screen.dart';
 import 'package:nutrivision/features/ai/presentation/screens/nutri_ai_screen.dart';
 import 'package:nutrivision/features/food_analysis/presentation/screens/search_food_screen.dart';
 import 'package:nutrivision/features/home/presentation/screens/home_screen.dart';
+import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,11 +42,35 @@ void main() {
 
   setUp(() async {
     await sl.reset();
+
     SharedPreferences.setMockInitialValues({});
-    await initServiceLocator();
+
+    await PrefsService.init();
+
+    await initServiceLocator(
+      useMockFoodData: true,
+    );
+
+    // Replace real Firebase Authentication for widget tests.
+    await sl.unregister<FirebaseAuth>();
+
+    sl.registerSingleton<FirebaseAuth>(
+      MockFirebaseAuth(
+        signedIn: false,
+      ),
+    );
+
+    // Use a guest profile without connecting to Firestore.
+    await sl.unregister<ProfileRepository>();
+
+    sl.registerSingleton<ProfileRepository>(
+      ProfileRepository.guest(),
+    );
   });
 
-  tearDown(() async => sl.reset());
+  tearDown(() async {
+    await sl.reset();
+  });
 
   testWidgets(
     'Empty meals state opens food search',
@@ -87,7 +115,9 @@ void main() {
 
       await tester.pumpWidget(
         _buildTestApp(
-          home: const NutriAiScreen(isLoading: true),
+          home: const NutriAiScreen(
+            isLoading: true,
+          ),
         ),
       );
 

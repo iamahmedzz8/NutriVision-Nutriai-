@@ -16,6 +16,8 @@ import 'package:nutrivision/features/food_analysis/presentation/cubit/food_detai
 import 'package:nutrivision/features/food_analysis/presentation/widgets/macro_breakdown_bar.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
+import 'package:nutrivision/core/services/food_image_service.dart';
+import 'package:nutrivision/core/widgets/food_image_widget.dart';
 class FoodDetailsScreen extends StatelessWidget {
   final String foodId;
   final FoodItemEntity? initialFood;
@@ -53,13 +55,53 @@ class _FoodDetailsView extends StatelessWidget {
     this.targetMealId,
   });
 
+  Future<void> _onToggleFavorite(
+      BuildContext context,
+      ) async {
+    final cubit = context.read<FoodDetailsCubit>();
+
+    await cubit.toggleFavorite();
+
+    if (!context.mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+
+    if (cubit.state.errorMessage ==
+        'Failed to update favorite.') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.failedToUpdateFavorite,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
+
   Future<void> _showServingSheet(
       BuildContext context,
       double currentGrams,
+      ServingUnit servingUnit,
+
       ) async {
     final cubit = context.read<FoodDetailsCubit>();
 
     final l10n = AppLocalizations.of(context);
+
+    final isLiquid =
+        servingUnit == ServingUnit.milliliters;
+
+    final unitLabel = isLiquid
+        ? l10n.milliliterUnit
+        : l10n.gramUnit;
+
+    final presets = isLiquid
+        ? const [100.0, 250.0, 330.0, 500.0]
+        : const [50.0, 100.0, 150.0, 200.0];
+
+    final maxServing = isLiquid ? 1500.0 : 500.0;
 
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
@@ -105,37 +147,33 @@ class _FoodDetailsView extends StatelessWidget {
 
                       const SizedBox(height: 12),
 
+
                       // Current serving
-                      Text(
-                        '${numberFormat.format(tempGrams.round())} '
-                            '${l10n.gramUnit}',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: sheetContext.nutriPrimary,
-                        ),
+
+                    Text(
+                      '${numberFormat.format(tempGrams.round())} $unitLabel',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: sheetContext.nutriPrimary,
                       ),
+                    ),
 
                       const SizedBox(height: 8),
 
                       // Serving presets
+
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
-                        children: [
-                          50.0,
-                          100.0,
-                          150.0,
-                          200.0,
-                        ].map((preset) {
+                        children: presets.map((preset) {
                           final selected =
-                              tempGrams.round() ==
-                                  preset.round();
+                              tempGrams.round() == preset.round();
 
                           return ChoiceChip(
                             label: Text(
                               '${numberFormat.format(preset.round())} '
-                                  '${l10n.gramUnit}',
+                                  '$unitLabel',
                             ),
                             selected: selected,
                             onSelected: (_) {
@@ -147,18 +185,19 @@ class _FoodDetailsView extends StatelessWidget {
                         }).toList(),
                       ),
 
+
                       // Serving slider
+
                       Slider(
                         value: tempGrams
-                            .clamp(25.0, 500.0)
+                            .clamp(25.0, maxServing)
                             .toDouble(),
                         min: 25,
-                        max: 500,
-                        divisions: 19,
+                        max: maxServing,
+                        divisions: ((maxServing - 25) / 25).round(),
                         activeColor: sheetContext.nutriPrimary,
                         label:
-                        '${numberFormat.format(tempGrams.clamp(25.0, 500.0).round())} '
-                            '${l10n.gramUnit}',
+                        '${numberFormat.format(tempGrams.clamp(25.0, maxServing).round())} $unitLabel',
                         onChanged: (value) {
                           setSheetState(() {
                             tempGrams = value;
@@ -286,7 +325,15 @@ class _FoodDetailsView extends StatelessWidget {
               return const SizedBox.shrink();
             }
 
-            final servingText = l10n.servingAmount(
+            final servingUnitLabel = food.isLiquid
+                ? l10n.milliliterUnit
+                : l10n.gramUnit;
+
+            final servingText = food.isLiquid
+                ? '${numberFormat.format(
+              state.servingGrams.round(),
+            )} $servingUnitLabel'
+                : l10n.servingAmount(
               numberFormat.format(
                 state.servingGrams.round(),
               ),
@@ -302,24 +349,24 @@ class _FoodDetailsView extends StatelessWidget {
                 CrossAxisAlignment.start,
                 children: [
                   // Food image / emoji
+
                   Stack(
                     children: [
-                      Container(
+                      FoodImageWidget(
+                        imageUrl: food.imageUrl,
+                        assetPath: FoodImageService.assetFor(food.name),
+                        emoji: FoodImageService.emojiFor(
+                          food.name,
+                          fallback: food.emoji,
+                        ),
                         width: double.infinity,
                         height: 230,
-                        decoration: BoxDecoration(
-                          color: context.nutriIconTint,
-                          borderRadius:
-                          BorderRadius.circular(24),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          food.emoji,
-                          style: const TextStyle(
-                            fontSize: 74,
-                            height: 1.1,
-                          ),
-                        ),
+                        borderRadius: 24,
+                        emojiSize: 74,
+                        backgroundColor: context.nutriIconTint,
+                        fit: food.source == FoodSource.openFoodFacts
+                            ? BoxFit.contain
+                            : BoxFit.cover,
                       ),
 
                       if (Navigator.canPop(context))
@@ -327,14 +374,14 @@ class _FoodDetailsView extends StatelessWidget {
                           top: 12,
                           start: 12,
                           child: AppBackButton(
-                            backgroundColor: context
-                                .nutriSurface
+                            backgroundColor: context.nutriSurface
                                 .withValues(alpha: 0.85),
                             showBorder: false,
                           ),
                         ),
                     ],
                   ),
+
 
                   const SizedBox(height: 12),
 
@@ -458,39 +505,46 @@ class _FoodDetailsView extends StatelessWidget {
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       children: [
+
                         InkWell(
-                          onTap: () =>
-                              _showServingSheet(
-                                context,
-                                state.servingGrams,
-                              ),
-                          borderRadius:
-                          BorderRadius.circular(8),
+                          onTap: () => _showServingSheet(
+                            context,
+                            state.servingGrams,
+                            food.servingUnit,
+                          ),
+
+                          borderRadius: BorderRadius.circular(8),
+
                           child: _NutritionFactRow(
                             label: l10n.servingSize,
-                            value: formatGrams(
+
+                            value:
+                            '${numberFormat.format(
                               state.servingGrams.round(),
-                            ),
+                            )} $servingUnitLabel',
                           ),
                         ),
 
+
                         const SizedBox(height: 14),
+
 
                         _NutritionFactRow(
                           label: l10n.fiber,
-                          value: formatGrams(
-                            state.fiber,
-                          ),
+                          value: state.food!.hasFiberData
+                              ? formatGrams(state.fiber)
+                              : l10n.nutritionNotAvailable,
                         ),
 
                         const SizedBox(height: 14),
 
                         _NutritionFactRow(
                           label: l10n.sugar,
-                          value: formatGrams(
-                            state.sugar,
-                          ),
+                          value: state.food!.hasSugarData
+                              ? formatGrams(state.sugar)
+                              : l10n.nutritionNotAvailable,
                         ),
+
                       ],
                     ),
                   ),
@@ -526,9 +580,7 @@ class _FoodDetailsView extends StatelessWidget {
                     textColor: state.isFavorite
                         ? AppColors.figmaError
                         : null,
-                    onPressed: () => context
-                        .read<FoodDetailsCubit>()
-                        .toggleFavorite(),
+                    onPressed: () => _onToggleFavorite(context),
                   ),
                 ],
               ),

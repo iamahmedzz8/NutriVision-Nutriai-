@@ -32,6 +32,9 @@ dependencies:
   dio: ^5.11.1
   pretty_dio_logger: ^1.4.0
 
+  # Images & Caching
+  cached_network_image: ^4.1.1
+
   # Local Storage
   shared_preferences: ^2.5.6
   flutter_secure_storage: ^11.2.0
@@ -46,6 +49,9 @@ dependencies:
   flutter_local_notifications: ^22.3.3
   google_sign_in: ^7.2.0
 
+  # Barcode Scanner
+  mobile_scanner: ^7.5.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,10 +59,20 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: 0.14.4
 
+  # Firebase Testing
+  fake_cloud_firestore: ^4.5.0
+  firebase_auth_mocks: ^0.16.0
+
 flutter:
   uses-material-design: true
   generate: true
 
+  # Assets
+  assets:
+    - assets/images/
+    - assets/images/foods/
+
+  # Fonts
   fonts:
     - family: Manrope
       fonts:

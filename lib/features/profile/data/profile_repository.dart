@@ -77,8 +77,12 @@ class ProfileRepository {
   ProfileRepository({
     required FirebaseAuth auth,
     required FirebaseFirestore firestore,
-  }) : _auth = auth,
-       _firestore = firestore;
+  }) : this._(auth, firestore);
+
+  ProfileRepository._(
+      this._auth,
+      this._firestore,
+      );
 
   /// A guest-only repository for previews and tests without Firebase startup.
   ProfileRepository.guest() : _auth = null, _firestore = null;

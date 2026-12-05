@@ -28,7 +28,9 @@ class AuthFooter extends StatelessWidget {
           Text(
             question,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium,
+            style: textTheme.bodyMedium?.copyWith(
+              color: context.nutriTextSecondary,
+            ),
           ),
 
           InkWell(

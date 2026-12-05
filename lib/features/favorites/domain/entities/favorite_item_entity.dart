@@ -1,3 +1,4 @@
+
 enum FavoriteType { food, recipe, meal }
 
 class FavoriteItemEntity {
@@ -9,6 +10,8 @@ class FavoriteItemEntity {
   final int calories;
   final int proteinGrams;
 
+  final String? imageUrl;
+
   const FavoriteItemEntity({
     required this.id,
     required this.type,
@@ -17,12 +20,15 @@ class FavoriteItemEntity {
     required this.emoji,
     required this.calories,
     required this.proteinGrams,
+    this.imageUrl,
   });
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other is FavoriteItemEntity && other.id == id && other.type == type);
+        (other is FavoriteItemEntity &&
+            other.id == id &&
+            other.type == type);
   }
 
   @override
