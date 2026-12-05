@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class NutriPrimaryButton extends StatelessWidget {
@@ -22,8 +21,8 @@ class NutriPrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: context.nutriPrimary,
+          foregroundColor: context.nutriOnPrimary,
           elevation: 0,
           minimumSize: Size.fromHeight(height),
           padding: const EdgeInsets.symmetric(

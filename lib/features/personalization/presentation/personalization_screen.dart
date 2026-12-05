@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -46,11 +45,17 @@ class _PersonalizationView extends StatelessWidget {
 
         // Reading the profile: spinner, or Retry (never assume "new user")
         if (state.status == PersonalizationStatus.loading ||
+            state.status == PersonalizationStatus.saving ||
             state.status == PersonalizationStatus.completed) {
-          return Scaffold(
-            backgroundColor: context.nutriBackground,
-            body: const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+          return PopScope(
+            canPop: false,
+            child: Scaffold(
+              backgroundColor: context.nutriBackground,
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: context.nutriPrimary,
+                ),
+              ),
             ),
           );
         }
@@ -184,7 +189,7 @@ class _ProgressBar extends StatelessWidget {
             height: 4,
             margin: EdgeInsetsDirectional.only(end: i == 0 ? 8 : 0),
             decoration: BoxDecoration(
-              color: i <= current ? AppColors.primary : context.nutriBorder,
+              color: i <= current ? context.nutriPrimary : context.nutriBorder,
               borderRadius: BorderRadius.circular(4),
             ),
           ),

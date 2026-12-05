@@ -1,11 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
-
-import '../../data/datasources/auth_remote_data_source.dart';
-import '../../data/repositories/auth_repository_impl.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
 import '../utils/auth_error_message.dart';
@@ -25,6 +24,7 @@ class SignUpScreen extends StatefulWidget {
 
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -41,7 +41,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   void _submit(BuildContext context) {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
 
     context.read<AuthCubit>().signUp(
       fullName: _nameController.text.trim(),
@@ -52,13 +55,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
     return BlocProvider(
-      create: (_) => AuthCubit(
-        AuthRepositoryImpl(AuthRemoteDataSourceImpl()),
-      ),
+      create: (_) => sl<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state.status == AuthStatus.success) {
@@ -75,44 +78,64 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
-                  content: Text(authErrorMessage(l10n, state.failure!)),
+                  content: Text(
+                    authErrorMessage(
+                      l10n,
+                      state.failure!,
+                    ),
+                  ),
                 ),
               );
           }
         },
         builder: (context, state) {
-          final isLoading = state.status == AuthStatus.loading;
+          final isLoading =
+              state.status == AuthStatus.loading;
 
           return Scaffold(
-            backgroundColor: AppColors.lightBackground,
+            backgroundColor: context.nutriBackground,
             body: SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Form(
                   key: _formKey,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
                     children: [
                       // Header
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
                         children: [
                           const AuthBackButton(),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment:
+                              CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   l10n.createAccount,
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                  style: textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                    color:
+                                    context.nutriTextPrimary,
+                                    fontWeight:
+                                    FontWeight.w800,
                                   ),
                                 ),
+
                                 const SizedBox(height: 4),
+
                                 Text(
                                   l10n.signUpSubtitle,
-                                  style: textTheme.bodyMedium,
+                                  style: textTheme.bodyMedium
+                                      ?.copyWith(
+                                    color:
+                                    context.nutriTextSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -127,7 +150,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         label: l10n.fullName,
                         hint: l10n.enterName,
                         controller: _nameController,
-                        validator: (v) => AuthValidators.fullName(v, l10n),
+                        validator: (v) =>
+                            AuthValidators.fullName(v, l10n),
                       ),
 
                       const SizedBox(height: 16),
@@ -136,9 +160,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       AuthTextField(
                         label: l10n.email,
                         hint: l10n.enterEmail,
-                        keyboardType: TextInputType.emailAddress,
+                        keyboardType:
+                        TextInputType.emailAddress,
                         controller: _emailController,
-                        validator: (v) => AuthValidators.email(v, l10n),
+                        validator: (v) =>
+                            AuthValidators.email(v, l10n),
                       ),
 
                       const SizedBox(height: 16),
@@ -149,11 +175,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         hint: l10n.enterPassword,
                         obscureText: true,
                         controller: _passwordController,
-                        validator: (v) => AuthValidators.password(v, l10n),
-                        suffixIcon: const Icon(
+                        validator: (v) =>
+                            AuthValidators.password(v, l10n),
+                        suffixIcon: Icon(
                           Icons.visibility_outlined,
                           size: 20,
-                          color: AppColors.secondaryText,
+                          color: context.nutriTextSecondary,
                         ),
                       ),
 
@@ -164,16 +191,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         label: l10n.confirmPassword,
                         hint: l10n.reEnterPassword,
                         obscureText: true,
-                        controller: _confirmPasswordController,
-                        validator: (v) => AuthValidators.confirmPassword(
-                          v,
-                          _passwordController.text,
-                          l10n,
-                        ),
-                        suffixIcon: const Icon(
+                        controller:
+                        _confirmPasswordController,
+                        validator: (v) =>
+                            AuthValidators.confirmPassword(
+                              v,
+                              _passwordController.text,
+                              l10n,
+                            ),
+                        suffixIcon: Icon(
                           Icons.visibility_outlined,
                           size: 20,
-                          color: AppColors.secondaryText,
+                          color: context.nutriTextSecondary,
                         ),
                       ),
 
@@ -181,13 +210,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                       // Create Account
                       ElevatedButton(
-                        onPressed: isLoading ? null : () => _submit(context),
+                        onPressed: isLoading
+                            ? null
+                            : () => _submit(context),
                         child: isLoading
-                            ? const SizedBox(
+                            ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
+                          child:
+                          CircularProgressIndicator(
                             strokeWidth: 2,
+                            color: colorScheme.onPrimary,
                           ),
                         )
                             : Text(l10n.createAccount),
@@ -204,13 +237,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       AuthFooter(
                         question: l10n.alreadyHaveAccount,
                         actionText: l10n.signIn,
-                        onActionTap: () => Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                              (route) => false,
-                        ),
+                        onActionTap: () =>
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                const LoginScreen(),
+                              ),
+                                  (route) => false,
+                            ),
                       ),
                     ],
                   ),

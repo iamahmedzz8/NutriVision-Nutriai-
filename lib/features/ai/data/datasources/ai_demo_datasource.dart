@@ -106,7 +106,7 @@ class AiDemoDataSource implements AiDataSource {
       fatGrams: (json['fatGrams'] as num).toDouble(),
     );
   }
-
+  @override
   Future<MealPlanEntity> generateMealPlan({required String prompt}) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
 
@@ -129,7 +129,7 @@ class AiDemoDataSource implements AiDataSource {
       ],
     });
   }
-
+  @override
   Future<PlannedMeal> swapMeal({
     required String planId,
     required String mealType,
@@ -158,14 +158,14 @@ class AiDemoDataSource implements AiDataSource {
 
     throw StateError('No alternative meal for $mealType in the demo plan.');
   }
-
+  @override
   Future<String> sendMessage({required String message}) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
     return 'This is a demo reply. A real AI answer is not connected yet. '
         'You asked: $message';
   }
-
+  @override
   Future<List<RecipeEntity>> getRecommendations({
     required String prompt,
   }) async {

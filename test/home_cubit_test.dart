@@ -68,8 +68,8 @@ void main() {
   });
 
   group('HomeCubit.dayId', () {
-    test('formats as DD-MM-YYYY', () {
-      expect(HomeCubit.dayId(DateTime(2026, 1, 5)), '05-01-2026');
+    test('formats as YYYY-MM-DD', () {
+      expect(HomeCubit.dayId(DateTime(2026, 1, 5)), '2026-01-05');
     });
   });
 
@@ -113,11 +113,14 @@ void main() {
       expect(cubit.state.meals.length, 1);
     });
 
-    test('queries the local day as UTC half-open range', () {
+    test('queries the local day as UTC half-open range', () async {
       cubit.start();
+
+      await Future<void>.delayed(Duration.zero);
+
       expect(meals.lastStart, DateTime(2026, 12, 4).toUtc());
       expect(meals.lastEnd, DateTime(2026, 12, 5).toUtc());
-      expect(water.lastDayId, '04-12-2026');
+      expect(water.lastDayId, '2026-12-04');
     });
 
     test('meals stream error -> error status', () async {
@@ -144,7 +147,14 @@ void main() {
 
     test('stop() cancels subscriptions', () async {
       cubit.start();
+
+      await Future<void>.delayed(Duration.zero);
+
+      expect(meals.controller.hasListener, isTrue);
+      expect(water.controller.hasListener, isTrue);
+
       await cubit.stop();
+
       expect(meals.controller.hasListener, isFalse);
       expect(water.controller.hasListener, isFalse);
     });

@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/meal_timeline.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';
@@ -47,7 +48,7 @@ class MealHistoryScreenState
     final canPop = Navigator.canPop(context);
 
     return Scaffold(
-      backgroundColor: LightTheme.background,
+      backgroundColor: context.nutriBackground,
 
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -68,18 +69,18 @@ class MealHistoryScreenState
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: LightTheme.surface,
+                  color: context.nutriSurface,
                   borderRadius:
                   BorderRadius.circular(14),
                   border: Border.all(
-                    color: LightTheme.border,
+                    color: context.nutriBorder,
                   ),
                 ),
                 child: Icon(
                   arabic
                       ? Icons.chevron_right
                       : Icons.chevron_left,
-                  color: LightTheme.primaryText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
             ),
@@ -89,11 +90,11 @@ class MealHistoryScreenState
 
         title: Text(
           l10n.mealHistory,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: 22,
             fontWeight: FontWeight.w600,
-            color: LightTheme.primaryText,
+            color: context.nutriTextPrimary,
           ),
         ),
       ),
@@ -128,10 +129,10 @@ class MealHistoryScreenState
                   children: [
                     Text(
                       l10n.dailyTotal,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 14,
-                        color: LightTheme.secondaryText,
+                        color: context.nutriTextSecondary,
                       ),
                     ),
 
@@ -146,11 +147,11 @@ class MealHistoryScreenState
                           numberFormat.format(currentKcal),
                           numberFormat.format(targetKcal),
                         ),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
-                          color: LightTheme.primaryText,
+                          color: context.nutriTextPrimary,
                         ),
                       ),
                     ),
@@ -162,10 +163,10 @@ class MealHistoryScreenState
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 8,
-                        backgroundColor: LightTheme.border,
+                        backgroundColor: context.nutriBorder,
                         valueColor:
-                        const AlwaysStoppedAnimation<Color>(
-                          LightTheme.primary,
+                        AlwaysStoppedAnimation<Color>(
+                          context.nutriPrimary,
                         ),
                       ),
                     ),
@@ -184,7 +185,7 @@ class MealHistoryScreenState
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 letterSpacing: arabic ? 0 : 0.8,
-                color: LightTheme.primaryText,
+                color: context.nutriTextPrimary,
               ),
             ),
 

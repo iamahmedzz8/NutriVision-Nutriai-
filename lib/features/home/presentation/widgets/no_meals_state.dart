@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -69,8 +68,8 @@ class NoMealsState extends StatelessWidget {
             ElevatedButton(
               onPressed: onAddMeal,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: context.nutriPrimary,
+                foregroundColor: context.nutriOnPrimary,
                 minimumSize: const Size(108, 45),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

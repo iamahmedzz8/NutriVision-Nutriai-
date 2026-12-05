@@ -88,7 +88,7 @@ class _NutriAiViewState extends State<_NutriAiView> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -183,10 +183,10 @@ class _Header extends StatelessWidget {
               children: [
                 Text(
                   l10n.nutriAI,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.lightText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
 
@@ -223,9 +223,9 @@ class _Header extends StatelessWidget {
                   borderRadius:
                   BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_awesome,
-                  color: Colors.white,
+                  color: context.nutriOnPrimary,
                 ),
               ),
             ),
@@ -245,12 +245,12 @@ class _Header extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.nutriPrimary,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.restaurant_menu_rounded,
-                  color: Colors.white,
+                  color: context.nutriOnPrimary,
                 ),
               ),
             ),
@@ -308,7 +308,7 @@ class _Bubble extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isUser
-            ? AppColors.primary
+            ? context.nutriPrimary
             : AppColors.aiPurple.withValues(
           alpha: 0.12,
         ),
@@ -320,8 +320,8 @@ class _Bubble extends StatelessWidget {
         style: TextStyle(
           fontSize: 14,
           color: isUser
-              ? Colors.white
-              : AppColors.lightText,
+              ? context.nutriOnPrimary
+              : context.nutriTextPrimary,
         ),
       ),
     );
@@ -453,11 +453,8 @@ class _QuickPrompts extends StatelessWidget {
                 prompt,
                 style: const TextStyle(fontSize: 12),
               ),
-              backgroundColor:
-              AppColors.lightSurface,
-              side: const BorderSide(
-                color: AppColors.lightBorder,
-              ),
+              backgroundColor: context.nutriSurface,
+              side: BorderSide(color: context.nutriBorder),
               onPressed: enabled ? () => onTap(prompt) : null,
             ),
         ],
@@ -490,11 +487,9 @@ class _InputBar extends StatelessWidget {
           16, 4, 6, 4,
         ),
         decoration: BoxDecoration(
-          color: AppColors.lightSurface,
+          color: context.nutriSurface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: AppColors.lightBorder,
-          ),
+          border: Border.all(color: context.nutriBorder),
         ),
         child: Row(
           children: [

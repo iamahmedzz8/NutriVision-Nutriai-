@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/goals/widgets/goals_card.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -93,15 +93,15 @@ class GoalsScreenState extends State<GoalsScreen> {
         final formKey = GlobalKey<FormState>();
 
         return AlertDialog(
-          backgroundColor: LightTheme.surface,
+          backgroundColor: context.nutriSurface,
 
           title: Text(
             l10n.editGoal(label),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'Manrope',
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: LightTheme.primaryText,
+              color: context.nutriTextPrimary,
             ),
           ),
 
@@ -125,10 +125,10 @@ class GoalsScreenState extends State<GoalsScreen> {
 
                 return null;
               },
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 15,
-                color: LightTheme.primaryText,
+                color: context.nutriTextPrimary,
               ),
             ),
           ),
@@ -140,9 +140,9 @@ class GoalsScreenState extends State<GoalsScreen> {
               },
               child: Text(
                 l10n.cancel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
-                  color: LightTheme.secondaryText,
+                  color: context.nutriTextSecondary,
                 ),
               ),
             ),
@@ -166,9 +166,9 @@ class GoalsScreenState extends State<GoalsScreen> {
               },
               child: Text(
                 l10n.save,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
-                  color: LightTheme.surface,
+                  color: context.nutriOnPrimary,
                 ),
               ),
             ),
@@ -215,7 +215,7 @@ class GoalsScreenState extends State<GoalsScreen> {
     );
 
     return Scaffold(
-      backgroundColor: LightTheme.background,
+      backgroundColor: context.nutriBackground,
 
       appBar: AppBar(
         leadingWidth: 64,
@@ -234,11 +234,11 @@ class GoalsScreenState extends State<GoalsScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: LightTheme.surface,
+                  color: context.nutriSurface,
                   borderRadius:
                   BorderRadius.circular(14),
                   border: Border.all(
-                    color: LightTheme.border,
+                    color: context.nutriBorder,
                   ),
                 ),
                 child: Directionality(
@@ -247,7 +247,7 @@ class GoalsScreenState extends State<GoalsScreen> {
                     arabic
                         ? Icons.chevron_right
                         : Icons.chevron_left,
-                    color: LightTheme.primaryText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
               ),
@@ -257,11 +257,11 @@ class GoalsScreenState extends State<GoalsScreen> {
 
         title: Text(
           l10n.goals,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'Manrope',
             fontSize: 22,
             fontWeight: FontWeight.w600,
-            color: LightTheme.primaryText,
+            color: context.nutriTextPrimary,
           ),
         ),
       ),
@@ -302,7 +302,7 @@ class GoalsScreenState extends State<GoalsScreen> {
               '${numberFormat.format(proteinValue.round())} '
                   '${l10n.gramUnit}',
               percentage: proteinPercent,
-              barColor: LightTheme.primary,
+              barColor: context.nutriPrimary,
               onEdit: () {
                 editGoalDialog(
                   l10n.protein,
@@ -348,7 +348,7 @@ class GoalsScreenState extends State<GoalsScreen> {
               '${numberFormat.format(weightValue)} '
                   '${l10n.kilograms}',
               percentage: weightPercent,
-              barColor: LightTheme.primary,
+              barColor: context.nutriPrimary,
               onEdit: () {
                 editGoalDialog(
                   l10n.weightGoal,
@@ -374,12 +374,12 @@ class GoalsScreenState extends State<GoalsScreen> {
                   ScaffoldMessenger.of(context)
                       .showSnackBar(
                     SnackBar(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: context.nutriPrimary,
                       content: Text(
                         l10n.goalsSaved,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Manrope',
-                          color: Colors.white,
+                          color: context.nutriOnPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -388,11 +388,11 @@ class GoalsScreenState extends State<GoalsScreen> {
                 },
                 child: Text(
                   l10n.saveGoals,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Manrope',
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: LightTheme.surface,
+                    color: context.nutriOnPrimary,
                   ),
                 ),
               ),

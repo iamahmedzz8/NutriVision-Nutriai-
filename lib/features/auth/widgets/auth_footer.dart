@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class AuthFooter extends StatelessWidget {
   const AuthFooter({
@@ -28,7 +28,9 @@ class AuthFooter extends StatelessWidget {
           Text(
             question,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium,
+            style: textTheme.bodyMedium?.copyWith(
+              color: context.nutriTextSecondary,
+            ),
           ),
 
           InkWell(
@@ -37,7 +39,7 @@ class AuthFooter extends StatelessWidget {
               actionText,
               textAlign: TextAlign.center,
               style: textTheme.labelLarge?.copyWith(
-                color: AppColors.primary,
+                color: context.nutriPrimary,
               ),
             ),
           ),

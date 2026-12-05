@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class AchievementBadge extends StatelessWidget {
   final String emoji;
@@ -20,10 +20,10 @@ class AchievementBadge extends StatelessWidget {
         vertical: 10,
       ),
       decoration: BoxDecoration(
-        color: LightTheme.surface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: LightTheme.border,
+          color: context.nutriBorder,
         ),
       ),
       child: Row(
@@ -40,11 +40,11 @@ class AchievementBadge extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: LightTheme.primaryText,
+                color: context.nutriTextPrimary,
               ),
             ),
           ),

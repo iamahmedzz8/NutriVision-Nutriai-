@@ -1,7 +1,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class WeightProgressCard extends StatelessWidget {
   final String title;
@@ -26,10 +26,10 @@ class WeightProgressCard extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.start,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Manrope',
                 fontSize: 14,
-                color: LightTheme.secondaryText,
+                color: context.nutriTextSecondary,
               ),
             ),
 
@@ -41,11 +41,11 @@ class WeightProgressCard extends StatelessWidget {
               child: Text(
                 summaryText,
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Manrope',
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
-                  color: LightTheme.primaryText,
+                  color: context.nutriTextPrimary,
                 ),
               ),
             ),
@@ -58,6 +58,7 @@ class WeightProgressCard extends StatelessWidget {
               child: CustomPaint(
                 painter: WeightLinePainter(
                   weights: weights,
+                  color: context.nutriPrimary,
                 ),
               ),
             ),
@@ -70,9 +71,11 @@ class WeightProgressCard extends StatelessWidget {
 
 class WeightLinePainter extends CustomPainter {
   final List<double> weights;
+  final Color color;
 
   WeightLinePainter({
     required List<double> weights,
+    required this.color,
   }) : weights = List<double>.unmodifiable(weights);
 
   @override
@@ -110,7 +113,7 @@ class WeightLinePainter extends CustomPainter {
     final range = maxVal - minVal;
 
     final dotPaint = Paint()
-      ..color = LightTheme.primary
+      ..color = color
       ..style = PaintingStyle.fill;
 
     // Single data point.
@@ -166,7 +169,7 @@ class WeightLinePainter extends CustomPainter {
     }
 
     final linePaint = Paint()
-      ..color = LightTheme.primary
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
@@ -187,6 +190,6 @@ class WeightLinePainter extends CustomPainter {
     return !listEquals(
       oldDelegate.weights,
       weights,
-    );
+    ) || oldDelegate.color != color;
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import '../../widgets/onboarding_indicator.dart';
 
@@ -31,7 +31,7 @@ class OnboardingPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -53,7 +53,7 @@ class OnboardingPage extends StatelessWidget {
                   child: Text(
                     l10n.skip,
                     style: textTheme.labelLarge?.copyWith(
-                      color: AppColors.secondaryText,
+                      color: context.nutriTextSecondary,
                     ),
                   ),
                 ),

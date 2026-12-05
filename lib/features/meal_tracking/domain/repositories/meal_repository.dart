@@ -56,3 +56,8 @@ abstract class MealRepository {
     required List<MealFoodItemEntity> items,
   });
 }
+abstract class MealSessionGuard {
+  String? captureSession();
+
+  void ensureSession(String? expectedUid);
+}

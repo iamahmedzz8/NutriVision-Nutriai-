@@ -154,7 +154,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isSelected
-        ? AppColors.primary
+        ? context.nutriPrimary
         : context.nutriTextSecondary;
 
     final duration =

@@ -80,7 +80,11 @@ class MealMockDataSource {
     required double servingGrams,
   }) async {
     final meals = await _ensureSeeded();
-    final meal = meals[mealId] ?? meals.values.first;
+    final meal = meals[mealId];
+
+if (meal == null) {
+  throw StateError('Meal $mealId not found.');
+}
     final updatedItems = List<MealFoodItemEntity>.from(meal.items);
 
     final existingIndex = updatedItems.indexWhere(
@@ -88,6 +92,11 @@ class MealMockDataSource {
     );
     if (existingIndex >= 0) {
       final existing = updatedItems[existingIndex];
+      if (existing.food.servingUnit != food.servingUnit) {
+        throw StateError(
+          'Cannot merge food portions with different serving units.',
+        );
+      }
       updatedItems[existingIndex] = existing.copyWith(
         servingGrams: existing.servingGrams + servingGrams,
       );
@@ -108,7 +117,11 @@ class MealMockDataSource {
     required String foodId,
   }) async {
     final meals = await _ensureSeeded();
-    final meal = meals[mealId] ?? meals.values.first;
+    final meal = meals[mealId];
+
+if (meal == null) {
+  throw StateError('Meal $mealId not found.');
+}
     final updatedItems = meal.items
         .where((item) => item.food.id != foodId)
         .toList();
@@ -126,7 +139,11 @@ class MealMockDataSource {
     required String timeLabel,
   }) async {
     final meals = await _ensureSeeded();
-    final meal = meals[mealId] ?? meals.values.first;
+    final meal = meals[mealId];
+
+if (meal == null) {
+  throw StateError('Meal $mealId not found.');
+}
     final updatedMeal = meal.copyWith(
       name: name,
       mealType: mealType,
@@ -142,7 +159,11 @@ class MealMockDataSource {
     required double multiplier,
   }) async {
     final meals = await _ensureSeeded();
-    final meal = meals[mealId] ?? meals.values.first;
+    final meal = meals[mealId];
+
+if (meal == null) {
+  throw StateError('Meal $mealId not found.');
+}
     final scaledItems = meal.items.map((item) {
       final newGrams = (item.servingGrams * multiplier).clamp(10, 2000);
       return item.copyWith(servingGrams: newGrams.toDouble());
@@ -290,7 +311,11 @@ class MealMockDataSource {
 
   Future<void> deleteMeal(String mealId) async {
     final meals = await _ensureSeeded();
-    meals.remove(mealId);
+    final removedMeal = meals.remove(mealId);
+
+    if (removedMeal != null) {
+      _mealUpdates.add(removedMeal);
+    }
   }
 
   Future<List<MealEntity>> getMealsByDateRange(

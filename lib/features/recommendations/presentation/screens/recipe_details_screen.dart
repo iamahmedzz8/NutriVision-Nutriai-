@@ -73,33 +73,51 @@ class _RecipeDetailsView extends StatelessWidget {
         ),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
-          label: l10n.viewMeal,
+          label: MaterialLocalizations.of(context)
+              .closeButtonLabel,
           onPressed: () {
             if (!context.mounted) return;
 
-            Navigator.pushNamed(
-              context,
-              AppRoutes.mealDetails,
-              arguments: MealDetailsArgs(
-                mealId: meal.id,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+                .hideCurrentSnackBar();
           },
         ),
       ),
     );
   }
 
+
   Future<void> _onSaveRecipe(
       BuildContext context,
       ) async {
-    final isSaved = await context
-        .read<RecipeDetailsCubit>()
-        .toggleSaveRecipe();
+    final cubit = context.read<RecipeDetailsCubit>();
+
+    final wasSaved = cubit.state.isSaved;
+
+    final isSaved = await cubit.toggleSaveRecipe();
 
     if (!context.mounted) return;
 
     final l10n = AppLocalizations.of(context);
+
+    if (cubit.state.errorMessage ==
+        'Failed to update favorite.') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.failedToUpdateFavorite,
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      return;
+    }
+
+    // Do not show a success message when
+    // the saved state has not changed.
+
+    if (wasSaved == isSaved) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -128,6 +146,7 @@ class _RecipeDetailsView extends StatelessWidget {
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +336,7 @@ class _RecipeDetailsView extends StatelessWidget {
                           '${numberFormat.format(recipe.proteinGrams)} '
                               '${l10n.gramUnit}',
                           label: l10n.protein,
-                          valueColor: AppColors.primary,
+                          valueColor: context.nutriPrimary,
                         ),
                       ),
 
@@ -453,9 +472,8 @@ class _RecipeDetailsView extends StatelessWidget {
                               Container(
                                 width: 26,
                                 height: 26,
-                                decoration:
-                                const BoxDecoration(
-                                  color: AppColors.primary,
+                                decoration: BoxDecoration(
+                                  color: context.nutriPrimary,
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
@@ -463,11 +481,11 @@ class _RecipeDetailsView extends StatelessWidget {
                                   numberFormat.format(
                                     index + 1,
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight:
                                     FontWeight.w700,
-                                    color: Colors.white,
+                                    color: context.nutriOnPrimary,
                                   ),
                                 ),
                               ),

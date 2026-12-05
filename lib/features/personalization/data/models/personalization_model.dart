@@ -30,6 +30,7 @@ class PersonalizationModel extends PersonalizationProfile {
         allergies: p.allergies,
         dislikedFoods: p.dislikedFoods,
         dietaryRestrictions: p.dietaryRestrictions,
+        onboardingCompleted: p.onboardingCompleted,
       );
 
   /// Returns null if setup is not finished or the data is incomplete.
@@ -69,7 +70,8 @@ class PersonalizationModel extends PersonalizationProfile {
     'allergies': allergies,
     'dislikedFoods': dislikedFoods,
     'dietaryRestrictions': dietaryRestrictions,
-    'onboardingCompleted': true,
+    'onboardingCompleted': onboardingCompleted,
     'updatedAt': FieldValue.serverTimestamp(),
+
   };
 }

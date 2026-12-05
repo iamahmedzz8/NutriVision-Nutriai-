@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,29 +11,96 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   final GetFavoritesUseCase getFavoritesUseCase;
   final FavoritesRepository favoritesRepository;
 
-  StreamSubscription<List<FavoriteItemEntity>>? _favoritesSub;
+  StreamSubscription<List<FavoriteItemEntity>>?
+  _favoritesSub;
+
+  int _requestId = 0;
 
   FavoritesCubit({
     required this.getFavoritesUseCase,
     required this.favoritesRepository,
     FavoriteType initialTab = FavoriteType.food,
-  }) : super(FavoritesState(selectedTab: initialTab));
+  }) : super(
+    FavoritesState(selectedTab: initialTab),
+  );
+
+  bool _isCurrentRequest(int requestId) {
+    return !isClosed && requestId == _requestId;
+  }
 
   Future<void> loadFavorites() async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    if (isClosed) return;
+
+    final requestId = ++_requestId;
+
+    emit(
+      state.copyWith(
+        isLoading: true,
+        allFavorites: const <FavoriteItemEntity>[],
+        clearError: true,
+      ),
+    );
+
     try {
+      await _favoritesSub?.cancel();
+
+      if (!_isCurrentRequest(requestId)) return;
+
+      bool receivedStreamUpdate = false;
+
+      _favoritesSub =
+          getFavoritesUseCase.watch().listen(
+                (updatedItems) {
+              if (!_isCurrentRequest(requestId)) return;
+
+              receivedStreamUpdate = true;
+
+              emit(
+                state.copyWith(
+                  isLoading: false,
+                  allFavorites: updatedItems,
+                  clearError: true,
+                ),
+              );
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              if (!_isCurrentRequest(requestId)) return;
+
+              receivedStreamUpdate = true;
+
+              emit(
+                state.copyWith(
+                  isLoading: false,
+                  allFavorites:
+                  const <FavoriteItemEntity>[],
+                  errorMessage:
+                  'Failed to load favorites.',
+                ),
+              );
+            },
+          );
+
       final items = await getFavoritesUseCase();
-      _favoritesSub?.cancel();
-      _favoritesSub = getFavoritesUseCase.watch().listen((updatedItems) {
-        if (!isClosed) {
-          emit(state.copyWith(allFavorites: updatedItems));
-        }
-      });
-      emit(state.copyWith(isLoading: false, allFavorites: items));
-    } catch (_) {
+
+      if (!_isCurrentRequest(requestId) ||
+          receivedStreamUpdate) {
+        return;
+      }
+
       emit(
         state.copyWith(
           isLoading: false,
+          allFavorites: items,
+          clearError: true,
+        ),
+      );
+    } catch (_) {
+      if (!_isCurrentRequest(requestId)) return;
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          allFavorites: const <FavoriteItemEntity>[],
           errorMessage: 'Failed to load favorites.',
         ),
       );
@@ -40,16 +108,44 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   void selectTab(FavoriteType tab) {
+    if (isClosed) return;
+
     emit(state.copyWith(selectedTab: tab));
   }
 
-  Future<void> removeFavorite(FavoriteItemEntity item) async {
-    await favoritesRepository.removeFavorite(id: item.id, type: item.type);
+  Future<void> removeFavorite(
+      FavoriteItemEntity item,
+      ) async {
+    if (isClosed) return;
+
+    final requestId = _requestId;
+    emit(state.copyWith(clearError: true));
+
+    try {
+      await favoritesRepository.removeFavorite(
+        id: item.id,
+        type: item.type,
+      );
+    } catch (_) {
+      if (!_isCurrentRequest(requestId)) return;
+
+      emit(
+        state.copyWith(
+          errorMessage:
+          'Failed to remove favorite.',
+        ),
+      );
+    }
   }
 
   @override
   Future<void> close() async {
+    _requestId++;
+
     await _favoritesSub?.cancel();
+
+    _favoritesSub = null;
+
     return super.close();
   }
 }

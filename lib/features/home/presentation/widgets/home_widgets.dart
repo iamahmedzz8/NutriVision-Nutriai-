@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../meal_tracking/models/meal.dart';
@@ -8,15 +9,9 @@ import '../../../meal_tracking/models/meal.dart';
 bool _isArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
 
-Color _track(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkBorder
-        : const Color(0xFFEDEADF);
+Color _track(BuildContext context) => context.nutriBorder;
 
-Color _muted(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkSecondaryText
-        : AppColors.secondaryText;
+Color _muted(BuildContext context) => context.nutriTextSecondary;
 
 
 class LangToggle extends StatelessWidget {
@@ -32,7 +27,6 @@ class LangToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -42,11 +36,7 @@ class LangToggle extends StatelessWidget {
           color: theme.cardTheme.color ??
               theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: isDark
-                ? AppColors.darkBorder
-                : AppColors.lightBorder,
-          ),
+          border: Border.all(color: context.nutriBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -97,7 +87,7 @@ class _LanguageButton extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.primary
+                ? context.nutriPrimary
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(25),
           ),
@@ -105,7 +95,7 @@ class _LanguageButton extends StatelessWidget {
             title,
             style: TextStyle(
               color: selected
-                  ? Colors.white
+                  ? context.nutriOnPrimary
                   : _muted(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
@@ -152,7 +142,7 @@ class CaloriesCard extends StatelessWidget {
             child: CustomPaint(
               painter: _RingPainter(
                 progress: progress,
-                color: AppColors.primary,
+                color: context.nutriPrimary,
                 trackColor: _track(context),
               ),
               child: Center(
@@ -430,7 +420,7 @@ class MealTile extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(
+              color: context.nutriPrimary.withValues(
                 alpha: 0.10,
               ),
               borderRadius: BorderRadius.circular(16),
@@ -494,8 +484,8 @@ class MealTile extends StatelessWidget {
                 Text(
                   '${meal.protein.toStringAsFixed(0)} '
                       '$gramUnit ${l10n.protein}',
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: context.nutriPrimary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -562,7 +552,7 @@ class WaterBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${water.toStringAsFixed(1)} $unit / '
+              '${water.toStringAsFixed(2)} $unit / '
                   '${goal.toStringAsFixed(1)} $unit',
               textDirection: TextDirection.ltr,
               style: const TextStyle(
