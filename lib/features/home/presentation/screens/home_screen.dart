@@ -9,7 +9,7 @@ import 'package:nutrivision/features/home/presentation/cubit/home_cubit.dart';
 import 'package:nutrivision/features/home/presentation/cubit/home_state.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
-
+import 'package:nutrivision/core/routes/app_routes.dart';
 import '../../../../core/widgets/dev_navigation_hub.dart';
 import '../../../meal_tracking/models/meal.dart';
 import '../widgets/home_widgets.dart';
@@ -17,8 +17,7 @@ import '../widgets/no_meals_state.dart';
 
 /// false = Home keeps using demo data (current behaviour).
 /// Flip to true once meals are written to Firestore.
-const bool kUseLiveHome = false;
-
+const bool kUseLiveHome = true;
 Color _muted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
         ? AppColors.darkSecondaryText
@@ -55,9 +54,6 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Static / demo mode (tests and current app behaviour)
-// ---------------------------------------------------------------------------
 
 class _StaticHome extends StatefulWidget {
   final VoidCallback? onSeeAllMeals;
@@ -125,9 +121,6 @@ class _StaticHomeState extends State<_StaticHome> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Live mode (HomeCubit)
-// ---------------------------------------------------------------------------
 
 class _LiveHome extends StatelessWidget {
   final VoidCallback? onSeeAllMeals;
@@ -135,6 +128,7 @@ class _LiveHome extends StatelessWidget {
   const _LiveHome({this.onSeeAllMeals});
 
   static Meal _toMeal(MealEntity e) => Meal(
+    id: e.id,
     type: e.mealType,
     icon: e.emoji,
     name: e.name,
@@ -431,7 +425,18 @@ class _HomeContent extends StatelessWidget {
               const SizedBox(height: 12),
 
               for (final m in meals) ...[
-                MealTile(meal: m),
+                MealTile(
+                  meal: m,
+                  onTap: m.id == null
+                      ? null
+                      : () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.mealDetails,
+                      arguments: MealDetailsArgs(mealId: m.id!),
+                    );
+                  },
+                ),
                 const SizedBox(height: 12),
               ],
 

@@ -41,9 +41,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   static String dayId(DateTime local) =>
-      '${local.day.toString().padLeft(2, '0')}-'
-      '${local.month.toString().padLeft(2, '0')}-${local.year}';
-
+      '${local.year}-'
+          '${local.month.toString().padLeft(2, '0')}-'
+          '${local.day.toString().padLeft(2, '0')}';
   void start() {
     stop();
     emit(const HomeState(status: HomeStatus.loading));

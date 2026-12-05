@@ -163,9 +163,9 @@ class MealFirestoreDataSource {
   }
 
   static String dayId(DateTime local) =>
-      '${local.day.toString().padLeft(2, '0')}-'
-          '${local.month.toString().padLeft(2, '0')}-${local.year}';
-
+      '${local.year}-'
+          '${local.month.toString().padLeft(2, '0')}-'
+          '${local.day.toString().padLeft(2, '0')}';
   Stream<int> watchWater(String dayId) => _hydration
       .doc(dayId)
       .snapshots()

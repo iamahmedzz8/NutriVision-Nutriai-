@@ -250,12 +250,7 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<GetRecipeDetailsUseCase>(
         () => GetRecipeDetailsUseCase(sl<RecipeRepository>()),
   );
-  sl.registerFactory<HomeCubit>(
-        () => HomeCubit(
-      mealsSource: HomeMealsAdapter(sl<MealFirestoreDataSource>()),
-      waterSource: HomeWaterAdapter(sl<MealFirestoreDataSource>()),
-    ),
-  );
+
   sl.registerFactory<HomeCubit>(
         () => HomeCubit(
       mealsSource: HomeMealsAdapter(
