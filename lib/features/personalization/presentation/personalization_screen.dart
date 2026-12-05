@@ -45,11 +45,17 @@ class _PersonalizationView extends StatelessWidget {
 
         // Reading the profile: spinner, or Retry (never assume "new user")
         if (state.status == PersonalizationStatus.loading ||
+            state.status == PersonalizationStatus.saving ||
             state.status == PersonalizationStatus.completed) {
-          return Scaffold(
-            backgroundColor: context.nutriBackground,
-            body: Center(
-              child: CircularProgressIndicator(color: context.nutriPrimary),
+          return PopScope(
+            canPop: false,
+            child: Scaffold(
+              backgroundColor: context.nutriBackground,
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: context.nutriPrimary,
+                ),
+              ),
             ),
           );
         }

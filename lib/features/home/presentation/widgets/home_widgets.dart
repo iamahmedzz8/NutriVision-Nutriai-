@@ -13,7 +13,6 @@ Color _track(BuildContext context) => context.nutriBorder;
 
 Color _muted(BuildContext context) => context.nutriTextSecondary;
 
-// Language Toggle
 
 class LangToggle extends StatelessWidget {
   final bool arabic;
@@ -108,7 +107,6 @@ class _LanguageButton extends StatelessWidget {
   }
 }
 
-// Calories Card
 
 class CaloriesCard extends StatelessWidget {
   final int kcal;
@@ -235,7 +233,6 @@ class CaloriesCard extends StatelessWidget {
   }
 }
 
-// Calories Ring Painter
 
 class _RingPainter extends CustomPainter {
   final double progress;
@@ -367,16 +364,16 @@ class MacroCard extends StatelessWidget {
   }
 }
 
-// Meal Tile
 
 class MealTile extends StatelessWidget {
   final Meal meal;
+  final VoidCallback? onTap;
 
   const MealTile({
     super.key,
     required this.meal,
+    this.onTap,
   });
-
   String _localizedMealType(
       BuildContext context,
       String type,
@@ -412,9 +409,11 @@ class MealTile extends StatelessWidget {
     final calorieUnit = arabic ? 'سعرة' : 'kcal';
     final gramUnit = arabic ? 'جم' : 'g';
 
-    return AppCard(
-      padding: const EdgeInsets.all(10),
-      child: Row(
+    return GestureDetector(
+        onTap: onTap,
+        child: AppCard(
+          padding: const EdgeInsets.all(10),
+          child: Row(
         children: [
           Container(
             width: 56,
@@ -496,11 +495,10 @@ class MealTile extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
-// Water Intake
 
 class WaterBar extends StatelessWidget {
   final double water;
@@ -554,7 +552,7 @@ class WaterBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '${water.toStringAsFixed(1)} $unit / '
+              '${water.toStringAsFixed(2)} $unit / '
                   '${goal.toStringAsFixed(1)} $unit',
               textDirection: TextDirection.ltr,
               style: const TextStyle(

@@ -34,6 +34,20 @@ abstract class MealRepository {
 
   Future<MealEntity> addRecipeToMealPlan(RecipeEntity recipe);
 
+  Future<MealEntity> createMeal(MealEntity meal);
+
+  Future<void> deleteMeal(String mealId);
+
+  Future<List<MealEntity>> getMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      );
+
+  Stream<List<MealEntity>> watchMealsByDateRange(
+      DateTime startUtc,
+      DateTime endUtc,
+      );
+
   Future<MealEntity> addPlannedMeal({
     required String id,
     required String name,
@@ -41,4 +55,9 @@ abstract class MealRepository {
     required String emoji,
     required List<MealFoodItemEntity> items,
   });
+}
+abstract class MealSessionGuard {
+  String? captureSession();
+
+  void ensureSession(String? expectedUid);
 }

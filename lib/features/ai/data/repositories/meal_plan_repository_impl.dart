@@ -1,5 +1,4 @@
 
-import 'package:flutter/foundation.dart';
 import 'package:nutrivision/features/ai/data/datasources/meal_plan_remote_datasource.dart';
 import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
 import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
@@ -19,7 +18,9 @@ class MealPlanRepositoryImpl implements MealPlanRepository {
   });
 
   @override
-  bool get isRemote => remote?.uid != null;
+  bool get isRemote => remote != null;
+
+  @override
 
   @override
   Future<int> savePlan(MealPlanEntity plan) async {
@@ -28,46 +29,60 @@ class MealPlanRepositoryImpl implements MealPlanRepository {
           (sum, day) => sum + day.meals.length,
     );
 
-    final remoteDataSource = remote;
-    final uid = remoteDataSource?.uid;
+    if (mealCount == 0) return 0;
 
-    if (remoteDataSource != null && uid != null) {
+    final remoteDataSource = remote;
+
+    if (remoteDataSource != null) {
+      final uid = remoteDataSource.uid;
+
+      if (uid == null) {
+        throw StateError('Not signed in.');
+      }
+
       await remoteDataSource.savePlan(
         uid: uid,
         plan: plan,
       );
 
-      debugPrint(
-        '[NutriAI] plan saved to Firestore',
-      );
-
       return mealCount;
     }
 
-    _localPlans[plan.id] = plan;
-
     await _saveLocalMeals(plan);
 
-    debugPrint(
-      '[NutriAI] plan kept in local memory',
-    );
+    _localPlans[plan.id] = plan;
 
     return mealCount;
   }
 
+
+  @override
+
   @override
   Future<List<MealPlanEntity>> getSavedPlans() async {
     final remoteDataSource = remote;
-    final uid = remoteDataSource?.uid;
 
-    if (remoteDataSource != null && uid != null) {
-      return remoteDataSource.getSavedPlans(
+    if (remoteDataSource != null) {
+      final uid = remoteDataSource.uid;
+
+      if (uid == null) {
+        throw StateError('Not signed in.');
+      }
+
+      final plans = await remoteDataSource.getSavedPlans(
         uid: uid,
       );
+
+      if (remoteDataSource.uid != uid) {
+        throw StateError('Authentication session changed.');
+      }
+
+      return plans;
     }
 
     return _localPlans.values.toList();
   }
+
 
   Future<void> _saveLocalMeals(
       MealPlanEntity plan,

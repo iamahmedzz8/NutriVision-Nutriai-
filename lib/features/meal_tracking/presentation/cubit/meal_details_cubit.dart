@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,15 +13,55 @@ class MealDetailsCubit extends Cubit<MealDetailsState> {
 
   StreamSubscription<MealEntity>? _mealSub;
 
+  int _requestId = 0;
+  int _mealRevision = 0;
+
+  bool _isClosing = false;
+  bool _isUpdating = false;
+
   MealDetailsCubit({
     required this.getMealDetailsUseCase,
     required this.updateMealUseCase,
   }) : super(const MealDetailsState());
 
+  bool _isCurrentRequest(int requestId) {
+    return !isClosed &&
+        !_isClosing &&
+        requestId == _requestId;
+  }
+
+  // ==============================
+  // Load meal
+  // ==============================
+
   Future<void> loadMeal(String mealId) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
+    if (isClosed || _isClosing) return;
+
+    final requestId = ++_requestId;
+
+    _mealRevision = 0;
+
+    emit(
+      const MealDetailsState().copyWith(
+        isLoading: true,
+        clearError: true,
+      ),
+    );
+
     try {
-      final meal = await getMealDetailsUseCase(mealId);
+      final previousSubscription = _mealSub;
+
+      _mealSub = null;
+
+      await previousSubscription?.cancel();
+
+      if (!_isCurrentRequest(requestId)) return;
+
+      final meal =
+      await getMealDetailsUseCase(mealId);
+
+      if (!_isCurrentRequest(requestId)) return;
+
       if (meal == null) {
         emit(
           state.copyWith(
@@ -28,75 +69,189 @@ class MealDetailsCubit extends Cubit<MealDetailsState> {
             errorMessage: 'Meal could not be found.',
           ),
         );
+
         return;
       }
 
-      _mealSub?.cancel();
-      _mealSub = getMealDetailsUseCase.watch(mealId).listen((updatedMeal) {
-        if (!isClosed) {
-          emit(state.copyWith(meal: updatedMeal));
-        }
-      });
-
-      emit(state.copyWith(isLoading: false, meal: meal));
-    } catch (_) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: 'Failed to load meal details.',
+          meal: meal,
+          clearError: true,
+        ),
+      );
+
+      _mealSub = getMealDetailsUseCase
+          .watch(mealId)
+          .listen(
+            (updatedMeal) {
+          if (!_isCurrentRequest(requestId)) {
+            return;
+          }
+
+          _mealRevision++;
+
+          emit(
+            state.copyWith(
+              meal: updatedMeal,
+              clearError: true,
+            ),
+          );
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!_isCurrentRequest(requestId)) {
+            return;
+          }
+
+          emit(
+            state.copyWith(
+              errorMessage:
+              'Failed to load meal details.',
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (!_isCurrentRequest(requestId)) return;
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage:
+          'Failed to load meal details.',
         ),
       );
     }
   }
 
-  Future<void> removeFood(String foodId) async {
+  // ==============================
+  // Shared meal update handling
+  // ==============================
+
+  Future<void> _updateMeal({
+    required Future<MealEntity> Function(
+        MealEntity meal,
+        ) operation,
+    required String errorMessage,
+  }) async {
+    if (isClosed ||
+        _isClosing ||
+        _isUpdating ||
+        state.isLoading) {
+      return;
+    }
+
     final meal = state.meal;
+
     if (meal == null) return;
 
-    final updatedMeal = await updateMealUseCase.removeFood(
-      mealId: meal.id,
-      foodId: foodId,
+    final requestId = _requestId;
+    final revision = _mealRevision;
+
+    _isUpdating = true;
+
+    emit(
+      state.copyWith(clearError: true),
     );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
+
+    try {
+      final updatedMeal =
+      await operation(meal);
+
+      if (!_isCurrentRequest(requestId)) return;
+
+      if (state.meal?.id != meal.id) return;
+
+      // Preserve newer updates from the meal stream.
+      if (revision == _mealRevision) {
+        emit(
+          state.copyWith(
+            meal: updatedMeal,
+            clearError: true,
+          ),
+        );
+      }
+    } catch (_) {
+      if (!_isCurrentRequest(requestId)) return;
+
+      emit(
+        state.copyWith(
+          errorMessage: errorMessage,
+        ),
+      );
+    } finally {
+      _isUpdating = false;
     }
   }
+
+  // ==============================
+  // Remove food
+  // ==============================
+
+  Future<void> removeFood(String foodId) {
+    return _updateMeal(
+      operation: (meal) =>
+          updateMealUseCase.removeFood(
+            mealId: meal.id,
+            foodId: foodId,
+          ),
+      errorMessage: 'Failed to remove food.',
+    );
+  }
+
+  // ==============================
+  // Update meal information
+  // ==============================
 
   Future<void> updateMealInfo({
     required String name,
     required String mealType,
     required String timeLabel,
-  }) async {
-    final meal = state.meal;
-    if (meal == null) return;
-
-    final updatedMeal = await updateMealUseCase.updateInfo(
-      mealId: meal.id,
-      name: name,
-      mealType: mealType,
-      timeLabel: timeLabel,
+  }) {
+    return _updateMeal(
+      operation: (meal) =>
+          updateMealUseCase.updateInfo(
+            mealId: meal.id,
+            name: name,
+            mealType: mealType,
+            timeLabel: timeLabel,
+          ),
+      errorMessage: 'Failed to update meal.',
     );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
-    }
   }
 
-  Future<void> scaleServings(double multiplier) async {
-    final meal = state.meal;
-    if (meal == null) return;
+  // ==============================
+  // Scale servings
+  // ==============================
 
-    final updatedMeal = await updateMealUseCase.scaleServings(
-      mealId: meal.id,
-      multiplier: multiplier,
+  Future<void> scaleServings(
+      double multiplier,
+      ) {
+    return _updateMeal(
+      operation: (meal) =>
+          updateMealUseCase.scaleServings(
+            mealId: meal.id,
+            multiplier: multiplier,
+          ),
+      errorMessage: 'Failed to scale servings.',
     );
-    if (!isClosed) {
-      emit(state.copyWith(meal: updatedMeal));
-    }
   }
+
+  // ==============================
+  // Dispose
+  // ==============================
 
   @override
   Future<void> close() async {
-    await _mealSub?.cancel();
-    return super.close();
+    _isClosing = true;
+    _requestId++;
+
+    final subscription = _mealSub;
+
+    _mealSub = null;
+
+    await subscription?.cancel();
+
+    await super.close();
   }
 }

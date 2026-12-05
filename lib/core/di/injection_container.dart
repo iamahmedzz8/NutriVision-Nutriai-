@@ -13,6 +13,16 @@ import 'package:nutrivision/core/network/network_info.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/core/services/token_storage_service.dart';
 
+import 'package:nutrivision/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:nutrivision/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:nutrivision/features/auth/domain/repositories/auth_repository.dart';
+import 'package:nutrivision/features/auth/presentation/cubit/auth_cubit.dart';
+
+import 'package:nutrivision/features/profile/data/profile_repository.dart';
+
+import 'package:nutrivision/features/home/presentation/cubit/home_adapters.dart';
+import 'package:nutrivision/features/home/presentation/cubit/home_cubit.dart';
+
 import 'package:nutrivision/features/favorites/data/datasources/favorites_local_datasource.dart';
 import 'package:nutrivision/features/favorites/data/datasources/favorites_remote_datasource.dart';
 import 'package:nutrivision/features/favorites/data/repositories/favorites_repository_impl.dart';
@@ -35,6 +45,7 @@ import 'package:nutrivision/features/food_analysis/presentation/cubit/search_foo
 import 'package:nutrivision/features/food_analysis/presentation/cubit/barcode_lookup_cubit.dart';
 
 import 'package:nutrivision/features/meal_tracking/data/datasources/meal_mock_datasource.dart';
+import 'package:nutrivision/features/meal_tracking/data/datasources/meal_firestore_datasource.dart';
 import 'package:nutrivision/features/meal_tracking/data/repositories/meal_repository_impl.dart';
 import 'package:nutrivision/features/meal_tracking/domain/repositories/meal_repository.dart';
 import 'package:nutrivision/features/meal_tracking/domain/usecases/get_meal_details_usecase.dart';
@@ -47,17 +58,15 @@ import 'package:nutrivision/features/recommendations/domain/repositories/recipe_
 import 'package:nutrivision/features/recommendations/domain/usecases/get_recipe_details_usecase.dart';
 import 'package:nutrivision/features/recommendations/presentation/cubit/recipe_details_cubit.dart';
 
-import 'package:nutrivision/features/profile/data/profile_repository.dart';
-
 import 'package:nutrivision/features/ai/data/datasources/ai_demo_datasource.dart';
-import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
-import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
-import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 import 'package:nutrivision/features/ai/data/datasources/ai_datasource.dart';
 import 'package:nutrivision/features/ai/data/datasources/ai_firebase_datasource.dart';
 import 'package:nutrivision/features/ai/data/datasources/meal_plan_remote_datasource.dart';
+import 'package:nutrivision/features/ai/data/repositories/ai_repository_impl.dart';
 import 'package:nutrivision/features/ai/data/repositories/meal_plan_repository_impl.dart';
+import 'package:nutrivision/features/ai/domain/repositories/ai_repository.dart';
 import 'package:nutrivision/features/ai/domain/repositories/meal_plan_repository.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
 
 import 'package:nutrivision/features/personalization/data/datasources/personalization_remote_data_source.dart';
 import 'package:nutrivision/features/personalization/data/repositories/personalization_repository_impl.dart';
@@ -66,10 +75,6 @@ import 'package:nutrivision/features/personalization/domain/usecases/get_persona
 import 'package:nutrivision/features/personalization/domain/usecases/save_personalization.dart';
 import 'package:nutrivision/features/personalization/presentation/cubit/personalization_cubit.dart';
 
-import 'package:nutrivision/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:nutrivision/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:nutrivision/features/auth/domain/repositories/auth_repository.dart';
-import 'package:nutrivision/features/auth/presentation/cubit/auth_cubit.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator({
@@ -87,10 +92,9 @@ Future<void> initServiceLocator({
         () => FirebaseFirestore.instance,
   );
 
-
   // ==============================
-// Authentication
-// ==============================
+  // Authentication
+  // ==============================
 
   sl.registerLazySingleton<AuthRemoteDataSource>(
         () => AuthRemoteDataSourceImpl(
@@ -268,6 +272,15 @@ Future<void> initServiceLocator({
     ),
   );
 
+  // Mayar's Firestore meal data source.
+
+  sl.registerLazySingleton<MealFirestoreDataSource>(
+        () => MealFirestoreDataSource(
+      firestore: sl<FirebaseFirestore>(),
+      auth: sl<FirebaseAuth>(),
+    ),
+  );
+
   sl.registerLazySingleton<RecipeMockDataSource>(
         () => RecipeMockDataSource(),
   );
@@ -304,11 +317,23 @@ Future<void> initServiceLocator({
     ),
   );
 
+  // Mayar's meal repository with mock support.
+
+
+
   sl.registerLazySingleton<MealRepository>(
         () => MealRepositoryImpl(
       mockDataSource: sl<MealMockDataSource>(),
+      remote: useMockFoodData
+          ? null
+          : sl<MealFirestoreDataSource>(),
+      plannedRecipesRemote: useMockFoodData
+          ? null
+          : sl<MealPlanRemoteDataSource>(),
     ),
   );
+
+
 
   sl.registerLazySingleton<RecipeRepository>(
         () => RecipeRepositoryImpl(
@@ -405,6 +430,26 @@ Future<void> initServiceLocator({
   // ==============================
   // Cubits
   // ==============================
+
+  // Home Cubit — Mayar's integration.
+
+
+  if (!useMockFoodData) {
+    sl.registerFactory<HomeCubit>(
+          () => HomeCubit(
+        mealsSource: HomeMealsAdapter(
+          sl<MealFirestoreDataSource>(),
+        ),
+        waterSource: HomeWaterAdapter(
+          sl<MealFirestoreDataSource>(),
+        ),
+        sessionChanges: sl<FirebaseAuth>()
+            .authStateChanges()
+            .map((user) => user?.uid),
+      ),
+    );
+  }
+
 
   sl.registerFactory<BarcodeLookupCubit>(
         () => BarcodeLookupCubit(

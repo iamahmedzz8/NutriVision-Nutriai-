@@ -126,30 +126,32 @@ class _RecommendationsViewState extends State<_RecommendationsView> {
     _showAddedSnackBar(context, l10n, meal);
   }
 
+
   void _showAddedSnackBar(
-    BuildContext context,
-    AppLocalizations l10n,
-    MealEntity meal,
-  ) {
+      BuildContext context,
+      AppLocalizations l10n,
+      MealEntity meal,
+      ) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.mealAddedToPlan(meal.name)),
+        content: Text(
+          l10n.mealAddedToPlan(meal.name),
+        ),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
-          label: l10n.viewMeal,
+          label: MaterialLocalizations.of(context)
+              .closeButtonLabel,
           onPressed: () {
             if (!context.mounted) return;
 
-            Navigator.pushNamed(
-              context,
-              AppRoutes.mealDetails,
-              arguments: MealDetailsArgs(mealId: meal.id),
-            );
+            ScaffoldMessenger.of(context)
+                .hideCurrentSnackBar();
           },
         ),
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

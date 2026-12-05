@@ -73,17 +73,13 @@ class _RecipeDetailsView extends StatelessWidget {
         ),
         behavior: SnackBarBehavior.floating,
         action: SnackBarAction(
-          label: l10n.viewMeal,
+          label: MaterialLocalizations.of(context)
+              .closeButtonLabel,
           onPressed: () {
             if (!context.mounted) return;
 
-            Navigator.pushNamed(
-              context,
-              AppRoutes.mealDetails,
-              arguments: MealDetailsArgs(
-                mealId: meal.id,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+                .hideCurrentSnackBar();
           },
         ),
       ),
