@@ -1,6 +1,8 @@
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nutrivision/features/goals/domain/entities/user_goals_entity.dart';
 import 'package:nutrivision/features/goals/domain/repositories/goals_repository.dart';
 import 'package:nutrivision/features/meal_history/cubit/history_state.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
@@ -13,81 +15,290 @@ class HistoryCubit extends Cubit<HistoryState> {
   final GoalsRepository goalsRepository;
 
   StreamSubscription<List<MealEntity>>? _subscription;
+  StreamSubscription<UserGoalsEntity?>? _goalsSubscription;
+
+  int _requestId = 0;
+  bool _isClosing = false;
 
   HistoryCubit({
     required this.mealRepository,
     required this.goalsRepository,
   }) : super(const HistoryInitial());
 
+  bool _isActive(int requestId) {
+    return !isClosed &&
+        !_isClosing &&
+        requestId == _requestId;
+  }
+
+  Future<void> _cancelSubscriptions() async {
+    final meals = _subscription;
+    final goals = _goalsSubscription;
+
+    _subscription = null;
+    _goalsSubscription = null;
+
+    await Future.wait<void>([
+      if (meals != null) meals.cancel(),
+      if (goals != null) goals.cancel(),
+    ]);
+  }
+
   Future<void> load(HistoryPeriod period) async {
-    if (isClosed) return;
+    if (isClosed || _isClosing) return;
+
+    final requestId = ++_requestId;
 
     emit(const HistoryLoading());
 
-    await _subscription?.cancel();
+    try {
+      await _cancelSubscriptions();
 
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
+      if (!_isActive(requestId)) return;
 
-    final rangeStart = switch (period) {
-      HistoryPeriod.today => todayStart,
-      HistoryPeriod.week => todayStart.subtract(const Duration(days: 6)),
-      HistoryPeriod.month => DateTime(now.year, now.month, 1),
-    };
+      final repository = mealRepository;
 
-    final rangeEnd = todayStart.add(const Duration(days: 1));
+      final guard = repository is MealSessionGuard
+          ? repository as MealSessionGuard
+          : null;
 
-    final goals = await goalsRepository.getGoals();
-    final dailyTarget = goals?.dailyCalories ?? 2200;
+      final session = guard?.captureSession();
 
-    final periodDays = switch (period) {
-      HistoryPeriod.today => 1,
-      HistoryPeriod.week => 7,
-      HistoryPeriod.month => now.day,
-    };
+      final goalsRepo = goalsRepository;
 
-    _subscription = mealRepository
-        .watchMealsByDateRange(rangeStart.toUtc(), rangeEnd.toUtc())
-        .listen(
-          (meals) {
-            if (isClosed) return;
+      final goalsGuard = goalsRepo is GoalsSessionGuard
+          ? goalsRepo as GoalsSessionGuard
+          : null;
 
-            final sortedMeals = [...meals]
-              ..sort((a, b) {
-                final aTime =
-                    a.loggedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-                final bTime =
-                    b.loggedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-                return bTime.compareTo(aTime);
-              });
+      final goalsSession =
+      goalsGuard?.captureSession();
 
-            final totalCalories = sortedMeals
-                .fold<double>(
-                  0,
-                  (sum, meal) => sum + meal.exactTotalCalories,
-                )
-                .round();
+      if (session != null &&
+          goalsSession != null &&
+          session != goalsSession) {
+        throw StateError(
+          'Repository session mismatch.',
+        );
+      }
+
+      void checkSession() {
+        guard?.ensureSession(session);
+
+        if (goalsGuard != null &&
+            goalsSession != null) {
+          goalsGuard.ensureSession(goalsSession);
+        }
+      }
+
+      checkSession();
+
+      final now = DateTime.now();
+
+      final todayStart = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      );
+
+      final rangeStart = switch (period) {
+        HistoryPeriod.today => todayStart,
+        HistoryPeriod.week => DateTime(
+          now.year,
+          now.month,
+          now.day - 6,
+        ),
+        HistoryPeriod.month => DateTime(
+          now.year,
+          now.month,
+          1,
+        ),
+      };
+
+      final rangeEnd = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+      );
+
+      final periodDays = switch (period) {
+        HistoryPeriod.today => 1,
+        HistoryPeriod.week => 7,
+        HistoryPeriod.month => now.day,
+      };
+
+      List<MealEntity> currentMeals = const [];
+      UserGoalsEntity? currentGoals;
+
+      bool hasMeals = false;
+      bool hasGoals = false;
+
+      bool mealsFailed = false;
+      bool goalsFailed = false;
+
+      void emitLoaded() {
+        if (!_isActive(requestId) ||
+            !hasMeals ||
+            !hasGoals ||
+            mealsFailed ||
+            goalsFailed) {
+          return;
+        }
+
+        checkSession();
+
+        final sortedMeals = currentMeals
+            .where((meal) => meal.loggedAt != null)
+            .toList()
+          ..sort(
+                (a, b) =>
+                b.loggedAt!.compareTo(a.loggedAt!),
+          );
+
+        final totalCalories = sortedMeals
+            .fold<double>(
+          0,
+              (sum, meal) =>
+          sum + meal.exactTotalCalories,
+        )
+            .round();
+
+        final savedTarget =
+            currentGoals?.dailyCalories;
+
+        // Zero represents an unavailable calorie goal.
+        final dailyTarget =
+        savedTarget != null && savedTarget > 0
+            ? savedTarget
+            : 0;
+
+        emit(
+          HistoryLoaded(
+            period: period,
+            meals: List.unmodifiable(sortedMeals),
+            totalCalories: totalCalories,
+            targetCalories: dailyTarget * periodDays,
+          ),
+        );
+      }
+
+      // ==============================
+      // Live nutrition goals
+      // ==============================
+
+      _goalsSubscription = goalsRepository
+          .watchGoals()
+          .listen(
+            (goals) {
+          if (!_isActive(requestId)) return;
+
+          try {
+            checkSession();
+
+            currentGoals = goals;
+            hasGoals = true;
+            goalsFailed = false;
+
+            emitLoaded();
+          } catch (_) {
+            if (!_isActive(requestId)) return;
+
+            goalsFailed = true;
 
             emit(
-              HistoryLoaded(
-                period: period,
-                meals: sortedMeals,
-                totalCalories: totalCalories,
-                targetCalories: dailyTarget * periodDays,
+              const HistoryError(
+                'Unable to load nutrition goals.',
               ),
             );
-          },
-          onError: (Object error) {
-            if (isClosed) return;
+          }
+        },
+        onError: (Object error) {
+          if (!_isActive(requestId)) return;
 
-            emit(HistoryError(error.toString()));
-          },
+          goalsFailed = true;
+
+          emit(
+            const HistoryError(
+              'Unable to load nutrition goals.',
+            ),
+          );
+        },
+      );
+
+      // ==============================
+      // Live meal history
+      // ==============================
+
+      _subscription = mealRepository
+          .watchMealsByDateRange(
+        rangeStart.toUtc(),
+        rangeEnd.toUtc(),
+      )
+          .listen(
+            (meals) {
+          if (!_isActive(requestId)) return;
+
+          try {
+            checkSession();
+
+            currentMeals = meals;
+            hasMeals = true;
+            mealsFailed = false;
+
+            emitLoaded();
+          } catch (_) {
+            if (!_isActive(requestId)) return;
+
+            mealsFailed = true;
+
+            emit(
+              const HistoryError(
+                'Unable to load meal history.',
+              ),
+            );
+          }
+        },
+        onError: (Object error) {
+          if (!_isActive(requestId)) return;
+
+          mealsFailed = true;
+
+          emit(
+            const HistoryError(
+              'Unable to load meal history.',
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (!_isActive(requestId)) return;
+
+      final failedRequest = ++_requestId;
+
+      try {
+        await _cancelSubscriptions();
+      } catch (_) {
+        // Failed subscriptions have been invalidated.
+      }
+
+      if (_isActive(failedRequest)) {
+        emit(
+          const HistoryError(
+            'Unable to load meal history.',
+          ),
         );
+      }
+    }
   }
 
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
-    return super.close();
+    _isClosing = true;
+    _requestId++;
+
+    try {
+      await _cancelSubscriptions();
+    } finally {
+      await super.close();
+    }
   }
 }

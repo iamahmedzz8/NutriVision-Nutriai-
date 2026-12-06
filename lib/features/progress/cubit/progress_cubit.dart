@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,13 +20,29 @@ class ProgressCubit extends Cubit<ProgressState> {
 
   StreamSubscription<List<MealEntity>>? _mealsSubscription;
   StreamSubscription<int>? _waterSubscription;
+  StreamSubscription<UserGoalsEntity?>? _goalsSubscription;
 
   ProgressPeriod _period = ProgressPeriod.weekly;
+
   List<MealEntity> _meals = const [];
   UserGoalsEntity? _goals;
   List<double> _weightPoints = const [];
+
   int _waterMl = 0;
+  int _requestId = 0;
+
+  String? _activeUid;
+
   bool _hasMeals = false;
+  bool _hasGoals = false;
+  bool _hasWater = false;
+
+  bool _mealsFailed = false;
+  bool _goalsFailed = false;
+  bool _waterFailed = false;
+
+  bool _isClosing = false;
+  bool _isAddingWeight = false;
 
   ProgressCubit({
     required this.mealRepository,
@@ -34,91 +51,384 @@ class ProgressCubit extends Cubit<ProgressState> {
     required this.weightRepository,
   }) : super(const ProgressInitial());
 
+  bool _isActive(int requestId) {
+    return !isClosed &&
+        !_isClosing &&
+        requestId == _requestId;
+  }
+
+  void _ensureSession(String uid) {
+    mealDataSource.ensureSession(uid);
+
+    final goalsRepo = goalsRepository;
+
+    if (goalsRepo is GoalsSessionGuard) {
+      (goalsRepo as GoalsSessionGuard)
+          .ensureSession(uid);
+    }
+
+    final weightRepo = weightRepository;
+
+    if (weightRepo is WeightSessionGuard) {
+      (weightRepo as WeightSessionGuard)
+          .ensureSession(uid);
+    }
+
+    final mealsRepo = mealRepository;
+
+    if (mealsRepo is MealSessionGuard) {
+      final guard = mealsRepo as MealSessionGuard;
+
+      final mealSession = guard.captureSession();
+
+      if (mealSession != null) {
+        guard.ensureSession(uid);
+      }
+    }
+  }
+
+  // ==============================
+  // Cancel subscriptions
+  // ==============================
+
+  Future<void> _cancelSubscriptions() async {
+    final meals = _mealsSubscription;
+    final water = _waterSubscription;
+    final goals = _goalsSubscription;
+
+    _mealsSubscription = null;
+    _waterSubscription = null;
+    _goalsSubscription = null;
+
+    await Future.wait<void>([
+      if (meals != null) meals.cancel(),
+      if (water != null) water.cancel(),
+      if (goals != null) goals.cancel(),
+    ]);
+  }
+
+  // ==============================
+  // Load progress
+  // ==============================
+
   Future<void> load(ProgressPeriod period) async {
-    if (isClosed) return;
+    if (isClosed || _isClosing) return;
+
+    final requestId = ++_requestId;
 
     _period = period;
+    _activeUid = null;
+
     _hasMeals = false;
+    _hasGoals = false;
+    _hasWater = false;
+
+    _mealsFailed = false;
+    _goalsFailed = false;
+    _waterFailed = false;
+
+    _meals = const [];
+    _goals = null;
+    _weightPoints = const [];
+    _waterMl = 0;
 
     emit(const ProgressLoading());
 
-    await _mealsSubscription?.cancel();
-    await _waterSubscription?.cancel();
-
     try {
-      _goals = await goalsRepository.getGoals();
-    } catch (_) {
-      _goals = null;
-    }
+      await _cancelSubscriptions();
 
-    try {
-      final logs = await weightRepository.getWeightLogs();
-      _weightPoints = logs.map((log) => log.weightKg).toList();
-    } catch (_) {
-      _weightPoints = const [];
-    }
+      if (!_isActive(requestId)) return;
 
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
+      final uid = mealDataSource.currentUid;
 
-    final periodDays = switch (period) {
-      ProgressPeriod.weekly => 7,
-      ProgressPeriod.monthly => 28,
-      ProgressPeriod.threeMonths => 90,
-    };
+      _ensureSession(uid);
 
-    final rangeStart = todayStart.subtract(Duration(days: periodDays - 1));
-    final rangeEnd = todayStart.add(const Duration(days: 1));
+      _activeUid = uid;
 
-    final dayId =
-        '${now.year.toString().padLeft(4, '0')}-'
-        '${now.month.toString().padLeft(2, '0')}-'
-        '${now.day.toString().padLeft(2, '0')}';
+      // Load weight logs.
+      final logs =
+      await weightRepository.getWeightLogs();
 
-    _waterSubscription = mealDataSource.watchWater(dayId).listen((waterMl) {
-      _waterMl = waterMl;
+      if (!_isActive(requestId)) return;
 
-      if (_hasMeals) {
-        _emitLoaded();
-      }
-    }, onError: (_) {});
+      _ensureSession(uid);
 
-    _mealsSubscription = mealRepository
-        .watchMealsByDateRange(rangeStart.toUtc(), rangeEnd.toUtc())
-        .listen(
-          (meals) {
-            _meals = meals;
-            _hasMeals = true;
+      _weightPoints = logs
+          .map((log) => log.weightKg)
+          .toList();
+
+      final now = DateTime.now();
+
+      final periodDays = switch (period) {
+        ProgressPeriod.weekly => 7,
+        ProgressPeriod.monthly => 28,
+        ProgressPeriod.threeMonths => 90,
+      };
+
+      final rangeStart = DateTime(
+        now.year,
+        now.month,
+        now.day - periodDays + 1,
+      );
+
+      final rangeEnd = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+      );
+
+      final dayId =
+      MealFirestoreDataSource.dayId(now);
+
+      // ==============================
+      // Live nutrition goals
+      // ==============================
+
+      _goalsSubscription = goalsRepository
+          .watchGoals()
+          .listen(
+            (goals) {
+          if (!_isActive(requestId)) return;
+
+          try {
+            _ensureSession(uid);
+
+            _goals = goals;
+            _hasGoals = true;
+            _goalsFailed = false;
+
             _emitLoaded();
-          },
-          onError: (Object error) {
-            if (isClosed) return;
+          } catch (_) {
+            if (!_isActive(requestId)) return;
 
-            emit(ProgressError(error.toString()));
-          },
+            _goalsFailed = true;
+
+            emit(
+              const ProgressError(
+                'Unable to load nutrition goals.',
+              ),
+            );
+          }
+        },
+        onError: (Object error) {
+          if (!_isActive(requestId)) return;
+
+          _goalsFailed = true;
+
+          emit(
+            const ProgressError(
+              'Unable to load nutrition goals.',
+            ),
+          );
+        },
+      );
+
+      // ==============================
+      // Live hydration
+      // ==============================
+
+      _waterSubscription = mealDataSource
+          .watchWater(dayId)
+          .listen(
+            (waterMl) {
+          if (!_isActive(requestId)) return;
+
+          try {
+            _ensureSession(uid);
+
+            _waterMl = waterMl;
+            _hasWater = true;
+            _waterFailed = false;
+
+            _emitLoaded();
+          } catch (_) {
+            if (!_isActive(requestId)) return;
+
+            _waterFailed = true;
+
+            emit(
+              const ProgressError(
+                'Unable to load hydration data.',
+              ),
+            );
+          }
+        },
+        onError: (Object error) {
+          if (!_isActive(requestId)) return;
+
+          _waterFailed = true;
+
+          emit(
+            const ProgressError(
+              'Unable to load hydration data.',
+            ),
+          );
+        },
+      );
+
+      // ==============================
+      // Live meals
+      // ==============================
+
+      _mealsSubscription = mealRepository
+          .watchMealsByDateRange(
+        rangeStart.toUtc(),
+        rangeEnd.toUtc(),
+      )
+          .listen(
+            (meals) {
+          if (!_isActive(requestId)) return;
+
+          try {
+            _ensureSession(uid);
+
+            _meals = meals
+                .where(
+                  (meal) => meal.loggedAt != null,
+            )
+                .toList();
+
+            _hasMeals = true;
+            _mealsFailed = false;
+
+            _emitLoaded();
+          } catch (_) {
+            if (!_isActive(requestId)) return;
+
+            _mealsFailed = true;
+
+            emit(
+              const ProgressError(
+                'Unable to load progress data.',
+              ),
+            );
+          }
+        },
+        onError: (Object error) {
+          if (!_isActive(requestId)) return;
+
+          _mealsFailed = true;
+
+          emit(
+            const ProgressError(
+              'Unable to load meal data.',
+            ),
+          );
+        },
+      );
+    } catch (_) {
+      if (!_isActive(requestId)) return;
+
+      final failedRequest = ++_requestId;
+
+      _activeUid = null;
+
+      try {
+        await _cancelSubscriptions();
+      } catch (_) {
+        // Failed subscriptions have been invalidated.
+      }
+
+      if (_isActive(failedRequest)) {
+        emit(
+          const ProgressError(
+            'Unable to load progress data.',
+          ),
         );
+      }
+    }
   }
+
+  // ==============================
+  // Add weight
+  // ==============================
 
   Future<void> addWeight(double weightKg) async {
-    if (isClosed) return;
+    if (isClosed ||
+        _isClosing ||
+        _isAddingWeight ||
+        state is! ProgressLoaded) {
+      return;
+    }
+
+    if (!weightKg.isFinite || weightKg <= 0) {
+      return;
+    }
+
+    final uid = _activeUid;
+
+    if (uid == null) return;
+
+    final requestId = _requestId;
+
+    _isAddingWeight = true;
 
     try {
-      await weightRepository.addWeightLog(weightKg, DateTime.now());
-      final logs = await weightRepository.getWeightLogs();
-      _weightPoints = logs.map((log) => log.weightKg).toList();
-      _emitLoaded();
-    } catch (error) {
-      if (isClosed) return;
+      _ensureSession(uid);
 
-      emit(ProgressError(error.toString()));
+      await weightRepository.addWeightLog(
+        weightKg,
+        DateTime.now(),
+      );
+
+      if (!_isActive(requestId)) return;
+
+      _ensureSession(uid);
+
+      final logs =
+      await weightRepository.getWeightLogs();
+
+      if (!_isActive(requestId)) return;
+
+      _ensureSession(uid);
+
+      _weightPoints = logs
+          .map((log) => log.weightKg)
+          .toList();
+
+      _emitLoaded();
+    } catch (_) {
+      if (!_isActive(requestId)) return;
+
+      emit(
+        const ProgressError(
+          'Unable to save weight.',
+        ),
+      );
+    } finally {
+      _isAddingWeight = false;
     }
   }
 
+  // ==============================
+  // Calculate progress
+  // ==============================
+
   void _emitLoaded() {
-    if (isClosed) return;
+    if (isClosed ||
+        _isClosing ||
+        !_hasMeals ||
+        !_hasGoals ||
+        !_hasWater ||
+        _mealsFailed ||
+        _goalsFailed ||
+        _waterFailed) {
+      return;
+    }
+
+    final uid = _activeUid;
+
+    if (uid == null) return;
+
+    _ensureSession(uid);
 
     final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
+
+    final todayStart = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
 
     final periodDays = switch (_period) {
       ProgressPeriod.weekly => 7,
@@ -134,75 +444,148 @@ class ProgressCubit extends Cubit<ProgressState> {
 
       if (loggedAt == null) continue;
 
-      final day = DateTime(loggedAt.year, loggedAt.month, loggedAt.day);
+      final day = DateTime(
+        loggedAt.year,
+        loggedAt.month,
+        loggedAt.day,
+      );
 
-      dailyCalories[day] = (dailyCalories[day] ?? 0) + meal.exactTotalCalories;
-      dailyProtein[day] = (dailyProtein[day] ?? 0) + meal.exactTotalProtein;
+      dailyCalories[day] =
+          (dailyCalories[day] ?? 0) +
+              meal.exactTotalCalories;
+
+      dailyProtein[day] =
+          (dailyProtein[day] ?? 0) +
+              meal.exactTotalProtein;
     }
 
     final calorieBars = <double>[];
     final barDates = <DateTime>[];
 
+    // Weekly chart.
     if (_period == ProgressPeriod.weekly) {
       for (var i = 6; i >= 0; i--) {
-        final day = todayStart.subtract(Duration(days: i));
+        final day = todayStart.subtract(
+          Duration(days: i),
+        );
+
         barDates.add(day);
-        calorieBars.add(dailyCalories[day] ?? 0);
+
+        calorieBars.add(
+          dailyCalories[day] ?? 0,
+        );
       }
-    } else if (_period == ProgressPeriod.monthly) {
+    }
+
+    // Monthly chart.
+    else if (_period == ProgressPeriod.monthly) {
       for (var week = 3; week >= 0; week--) {
-        final weekStart = todayStart.subtract(Duration(days: week * 7 + 6));
+        final weekStart = todayStart.subtract(
+          Duration(days: week * 7 + 6),
+        );
+
         var weekTotal = 0.0;
 
         for (var i = 0; i < 7; i++) {
-          final day = weekStart.add(Duration(days: i));
+          final day = weekStart.add(
+            Duration(days: i),
+          );
+
           weekTotal += dailyCalories[day] ?? 0;
         }
 
         barDates.add(weekStart);
         calorieBars.add(weekTotal / 7);
       }
-    } else {
+    }
+
+    // Three-month chart.
+    else {
       for (var month = 2; month >= 0; month--) {
-        final monthStart = DateTime(now.year, now.month - month, 1);
-        final nextMonth = DateTime(now.year, now.month - month + 1, 1);
-        final daysInMonth = nextMonth.difference(monthStart).inDays;
+        final monthStart = DateTime(
+          now.year,
+          now.month - month,
+          1,
+        );
+
+        final nextMonth = DateTime(
+          now.year,
+          now.month - month + 1,
+          1,
+        );
+
+        final daysInMonth =
+            nextMonth.difference(monthStart).inDays;
+
         var monthTotal = 0.0;
 
         for (var i = 0; i < daysInMonth; i++) {
-          final day = monthStart.add(Duration(days: i));
+          final day = monthStart.add(
+            Duration(days: i),
+          );
+
           monthTotal += dailyCalories[day] ?? 0;
         }
 
         barDates.add(monthStart);
-        calorieBars.add(monthTotal / daysInMonth);
+
+        calorieBars.add(
+          monthTotal / daysInMonth,
+        );
       }
     }
 
-    final totalCalories = dailyCalories.values.fold<double>(
+    final totalCalories = dailyCalories.values
+        .fold<double>(
       0,
-      (sum, value) => sum + value,
+          (sum, value) => sum + value,
     );
 
-    final totalProtein = dailyProtein.values.fold<double>(
+    final totalProtein = dailyProtein.values
+        .fold<double>(
       0,
-      (sum, value) => sum + value,
+          (sum, value) => sum + value,
     );
 
-    final averageCalories = (totalCalories / periodDays).round();
-    final averageProtein = (totalProtein / periodDays).round();
+    final averageCalories =
+    (totalCalories / periodDays).round();
 
-    final proteinGoal = _goals?.dailyProteinGrams ?? 140;
-    final waterGoalMl = _goals?.dailyWaterMl ?? 2500;
-    final calorieGoal = _goals?.dailyCalories ?? 2200;
+    final averageProtein =
+    (totalProtein / periodDays).round();
 
-    final todayCalories = dailyCalories[todayStart] ?? 0;
-    final todayProtein = dailyProtein[todayStart] ?? 0;
+    // ==============================
+    // Saved goals only
+    // ==============================
+
+    final proteinGoal =
+        _goals?.dailyProteinGrams ?? 0;
+
+    final waterGoalMl =
+        _goals?.dailyWaterMl ?? 0;
+
+    final calorieGoal =
+        _goals?.dailyCalories ?? 0;
+
+    final hasProteinGoal = proteinGoal > 0;
+    final hasWaterGoal = waterGoalMl > 0;
+    final hasCalorieGoal = calorieGoal > 0;
+
+    final todayCalories =
+        dailyCalories[todayStart] ?? 0;
+
+    final todayProtein =
+        dailyProtein[todayStart] ?? 0;
+
+    // ==============================
+    // Achievements
+    // ==============================
 
     var streak = true;
 
     for (var i = 0; i < 7; i++) {
-      final day = todayStart.subtract(Duration(days: i));
+      final day = todayStart.subtract(
+        Duration(days: i),
+      );
 
       if ((dailyCalories[day] ?? 0) <= 0) {
         streak = false;
@@ -213,35 +596,76 @@ class ProgressCubit extends Cubit<ProgressState> {
     emit(
       ProgressLoaded(
         period: _period,
-        calorieBars: calorieBars,
-        barDates: barDates,
+
+        calorieBars:
+        List.unmodifiable(calorieBars),
+
+        barDates:
+        List.unmodifiable(barDates),
+
         highlightIndex: calorieBars.length - 1,
+
         averageCalories: averageCalories,
         averageProtein: averageProtein,
-        proteinProgress: proteinGoal > 0
-            ? (averageProtein / proteinGoal).clamp(0.0, 1.0).toDouble()
-            : 0,
+
+        proteinProgress: hasProteinGoal
+            ? (averageProtein / proteinGoal)
+            .clamp(0.0, 1.0)
+            .toDouble()
+            : 0.0,
+
         waterLiters: _waterMl / 1000,
-        waterProgress: waterGoalMl > 0
-            ? (_waterMl / waterGoalMl).clamp(0.0, 1.0).toDouble()
-            : 0,
+
+        waterProgress: hasWaterGoal
+            ? (_waterMl / waterGoalMl)
+            .clamp(0.0, 1.0)
+            .toDouble()
+            : 0.0,
+
         activeDays: dailyCalories.keys
-            .where((day) => (dailyCalories[day] ?? 0) > 0)
+            .where(
+              (day) =>
+          (dailyCalories[day] ?? 0) > 0,
+        )
             .length,
+
         periodDays: periodDays,
+
         sevenDayStreak: streak,
-        proteinGoalHit: todayProtein >= proteinGoal,
-        healthyMealsAchievement: _meals.length >= 25,
-        calorieGoalAchieved: todayCalories > 0 && todayCalories <= calorieGoal,
-        weightPoints: _weightPoints,
+
+        proteinGoalHit:
+        hasProteinGoal &&
+            todayProtein >= proteinGoal,
+
+        healthyMealsAchievement:
+        _meals.length >= 25,
+
+        calorieGoalAchieved:
+        hasCalorieGoal &&
+            todayCalories > 0 &&
+            todayCalories <= calorieGoal,
+
+        weightPoints:
+        List.unmodifiable(_weightPoints),
+
+        hasCalorieGoal: hasCalorieGoal,
+        hasProteinGoal: hasProteinGoal,
+        hasWaterGoal: hasWaterGoal,
       ),
     );
   }
 
   @override
   Future<void> close() async {
-    await _mealsSubscription?.cancel();
-    await _waterSubscription?.cancel();
-    return super.close();
+    _isClosing = true;
+    _requestId++;
+
+    _activeUid = null;
+
+    try {
+      await _cancelSubscriptions();
+    } finally {
+      await super.close();
+    }
   }
 }

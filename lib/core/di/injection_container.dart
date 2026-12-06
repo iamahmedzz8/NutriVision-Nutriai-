@@ -88,6 +88,11 @@ import 'package:nutrivision/features/personalization/domain/usecases/get_persona
 import 'package:nutrivision/features/personalization/domain/usecases/save_personalization.dart';
 import 'package:nutrivision/features/personalization/presentation/cubit/personalization_cubit.dart';
 
+import 'package:nutrivision/features/goals/domain/usecases/ensure_user_goals_usecase.dart';
+
+import 'dart:developer' as developer;
+
+import 'package:nutrivision/features/goals/domain/services/nutrition_goals_calculator.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> initServiceLocator({bool useMockFoodData = false}) async {
@@ -354,17 +359,24 @@ Future<void> initServiceLocator({bool useMockFoodData = false}) async {
 
   // Home Cubit — Mayar's integration.
 
+
   if (!useMockFoodData) {
     sl.registerFactory<HomeCubit>(
-      () => HomeCubit(
-        mealsSource: HomeMealsAdapter(sl<MealFirestoreDataSource>()),
-        waterSource: HomeWaterAdapter(sl<MealFirestoreDataSource>()),
-        sessionChanges: sl<FirebaseAuth>().authStateChanges().map(
-          (user) => user?.uid,
+          () => HomeCubit(
+        mealsSource: HomeMealsAdapter(
+          sl<MealFirestoreDataSource>(),
         ),
+        waterSource: HomeWaterAdapter(
+          sl<MealFirestoreDataSource>(),
+        ),
+        goalsRepository: sl<GoalsRepository>(),
+        sessionChanges: sl<FirebaseAuth>()
+            .authStateChanges()
+            .map((user) => user?.uid),
       ),
     );
   }
+
 
   sl.registerFactory<BarcodeLookupCubit>(
     () => BarcodeLookupCubit(
@@ -445,9 +457,21 @@ Future<void> initServiceLocator({bool useMockFoodData = false}) async {
     () => GetPersonalization(sl<PersonalizationRepository>()),
   );
 
+
   sl.registerLazySingleton<SavePersonalization>(
-    () => SavePersonalization(sl<PersonalizationRepository>()),
+        () => SavePersonalization(
+      sl<PersonalizationRepository>(),
+      calculator: sl<NutritionGoalsCalculator>(),
+      ensureUserGoals: sl<EnsureUserGoalsUsecase>(),
+      onGoalsError: (error, stackTrace) {
+        developer.log(
+          'Initial goals initialization failed.',
+          name: 'NutriVision.Personalization',
+        );
+      },
+    ),
   );
+
 
   // Cubit
 
@@ -482,6 +506,17 @@ Future<void> initServiceLocator({bool useMockFoodData = false}) async {
       saveGoalsUseCase: sl<SaveGoalsUsecase>(),
     ),
   );
+
+  sl.registerLazySingleton<EnsureUserGoalsUsecase>(
+        () => EnsureUserGoalsUsecase(
+      sl<GoalsRepository>(),
+    ),
+  );
+
+  sl.registerLazySingleton<NutritionGoalsCalculator>(
+        () => const NutritionGoalsCalculator(),
+  );
+
   sl.registerFactory<HistoryCubit>(
     () => HistoryCubit(
       mealRepository: sl<MealRepository>(),

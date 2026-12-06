@@ -10,6 +10,7 @@ import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
+import 'package:nutrivision/features/goals/domain/entities/user_goals_entity.dart';
 import 'package:nutrivision/features/home/presentation/cubit/home_cubit.dart';
 import 'package:nutrivision/features/home/presentation/cubit/home_state.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
@@ -21,13 +22,15 @@ import '../../../../core/widgets/dev_navigation_hub.dart';
 import '../../../meal_tracking/models/meal.dart';
 import '../widgets/home_widgets.dart';
 import '../widgets/no_meals_state.dart';
+import '../widgets/home_goals_status.dart';
 
-// Enable Firestore-backed Home in the real application.
+// Enable Firestore-backed Home.
 const bool kUseLiveHome = true;
 
 Color _muted(BuildContext context) =>
     context.nutriTextSecondary;
 
+// Demo goals retained for existing widget tests.
 const int kGoalKcal = 2200;
 const double kGoalP = 140;
 const double kGoalC = 250;
@@ -55,7 +58,6 @@ class HomeScreen extends StatelessWidget {
             Firebase.apps.isNotEmpty &&
             sl.isRegistered<HomeCubit>();
 
-    // Keep the static Home available for existing widget tests.
     if (initialMeals != null || !canUseLiveHome) {
       return _StaticHome(
         onSeeAllMeals: onSeeAllMeals,
@@ -177,18 +179,8 @@ class _LiveHome extends StatelessWidget {
     );
   }
 
-  static void _addWater(
-      BuildContext context,
-      int currentMl,
-      ) {
-    final goalMl = (kGoalWater * 1000).round();
-    final room = goalMl - currentMl;
-
-    if (room <= 0) return;
-
-    context.read<HomeCubit>().addWater(
-      room < 250 ? room : 250,
-    );
+  static void _addWater(BuildContext context) {
+    context.read<HomeCubit>().addWater(250);
   }
 
   @override
@@ -213,20 +205,25 @@ class _LiveHome extends StatelessWidget {
             );
 
           case HomeStatus.empty:
-            return _HomeContent(
-              meals: const [],
-              waterLiters: state.waterMl / 1000.0,
-              onAddWater: () =>
-                  _addWater(context, state.waterMl),
-              onSeeAllMeals: onSeeAllMeals,
-            );
-
           case HomeStatus.success:
             return _HomeContent(
               meals: state.meals.map(_toMeal).toList(),
               waterLiters: state.waterMl / 1000.0,
+
+              goals: state.hasGoals
+                  ? state.goals
+                  : null,
+
+              goalsStatus: state.goalsStatus,
+
+              onRetryGoals: () =>
+                  context.read<HomeCubit>().start(),
+
+              isLive: true,
+
               onAddWater: () =>
-                  _addWater(context, state.waterMl),
+                  _addWater(context),
+
               onSeeAllMeals: onSeeAllMeals,
             );
         }
@@ -477,7 +474,6 @@ class _EmptyHome extends StatelessWidget {
 
 class _HomeError extends StatelessWidget {
   final String? message;
-
   final VoidCallback onRetry;
 
   const _HomeError({
@@ -540,15 +536,56 @@ class _HomeContent extends StatelessWidget {
 
   final VoidCallback? onSeeAllMeals;
 
+  final UserGoalsEntity? goals;
+
+  final bool isLive;
+
+  final HomeGoalsStatus goalsStatus;
+
+  final VoidCallback? onRetryGoals;
+
   const _HomeContent({
     required this.meals,
     required this.waterLiters,
     required this.onAddWater,
     this.onSeeAllMeals,
+    this.goals,
+    this.isLive = false,
+    this.goalsStatus =
+        HomeGoalsStatus.unavailable,
+    this.onRetryGoals,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Use saved targets for live accounts.
+    // Zero represents an unavailable target.
+
+    final calorieGoal = goals != null &&
+        goals!.dailyCalories > 0
+        ? goals!.dailyCalories
+        : (isLive ? 0 : kGoalKcal);
+
+    final proteinGoal = goals != null &&
+        goals!.dailyProteinGrams > 0
+        ? goals!.dailyProteinGrams.toDouble()
+        : (isLive ? 0.0 : kGoalP);
+
+    final carbsGoal = goals != null &&
+        goals!.dailyCarbsGrams > 0
+        ? goals!.dailyCarbsGrams.toDouble()
+        : (isLive ? 0.0 : kGoalC);
+
+    final fatGoal = goals != null &&
+        goals!.dailyFatGrams > 0
+        ? goals!.dailyFatGrams.toDouble()
+        : (isLive ? 0.0 : kGoalF);
+
+    final waterGoal = goals != null &&
+        goals!.dailyWaterMl > 0
+        ? goals!.dailyWaterMl / 1000.0
+        : (isLive ? 0.0 : kGoalWater);
+
     final theme = Theme.of(context);
 
     final ink =
@@ -589,6 +626,7 @@ class _HomeContent extends StatelessWidget {
       body: SafeArea(
         child: DefaultTextStyle.merge(
           style: TextStyle(color: ink),
+
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               20,
@@ -596,6 +634,7 @@ class _HomeContent extends StatelessWidget {
               20,
               32,
             ),
+
             children: [
               // ==============================
               // Header
@@ -604,16 +643,20 @@ class _HomeContent extends StatelessWidget {
               Row(
                 crossAxisAlignment:
                 CrossAxisAlignment.start,
+
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment:
                       CrossAxisAlignment.start,
+
                       children: [
                         _HomeGreeting(
                           arabic: arabic,
                         ),
+
                         const SizedBox(height: 2),
+
                         Text(
                           arabic
                               ? 'لنجعل اليوم مليئًا بالإنجازات.'
@@ -631,6 +674,7 @@ class _HomeContent extends StatelessWidget {
 
                   if (kDebugMode) ...[
                     const SizedBox(width: 8),
+
                     IconButton(
                       onPressed: () {
                         Navigator.push(
@@ -641,9 +685,11 @@ class _HomeContent extends StatelessWidget {
                           ),
                         );
                       },
+
                       tooltip: arabic
                           ? 'شاشات المطور'
                           : 'Developer Screens',
+
                       icon: Icon(
                         Icons.developer_mode_rounded,
                         color:
@@ -657,12 +703,22 @@ class _HomeContent extends StatelessWidget {
               const SizedBox(height: 18),
 
               // ==============================
+              // Nutrition goals status
+              // ==============================
+
+              if (isLive && onRetryGoals != null)
+                HomeGoalsStatusCard(
+                  status: goalsStatus,
+                  onRetry: onRetryGoals!,
+                ),
+
+              // ==============================
               // Calories
               // ==============================
 
               CaloriesCard(
                 kcal: kcal,
-                goal: kGoalKcal,
+                goal: calorieGoal,
               ),
 
               const SizedBox(height: 14),
@@ -677,25 +733,29 @@ class _HomeContent extends StatelessWidget {
                     child: MacroCard(
                       label: l10n.protein,
                       value: prot,
-                      goal: kGoalP,
+                      goal: proteinGoal,
                       color: context.nutriPrimary,
                     ),
                   ),
+
                   const SizedBox(width: 10),
+
                   Expanded(
                     child: MacroCard(
                       label: l10n.carbs,
                       value: carb,
-                      goal: kGoalC,
+                      goal: carbsGoal,
                       color: AppColors.accentOrange,
                     ),
                   ),
+
                   const SizedBox(width: 10),
+
                   Expanded(
                     child: MacroCard(
                       label: l10n.fat,
                       value: fat,
-                      goal: kGoalF,
+                      goal: fatGoal,
                       color: AppColors.hydrationBlue,
                     ),
                   ),
@@ -721,12 +781,15 @@ class _HomeContent extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   GestureDetector(
                     onTap: onSeeAllMeals,
+
                     child: Text(
                       arabic
                           ? 'عرض الكل'
                           : 'See all',
+
                       style: TextStyle(
                         color: context.nutriPrimary,
                         fontSize: 15,
@@ -741,21 +804,30 @@ class _HomeContent extends StatelessWidget {
 
               if (meals.isEmpty) ...[
                 OutlinedButton.icon(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.searchFood,
+                  onPressed: () =>
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.searchFood,
+                      ),
+
+                  icon: const Icon(
+                    Icons.add_rounded,
                   ),
-                  icon: const Icon(Icons.add_rounded),
+
                   label: Text(
-                    arabic ? 'إضافة وجبة' : 'Add Meal',
+                    arabic
+                        ? 'إضافة وجبة'
+                        : 'Add Meal',
                   ),
                 ),
+
                 const SizedBox(height: 12),
               ],
 
               for (final meal in meals) ...[
                 MealTile(
                   meal: meal,
+
                   onTap: meal.id == null
                       ? null
                       : () {
@@ -768,6 +840,7 @@ class _HomeContent extends StatelessWidget {
                     );
                   },
                 ),
+
                 const SizedBox(height: 12),
               ],
 
@@ -779,7 +852,7 @@ class _HomeContent extends StatelessWidget {
 
               WaterBar(
                 water: waterLiters,
-                goal: kGoalWater,
+                goal: waterGoal,
                 onTap: onAddWater,
               ),
             ],

@@ -25,7 +25,6 @@ class PersonalizationCubit
   // Load profile
   // ==============================
 
-
   Future<void> load() async {
     if (isClosed ||
         _isLoading ||
@@ -68,34 +67,69 @@ class PersonalizationCubit
     }
   }
 
-
   // ==============================
   // Field setters
   // ==============================
 
-  void setGender(Gender v) =>
-      emit(state.copyWith(gender: v));
+  void setGender(Gender v) => emit(
+    state.copyWith(
+      gender: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setAge(String v) =>
-      emit(state.copyWith(age: v));
+  void setAge(String v) => emit(
+    state.copyWith(
+      age: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setHeight(String v) =>
-      emit(state.copyWith(height: v));
+  void setHeight(String v) => emit(
+    state.copyWith(
+      height: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setWeight(String v) =>
-      emit(state.copyWith(weight: v));
+  void setWeight(String v) => emit(
+    state.copyWith(
+      weight: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setTargetWeight(String v) =>
-      emit(state.copyWith(targetWeight: v));
+  void setTargetWeight(String v) => emit(
+    state.copyWith(
+      targetWeight: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setGoal(FitnessGoal v) =>
-      emit(state.copyWith(goal: v));
+  void setGoal(FitnessGoal v) => emit(
+    state.copyWith(
+      goal: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setActivity(ActivityLevel v) =>
-      emit(state.copyWith(activityLevel: v));
+  void setActivity(ActivityLevel v) => emit(
+    state.copyWith(
+      activityLevel: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void setDiet(DietType v) =>
-      emit(state.copyWith(dietType: v));
+  void setDiet(DietType v) => emit(
+    state.copyWith(
+      dietType: v,
+      confirmedGeneralAdultUse: false,
+    ),
+  );
+
+  // ==============================
+  // Preferences
+  // ==============================
 
   List<String> _toggle(
       List<String> list,
@@ -105,45 +139,83 @@ class PersonalizationCubit
           ? (List.of(list)..remove(item))
           : (List.of(list)..add(item));
 
-  void toggleAllergy(String v) =>
-      emit(
-        state.copyWith(
-          allergies: _toggle(state.allergies, v),
-        ),
-      );
+  void toggleAllergy(String v) => emit(
+    state.copyWith(
+      allergies: _toggle(
+        state.allergies,
+        v,
+      ),
+    ),
+  );
 
-  void toggleDisliked(String v) =>
-      emit(
-        state.copyWith(
-          dislikedFoods: _toggle(
-            state.dislikedFoods,
-            v,
-          ),
-        ),
-      );
+  void toggleDisliked(String v) => emit(
+    state.copyWith(
+      dislikedFoods: _toggle(
+        state.dislikedFoods,
+        v,
+      ),
+    ),
+  );
 
-  void toggleRestriction(String v) =>
-      emit(
-        state.copyWith(
-          dietaryRestrictions: _toggle(
-            state.dietaryRestrictions,
-            v,
-          ),
-        ),
-      );
+  void toggleRestriction(String v) => emit(
+    state.copyWith(
+      dietaryRestrictions: _toggle(
+        state.dietaryRestrictions,
+        v,
+      ),
+      confirmedGeneralAdultUse: false,
+    ),
+  );
 
-  void clearAllergies() =>
-      emit(state.copyWith(allergies: const []));
+  void clearAllergies() => emit(
+    state.copyWith(
+      allergies: const [],
+    ),
+  );
 
-  void clearDisliked() =>
-      emit(state.copyWith(dislikedFoods: const []));
+  void clearDisliked() => emit(
+    state.copyWith(
+      dislikedFoods: const [],
+    ),
+  );
 
-  void clearRestrictions() =>
-      emit(
-        state.copyWith(
-          dietaryRestrictions: const [],
-        ),
-      );
+  void clearRestrictions() => emit(
+    state.copyWith(
+      dietaryRestrictions: const [],
+      confirmedGeneralAdultUse: false,
+    ),
+  );
+
+  // ==============================
+  // Automatic nutrition goals
+  // ==============================
+
+  void setConfirmedGeneralAdultUse(bool value) {
+    if (isClosed ||
+        state.status == PersonalizationStatus.saving) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        confirmedGeneralAdultUse:
+        value && state.automaticGoalsAvailable,
+      ),
+    );
+  }
+
+  void setDailyWater(String value) {
+    if (isClosed ||
+        state.status == PersonalizationStatus.saving) {
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        dailyWater: value,
+      ),
+    );
+  }
 
   // ==============================
   // Step navigation
@@ -151,7 +223,12 @@ class PersonalizationCubit
 
   void next() {
     if (!state.step1Valid) {
-      emit(state.copyWith(showErrors: true));
+      emit(
+        state.copyWith(
+          showErrors: true,
+        ),
+      );
+
       return;
     }
 
@@ -163,13 +240,12 @@ class PersonalizationCubit
     );
   }
 
-  void back() =>
-      emit(
-        state.copyWith(
-          step: 0,
-          showErrors: false,
-        ),
-      );
+  void back() => emit(
+    state.copyWith(
+      step: 0,
+      showErrors: false,
+    ),
+  );
 
   // ==============================
   // Save profile
@@ -184,11 +260,22 @@ class PersonalizationCubit
     }
 
     if (!state.step1Valid || !state.step2Valid) {
-      emit(state.copyWith(showErrors: true));
+      emit(
+        state.copyWith(
+          showErrors: true,
+        ),
+      );
+
       return;
     }
 
     final version = ++_requestVersion;
+
+    // Capture the optional goals settings before saving.
+    final confirmedGeneralAdultUse =
+        state.automaticGoalsEnabled;
+
+    final dailyWaterMl = state.dailyWaterMl;
 
     final profile = PersonalizationProfile(
       gender: state.gender!,
@@ -221,7 +308,12 @@ class PersonalizationCubit
     );
 
     try {
-      await _save(profile);
+      await _save(
+        profile,
+        confirmedGeneralAdultUse:
+        confirmedGeneralAdultUse,
+        dailyWaterMl: dailyWaterMl,
+      );
 
       if (!_isActive(version)) return;
 
@@ -244,6 +336,7 @@ class PersonalizationCubit
   @override
   Future<void> close() {
     _requestVersion++;
+
     return super.close();
   }
 }

@@ -1,9 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/core/widgets/food_image_widget.dart';
 import 'package:nutrivision/features/meal_history/cubit/history_cubit.dart';
 import 'package:nutrivision/features/meal_history/cubit/history_state.dart';
@@ -18,7 +18,8 @@ class MealHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<HistoryCubit>()..load(HistoryPeriod.today),
+      create: (_) =>
+      sl<HistoryCubit>()..load(HistoryPeriod.today),
       child: const _MealHistoryView(),
     );
   }
@@ -28,31 +29,16 @@ class _MealHistoryView extends StatefulWidget {
   const _MealHistoryView();
 
   @override
-  State<_MealHistoryView> createState() => _MealHistoryViewState();
+  State<_MealHistoryView> createState() =>
+      _MealHistoryViewState();
 }
 
-class _MealHistoryViewState extends State<_MealHistoryView> {
+class _MealHistoryViewState
+    extends State<_MealHistoryView> {
   int selectedTab = 0;
 
-  HistoryPeriod get _period => HistoryPeriod.values[selectedTab];
-
-  IconData _mealIcon(MealEntity meal) {
-    final type = meal.mealType.toLowerCase();
-
-    if (type.contains('breakfast')) {
-      return Icons.soup_kitchen_outlined;
-    }
-
-    if (type.contains('lunch')) {
-      return Icons.set_meal_outlined;
-    }
-
-    if (type.contains('dinner')) {
-      return Icons.phishing_outlined;
-    }
-
-    return Icons.restaurant_outlined;
-  }
+  HistoryPeriod get _period =>
+      HistoryPeriod.values[selectedTab];
 
   String _mealTime(MealEntity meal) {
     if (meal.timeLabel.trim().isNotEmpty) {
@@ -65,7 +51,9 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
       return '';
     }
 
-    return DateFormat.Hm().format(loggedAt.toLocal());
+    return DateFormat.Hm().format(
+      loggedAt.toLocal(),
+    );
   }
 
   String _mealEmoji(MealEntity meal) {
@@ -81,45 +69,67 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final locale = Localizations.localeOf(context);
-    final arabic = locale.languageCode == 'ar';
+    final locale =
+    Localizations.localeOf(context);
 
-    final numberFormat = NumberFormat.decimalPattern(locale.toString());
+    final arabic =
+        locale.languageCode == 'ar';
 
-    final periods = [l10n.today, l10n.week, l10n.month];
+    final numberFormat =
+    NumberFormat.decimalPattern(locale.toString());
+
+    final periods = [
+      l10n.today,
+      l10n.week,
+      l10n.month,
+    ];
 
     final canPop = Navigator.canPop(context);
 
     return Scaffold(
       backgroundColor: context.nutriBackground,
+
+      // ==============================
+      // App bar
+      // ==============================
+
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leadingWidth: 64,
         leading: canPop
             ? Padding(
-                padding: const EdgeInsetsDirectional.only(start: 16),
-                child: Center(
-                  child: InkWell(
-                    onTap: () {
-                      Navigator.maybePop(context);
-                    },
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: context.nutriSurface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: context.nutriBorder),
-                      ),
-                      child: Icon(
-                        arabic ? Icons.chevron_right : Icons.chevron_left,
-                        color: context.nutriTextPrimary,
-                      ),
-                    ),
+          padding:
+          const EdgeInsetsDirectional.only(
+            start: 16,
+          ),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                Navigator.maybePop(context);
+              },
+              borderRadius:
+              BorderRadius.circular(14),
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: context.nutriSurface,
+                  borderRadius:
+                  BorderRadius.circular(14),
+                  border: Border.all(
+                    color: context.nutriBorder,
                   ),
                 ),
-              )
+                child: Icon(
+                  arabic
+                      ? Icons.chevron_right
+                      : Icons.chevron_left,
+                  color: context.nutriTextPrimary,
+                ),
+              ),
+            ),
+          ),
+        )
             : null,
         title: Text(
           l10n.mealHistory,
@@ -131,10 +141,21 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
           ),
         ),
       ),
+
+      // ==============================
+      // Screen content
+      // ==============================
+
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          24,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+          CrossAxisAlignment.start,
           children: [
             PeriodSelectorBar(
               options: periods,
@@ -144,22 +165,42 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
                   selectedTab = index;
                 });
 
-                context.read<HistoryCubit>().load(_period);
+                context.read<HistoryCubit>().load(
+                  _period,
+                );
               },
             ),
+
             const SizedBox(height: 16),
+
             BlocBuilder<HistoryCubit, HistoryState>(
               builder: (context, state) {
-                if (state is HistoryLoading || state is HistoryInitial) {
+                // ==============================
+                // Loading
+                // ==============================
+
+                if (state is HistoryLoading ||
+                    state is HistoryInitial) {
                   return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 48,
+                    ),
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
                   );
                 }
 
+                // ==============================
+                // Error
+                // ==============================
+
                 if (state is HistoryError) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    padding:
+                    const EdgeInsets.symmetric(
+                      vertical: 48,
+                    ),
                     child: Center(
                       child: Column(
                         children: [
@@ -168,13 +209,16 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              color: context.nutriTextSecondary,
+                              color:
+                              context.nutriTextSecondary,
                             ),
                           ),
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: () {
-                              context.read<HistoryCubit>().load(_period);
+                              context
+                                  .read<HistoryCubit>()
+                                  .load(_period);
                             },
                             child: Text(l10n.retry),
                           ),
@@ -184,118 +228,206 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
                   );
                 }
 
+                // ==============================
+                // Loaded
+                // ==============================
+
                 final loaded = state as HistoryLoaded;
 
-                final progress = loaded.targetCalories > 0
-                    ? (loaded.totalCalories / loaded.targetCalories)
-                          .clamp(0.0, 1.0)
-                          .toDouble()
+                final hasTarget =
+                    loaded.targetCalories > 0;
+
+                final progress = hasTarget
+                    ? (
+                    loaded.totalCalories /
+                        loaded.targetCalories
+                ).clamp(0.0, 1.0).toDouble()
                     : 0.0;
 
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
                   children: [
+                    // ==============================
+                    // Calories summary
+                    // ==============================
+
                     Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(18),
+                        padding:
+                        const EdgeInsets.all(18),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.dailyTotal,
+                              loaded.period ==
+                                  HistoryPeriod.today
+                                  ? l10n.dailyTotal
+                                  : (
+                                  arabic
+                                      ? 'إجمالي الفترة'
+                                      : 'Period Total'
+                              ),
                               style: TextStyle(
                                 fontFamily: 'Manrope',
                                 fontSize: 14,
-                                color: context.nutriTextSecondary,
+                                color: context
+                                    .nutriTextSecondary,
                               ),
                             ),
+
                             const SizedBox(height: 6),
+
                             FittedBox(
                               fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
+                              alignment:
+                              AlignmentDirectional
+                                  .centerStart,
                               child: Text(
-                                l10n.calorieProgress(
-                                  numberFormat.format(loaded.totalCalories),
-                                  numberFormat.format(loaded.targetCalories),
-                                ),
+                                hasTarget
+                                    ? l10n.calorieProgress(
+                                  numberFormat.format(
+                                    loaded.totalCalories,
+                                  ),
+                                  numberFormat.format(
+                                    loaded.targetCalories,
+                                  ),
+                                )
+                                    : '${numberFormat.format(loaded.totalCalories)} ${l10n.kcalUnit}',
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: context.nutriTextPrimary,
+                                  fontWeight:
+                                  FontWeight.bold,
+                                  color: context
+                                      .nutriTextPrimary,
                                 ),
                               ),
                             ),
+
                             const SizedBox(height: 14),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(begin: 0, end: progress),
-                                duration: const Duration(milliseconds: 600),
-                                curve: Curves.easeOut,
-                                builder: (context, value, child) {
-                                  return LinearProgressIndicator(
-                                    value: value,
-                                    minHeight: 8,
-                                    backgroundColor: context.nutriBorder,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      context.nutriPrimary,
-                                    ),
-                                  );
-                                },
+
+                            if (hasTarget)
+                              ClipRRect(
+                                borderRadius:
+                                BorderRadius.circular(8),
+                                child:
+                                TweenAnimationBuilder<double>(
+                                  tween: Tween(
+                                    begin: 0,
+                                    end: progress,
+                                  ),
+                                  duration: const Duration(
+                                    milliseconds: 600,
+                                  ),
+                                  curve: Curves.easeOut,
+                                  builder: (
+                                      context,
+                                      value,
+                                      child,
+                                      ) {
+                                    return LinearProgressIndicator(
+                                      value: value,
+                                      minHeight: 8,
+                                      backgroundColor:
+                                      context.nutriBorder,
+                                      valueColor:
+                                      AlwaysStoppedAnimation<Color>(
+                                        context.nutriPrimary,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              )
+                            else
+                              Text(
+                                arabic
+                                    ? 'لم يتم تحديد هدف للسعرات الحرارية.'
+                                    : 'No calorie target set.',
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 13,
+                                  color: context
+                                      .nutriTextSecondary,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 20),
+
+                    // ==============================
+                    // Meal timeline
+                    // ==============================
+
                     Text(
                       periods[selectedTab].toUpperCase(),
                       style: TextStyle(
                         fontFamily: 'Manrope',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: arabic ? 0 : 0.8,
+                        letterSpacing:
+                        arabic ? 0 : 0.8,
                         color: context.nutriTextPrimary,
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     if (loaded.meals.isEmpty)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        padding:
+                        const EdgeInsets.symmetric(
+                          vertical: 32,
+                        ),
                         child: Center(
                           child: Text(
                             l10n.noMeals,
                             style: TextStyle(
                               fontFamily: 'Manrope',
-                              color: context.nutriTextSecondary,
+                              color:
+                              context.nutriTextSecondary,
                             ),
                           ),
                         ),
                       )
                     else
-                      ...loaded.meals.asMap().entries.map((entry) {
+                      ...loaded.meals
+                          .asMap()
+                          .entries
+                          .map((entry) {
                         final meal = entry.value;
 
                         return _AnimatedMealItem(
-                          key: ValueKey('${loaded.period}-${meal.id}'),
+                          key: ValueKey(
+                            '${loaded.period}-${meal.id}',
+                          ),
                           index: entry.key,
                           child: MealTimelineItem(
                             time: _mealTime(meal),
                             mealType: meal.mealType,
                             mealTitle: meal.name,
-                            calories: l10n.calorieAmount(meal.totalCalories),
-                            protein: l10n.proteinAmount(meal.totalProtein),
+                            calories: l10n.calorieAmount(
+                              meal.totalCalories,
+                            ),
+                            protein: l10n.proteinAmount(
+                              meal.totalProtein,
+                            ),
                             leadingIcon: FoodImageWidget(
                               emoji: _mealEmoji(meal),
                               width: 54,
                               height: 54,
                               borderRadius: 14,
                               emojiSize: 26,
-                              backgroundColor: context.nutriIconTint,
+                              backgroundColor:
+                              context.nutriIconTint,
                             ),
-                            showLine: entry.key != loaded.meals.length - 1,
+                            showLine:
+                            entry.key !=
+                                loaded.meals.length - 1,
                           ),
                         );
                       }),
@@ -309,6 +441,10 @@ class _MealHistoryViewState extends State<_MealHistoryView> {
     );
   }
 }
+
+// ==============================
+// Animated meal item
+// ==============================
 
 class _AnimatedMealItem extends StatelessWidget {
   final int index;
@@ -324,13 +460,18 @@ class _AnimatedMealItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 350 + index * 60),
+      duration: Duration(
+        milliseconds: 350 + index * 60,
+      ),
       curve: Curves.easeOut,
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(0, 12 * (1 - value)),
+            offset: Offset(
+              0,
+              12 * (1 - value),
+            ),
             child: child,
           ),
         );

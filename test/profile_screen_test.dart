@@ -16,7 +16,8 @@ import 'package:nutrivision/features/profile/presentation/screens/notifications_
 import 'package:nutrivision/features/profile/data/profile_repository.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 Widget _buildTestApp() {
@@ -43,6 +44,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
 
+
   setUp(() async {
     await sl.reset();
 
@@ -54,7 +56,6 @@ void main() {
       useMockFoodData: true,
     );
 
-    // Replace real Firebase Authentication for widget tests.
     await sl.unregister<FirebaseAuth>();
 
     sl.registerSingleton<FirebaseAuth>(
@@ -63,13 +64,19 @@ void main() {
       ),
     );
 
-    // Use a guest profile without connecting to Firestore.
+    await sl.unregister<FirebaseFirestore>();
+
+    sl.registerSingleton<FirebaseFirestore>(
+      FakeFirebaseFirestore(),
+    );
+
     await sl.unregister<ProfileRepository>();
 
     sl.registerSingleton<ProfileRepository>(
       ProfileRepository.guest(),
     );
   });
+
 
 
   tearDown(() async => sl.reset());
