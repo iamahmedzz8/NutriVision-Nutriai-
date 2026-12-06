@@ -109,7 +109,7 @@ class ProgressScreenState extends State<ProgressScreen> {
                       label: l10n.protein,
                       value: l10n.averageProtein(132),
                       progress: 0.82,
-                      progressColor: LightTheme.primary,
+                      progressColor: context.nutriPrimary,
                     ),
                   ),
 

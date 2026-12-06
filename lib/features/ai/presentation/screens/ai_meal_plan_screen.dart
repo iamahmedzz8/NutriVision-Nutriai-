@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/features/ai/domain/entities/meal_plan_entity.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_cubit.dart';
+import 'package:nutrivision/features/ai/presentation/cubit/nutri_ai_state.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
-class PlannedMeal {
+const String _kPlanPrompt = 'Personalized daily meal plan';
+
+class _MealRow {
   final String slot;
   final String name;
   final String emoji;
-  final int minutes;
   final int kcal;
   final int protein;
 
-  const PlannedMeal({
+  const _MealRow({
     required this.slot,
     required this.name,
     required this.emoji,
-    required this.minutes,
     required this.kcal,
     required this.protein,
   });
@@ -24,41 +30,66 @@ class PlannedMeal {
 class AiMealPlanScreen extends StatelessWidget {
   const AiMealPlanScreen({super.key});
 
-  // Localized mock meals.
-  List<PlannedMeal> _localizedMeals(AppLocalizations l10n) {
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<NutriAiCubit>(
+      create: (_) => sl<NutriAiCubit>()..generatePlan(_kPlanPrompt),
+      child: const _MealPlanView(),
+    );
+  }
+}
+
+class _MealPlanView extends StatelessWidget {
+  const _MealPlanView();
+
+  static String _slotLabel(AppLocalizations l10n, String type) {
+    switch (type.toLowerCase()) {
+      case 'breakfast':
+        return l10n.breakfast;
+      case 'lunch':
+        return l10n.lunch;
+      case 'dinner':
+        return l10n.dinner;
+      case 'snack':
+      case 'snacks':
+        return l10n.snack;
+      default:
+        return type.isEmpty
+            ? type
+            : type[0].toUpperCase() + type.substring(1);
+    }
+  }
+
+  static String _emoji(String type) {
+    switch (type.toLowerCase()) {
+      case 'breakfast':
+        return '🥣';
+      case 'lunch':
+        return '🍗';
+      case 'dinner':
+        return '🐟';
+      case 'snack':
+      case 'snacks':
+        return '🍎';
+      default:
+        return '🍽️';
+    }
+  }
+
+  static List<_MealRow> _rows(AppLocalizations l10n, MealPlanEntity? plan) {
+    if (plan == null || plan.days.isEmpty) return const [];
+
     return [
-      PlannedMeal(
-        slot: l10n.breakfast,
-        name: l10n.proteinOatmeal,
-        emoji: '🥣',
-        minutes: 10,
-        kcal: 420,
-        protein: 32,
-      ),
-      PlannedMeal(
-        slot: l10n.lunch,
-        name: l10n.grilledChickenBowl,
-        emoji: '🍗',
-        minutes: 25,
-        kcal: 580,
-        protein: 55,
-      ),
-      PlannedMeal(
-        slot: l10n.dinner,
-        name: l10n.tunaPotatoBowl,
-        emoji: '🐟',
-        minutes: 15,
-        kcal: 460,
-        protein: 45,
-      ),
-      PlannedMeal(
-        slot: l10n.snack,
-        name: l10n.greekYogurtBerries,
-        emoji: '🍎',
-        minutes: 5,
-        kcal: 180,
-        protein: 18,
-      ),
+      for (final meal in plan.days.first.meals)
+        _MealRow(
+          slot: _slotLabel(l10n, meal.type),
+          name: meal.foods.map((f) => f.name).join(', '),
+          emoji: _emoji(meal.type),
+          kcal: meal.calories,
+          protein: meal.foods
+              .fold<double>(0, (sum, f) => sum + f.proteinGrams)
+              .round(),
+        ),
     ];
   }
 
@@ -66,37 +97,95 @@ class AiMealPlanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final meals = _localizedMeals(l10n);
-
-    final totalKcal = meals.fold<int>(0, (sum, meal) => sum + meal.kcal);
-
-    final totalProtein = meals.fold<int>(0, (sum, meal) => sum + meal.protein);
-
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: context.nutriBackground,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
+        child: BlocBuilder<NutriAiCubit, NutriAiState>(
+          builder: (context, state) {
+            final meals = _rows(l10n, state.plan);
+
+            final totalKcal = meals.fold<int>(
+              0,
+              (sum, meal) => sum + meal.kcal,
+            );
+
+            final totalProtein = meals.fold<int>(
+              0,
+              (sum, meal) => sum + meal.protein,
+            );
+
+            final hasPlan = state.plan != null;
+            final failed = state.status == NutriAiStatus.failure;
+            final loading = state.isLoading;
+            final swapping = state.swappingMeal;
+            final saving = state.savingPlan;
+            final planSaved = state.planSaved;
+            final busy = loading || swapping || saving;
+            final waiting = !hasPlan && !failed;
+
+            void generate() =>
+                context.read<NutriAiCubit>().generatePlan(_kPlanPrompt);
+
+            final onRegenerate = generate;
+
+            Future<void> onSwap() async {
+              final swapped =
+                  await context.read<NutriAiCubit>().swapNextMeal();
+
+              if (!context.mounted || swapped != null) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(l10n.somethingWentWrong),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+
+            Future<void> onAddToPlan() async {
+              final savedCount =
+                  await context.read<NutriAiCubit>().savePlan();
+
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    savedCount > 0 ? l10n.saved : l10n.somethingWentWrong,
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                16, 12, 16, 24,
+              ),
+              children: [
             // Header
             Row(
               children: [
                 Tooltip(
                   message: l10n.back,
                   child: InkWell(
-                    onTap: () => Navigator.maybePop(context),
-                    borderRadius: BorderRadius.circular(12),
+                    onTap: () =>
+                        Navigator.maybePop(context),
+                    borderRadius:
+                    BorderRadius.circular(12),
                     child: Container(
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: AppColors.lightSurface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.lightBorder),
+                        color: context.nutriSurface,
+                        borderRadius:
+                        BorderRadius.circular(12),
+                        border: Border.all(color: context.nutriBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
+                        color: context.nutriTextPrimary,
                       ),
                     ),
                   ),
@@ -106,14 +195,15 @@ class AiMealPlanScreen extends StatelessWidget {
 
                 Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
                     children: [
                       Text(
                         l10n.yourAiMealPlan,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.lightText,
+                          color: context.nutriTextPrimary,
                         ),
                       ),
 
@@ -132,23 +222,67 @@ class AiMealPlanScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            _SummaryCard(kcal: totalKcal, protein: totalProtein),
+            if (waiting)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.aiPurple,
+                  ),
+                ),
+              )
+            else ...[
+              if (hasPlan) ...[
+                _SummaryCard(
+                  kcal: totalKcal,
+                  protein: totalProtein,
+                ),
 
-            const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-            // Planned meals
-            for (final meal in meals) ...[
-              _PlannedMealTile(meal: meal),
-              const SizedBox(height: 10),
+                for (final meal in meals) ...[
+                  _PlannedMealTile(meal: meal),
+                  const SizedBox(height: 10),
+                ],
+              ],
+
+              if (failed && state.errorMessage != null) ...[
+                _PlanError(
+                  message: state.errorMessage!,
+                  retryLabel: l10n.retry,
+                  onRetry: loading ? null : generate,
+                ),
+
+                const SizedBox(height: 10),
+              ],
+
+              if (loading && hasPlan)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Center(
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.aiPurple,
+                      ),
+                    ),
+                  ),
+                ),
             ],
 
             const SizedBox(height: 6),
-
-            // Regenerate
             ElevatedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.auto_awesome, size: 18),
-              label: Text(l10n.regenerateWithAI, textAlign: TextAlign.center),
+              onPressed: busy ? null : onRegenerate,
+              icon: const Icon(
+                Icons.auto_awesome,
+                size: 18,
+              ),
+              label: Text(
+                l10n.regenerateWithAI,
+                textAlign: TextAlign.center,
+              ),
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(0, 52),
                 padding: const EdgeInsets.symmetric(
@@ -156,10 +290,15 @@ class AiMealPlanScreen extends StatelessWidget {
                   vertical: 12,
                 ),
                 backgroundColor: AppColors.aiPurple,
+                disabledBackgroundColor: AppColors.aiPurple.withValues(
+                  alpha: 0.5,
+                ),
+                disabledForegroundColor: Colors.white,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius:
+                  BorderRadius.circular(14),
                 ),
                 textStyle: const TextStyle(
                   fontSize: 14,
@@ -169,27 +308,30 @@ class AiMealPlanScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 10),
-
-            // Meal plan actions
-            Row(
+                Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {},
+                    onPressed:
+                        (busy || !hasPlan) ? null : onSwap,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 52),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 12,
                       ),
-                      backgroundColor: AppColors.lightSurface,
-                      foregroundColor: AppColors.lightText,
-                      side: const BorderSide(color: AppColors.lightBorder),
+                      backgroundColor: context.nutriSurface,
+                      foregroundColor: context.nutriTextPrimary,
+                      side: BorderSide(color: context.nutriBorder),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius:
+                        BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(l10n.swapMeal, textAlign: TextAlign.center),
+                    child: Text(
+                      l10n.swapMeal,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
 
@@ -197,27 +339,95 @@ class AiMealPlanScreen extends StatelessWidget {
 
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: (busy || planSaved || !hasPlan)
+                        ? null
+                        : onAddToPlan,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, 52),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 12,
                       ),
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.nutriPrimary,
+                      disabledBackgroundColor: context.nutriPrimary.withValues(
+                        alpha: 0.5,
+                      ),
+                      disabledForegroundColor: context.nutriOnPrimary,
+                      foregroundColor: context.nutriOnPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius:
+                        BorderRadius.circular(14),
                       ),
                     ),
-                    child: Text(l10n.addToPlan, textAlign: TextAlign.center),
+                    child: Text(
+                      l10n.addToPlan,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],
             ),
           ],
+            );
+          },
         ),
+      ),
+    );
+  }
+}
+
+class _PlanError extends StatelessWidget {
+  final String message;
+  final String retryLabel;
+  final VoidCallback? onRetry;
+
+  const _PlanError({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.error.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.start,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.error,
+            ),
+          ),
+
+          const SizedBox(height: 6),
+
+          GestureDetector(
+            onTap: onRetry,
+            child: Text(
+              retryLabel,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.aiPurple,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -227,7 +437,10 @@ class _SummaryCard extends StatelessWidget {
   final int kcal;
   final int protein;
 
-  const _SummaryCard({required this.kcal, required this.protein});
+  const _SummaryCard({
+    required this.kcal,
+    required this.protein,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -238,9 +451,14 @@ class _SummaryCard extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 14,
+      ),
       decoration: BoxDecoration(
-        color: AppColors.aiPurple.withValues(alpha: 0.1),
+        color: AppColors.aiPurple.withValues(
+          alpha: 0.1,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Wrap(
@@ -250,29 +468,34 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Text(
             numberFormat.format(kcal),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w800,
-              color: AppColors.lightText,
+              color: context.nutriTextPrimary,
             ),
           ),
 
           Text(
             l10n.kcalPerDay,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.secondaryText,
+              color: context.nutriTextSecondary,
             ),
           ),
 
-          const Text('·', style: TextStyle(color: AppColors.secondaryText)),
+          Text(
+            '·',
+            style: TextStyle(
+              color: context.nutriTextSecondary,
+            ),
+          ),
 
           Text(
             l10n.proteinAmount(protein),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: context.nutriPrimary,
             ),
           ),
         ],
@@ -282,9 +505,11 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _PlannedMealTile extends StatelessWidget {
-  final PlannedMeal meal;
+  final _MealRow meal;
 
-  const _PlannedMealTile({required this.meal});
+  const _PlannedMealTile({
+    required this.meal,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -293,9 +518,9 @@ class _PlannedMealTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: context.nutriBorder),
       ),
       child: Row(
         children: [
@@ -304,10 +529,15 @@ class _PlannedMealTile extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: context.nutriPrimary.withValues(
+                alpha: 0.1,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(meal.emoji, style: const TextStyle(fontSize: 24)),
+            child: Text(
+              meal.emoji,
+              style: const TextStyle(fontSize: 24),
+            ),
           ),
 
           const SizedBox(width: 12),
@@ -315,32 +545,20 @@ class _PlannedMealTile extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+              CrossAxisAlignment.start,
               children: [
                 Wrap(
                   spacing: 6,
                   runSpacing: 3,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                  crossAxisAlignment:
+                  WrapCrossAlignment.center,
                   children: [
                     Text(
                       meal.slot,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.secondaryText,
-                      ),
-                    ),
-
-                    const Icon(
-                      Icons.timer_outlined,
-                      size: 11,
-                      color: AppColors.secondaryText,
-                    ),
-
-                    Text(
-                      l10n.minutesShort(meal.minutes),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.secondaryText,
+                        color: context.nutriTextSecondary,
                       ),
                     ),
                   ],
@@ -351,10 +569,10 @@ class _PlannedMealTile extends StatelessWidget {
                 Text(
                   meal.name,
                   textAlign: TextAlign.start,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.lightText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
               ],
@@ -366,15 +584,16 @@ class _PlannedMealTile extends StatelessWidget {
           Flexible(
             flex: 2,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment:
+              CrossAxisAlignment.end,
               children: [
                 Text(
                   l10n.calorieAmount(meal.kcal),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.lightText,
+                    color: context.nutriTextPrimary,
                   ),
                 ),
 
@@ -383,10 +602,10 @@ class _PlannedMealTile extends StatelessWidget {
                 Text(
                   l10n.proteinAmount(meal.protein),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                   ),
                 ),
               ],

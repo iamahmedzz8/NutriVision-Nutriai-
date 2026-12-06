@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
@@ -44,6 +45,7 @@ class CaloriesBarCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Chart title
             Text(
               title,
               textAlign: TextAlign.start,
@@ -56,6 +58,7 @@ class CaloriesBarCard extends StatelessWidget {
 
             const SizedBox(height: 6),
 
+            // Average calories
             Text(
               averageText,
               textAlign: TextAlign.start,
@@ -69,64 +72,77 @@ class CaloriesBarCard extends StatelessWidget {
 
             const SizedBox(height: 18),
 
+            // Calories chart
             if (safeValues.isNotEmpty)
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(safeValues.length, (index) {
-                    final ratio = (safeValues[index] / maxVal)
-                        .clamp(0.0, 1.0)
-                        .toDouble();
+                  children: List.generate(
+                    safeValues.length,
+                        (index) {
+                      final ratio =
+                      (safeValues[index] / maxVal)
+                          .clamp(0.0, 1.0)
+                          .toDouble();
 
-                    final barHeight = 76 * ratio;
+                      final barHeight = 76 * ratio;
 
-                    final isHighlighted = index == highlightIndex;
+                      final isHighlighted =
+                          index == highlightIndex;
 
-                    final label = index < dayLabels.length
-                        ? dayLabels[index]
-                        : '';
+                      final label = index < dayLabels.length
+                          ? dayLabels[index]
+                          : '';
 
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              height: 76,
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  width: 24,
-                                  height: barHeight,
-                                  decoration: BoxDecoration(
-                                    color: isHighlighted
-                                        ? LightTheme.accentOrange
-                                        : context.nutriBackground,
-                                    borderRadius: BorderRadius.circular(8),
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 2,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                height: 76,
+                                child: Align(
+                                  alignment:
+                                  Alignment.bottomCenter,
+                                  child: Container(
+                                    width: 24,
+                                    height: barHeight,
+                                    decoration: BoxDecoration(
+                                      color: isHighlighted
+                                          ? LightTheme
+                                          .accentOrange
+                                          : context.nutriBorder,
+                                      borderRadius:
+                                      BorderRadius.circular(
+                                        8,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
 
-                            const SizedBox(height: 8),
+                              const SizedBox(height: 8),
 
-                            Text(
-                              label,
-                              textDirection: textDirection,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontFamily: 'Manrope',
-                                fontSize: 11,
-                                color: context.nutriTextSecondary,
+                              Text(
+                                label,
+                                textDirection: textDirection,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Manrope',
+                                  fontSize: 11,
+                                  color: context.nutriTextSecondary,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
                 ),
               ),
           ],

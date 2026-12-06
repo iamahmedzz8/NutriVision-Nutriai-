@@ -8,6 +8,11 @@ enum FoodSource {
   manual,
 }
 
+enum ServingUnit {
+  grams,
+  milliliters,
+}
+
 class FoodItemEntity {
   final String id;
   final String name;
@@ -15,14 +20,24 @@ class FoodItemEntity {
   final String emoji;
   final String category;
   final String servingLabel;
+
+  final ServingUnit servingUnit;
+
+  // Legacy field names retained for compatibility.
+  // Values represent the product's serving unit.
+
   final double defaultServingGrams;
   final double detailServingGrams;
+
   final double caloriesPer100g;
   final double proteinPer100g;
   final double carbsPer100g;
   final double fatPer100g;
   final double fiberPer100g;
   final double sugarPer100g;
+
+  final bool hasFiberData;
+  final bool hasSugarData;
 
   final FoodSource source;
   final String? externalId;
@@ -36,20 +51,52 @@ class FoodItemEntity {
     required this.emoji,
     required this.category,
     required this.servingLabel,
+
+    this.servingUnit = ServingUnit.grams,
+
     required this.defaultServingGrams,
     double? detailServingGrams,
+
     required this.caloriesPer100g,
     required this.proteinPer100g,
     required this.carbsPer100g,
     required this.fatPer100g,
-    this.fiberPer100g = 0,
-    this.sugarPer100g = 0,
+
+    double? fiberPer100g,
+    double? sugarPer100g,
+
+    bool? hasFiberData,
+    bool? hasSugarData,
+
     this.source = FoodSource.mock,
     this.externalId,
     this.imageUrl,
     this.barcode,
   }) : detailServingGrams =
-      detailServingGrams ?? defaultServingGrams;
+      detailServingGrams ?? defaultServingGrams,
+        fiberPer100g = fiberPer100g ?? 0,
+        sugarPer100g = sugarPer100g ?? 0,
+        hasFiberData =
+            hasFiberData ?? (fiberPer100g != null),
+        hasSugarData =
+            hasSugarData ?? (sugarPer100g != null);
+
+  // Serving unit helpers.
+
+  bool get isLiquid =>
+      servingUnit == ServingUnit.milliliters;
+
+  String get servingUnitSymbol =>
+      isLiquid ? 'ml' : 'g';
+
+  double get defaultServingAmount =>
+      defaultServingGrams;
+
+  double get detailServingAmount =>
+      detailServingGrams;
+
+  // Nutrition values are per 100 units:
+  // 100 g for solids or 100 ml for liquids.
 
   double exactCaloriesForGrams(double grams) =>
       (caloriesPer100g * grams) / 100;
@@ -62,6 +109,12 @@ class FoodItemEntity {
 
   double exactFatForGrams(double grams) =>
       (fatPer100g * grams) / 100;
+
+  double exactFiberForGrams(double grams) =>
+      (fiberPer100g * grams) / 100;
+
+  double exactSugarForGrams(double grams) =>
+      (sugarPer100g * grams) / 100;
 
   int caloriesForGrams(double grams) =>
       exactCaloriesForGrams(grams).round();
@@ -76,10 +129,16 @@ class FoodItemEntity {
       exactFatForGrams(grams).round();
 
   int fiberForGrams(double grams) =>
-      ((fiberPer100g * grams) / 100).round();
+      exactFiberForGrams(grams).round();
 
   int sugarForGrams(double grams) =>
-      ((sugarPer100g * grams) / 100).round();
+      exactSugarForGrams(grams).round();
+
+  int? availableFiberForGrams(double grams) =>
+      hasFiberData ? fiberForGrams(grams) : null;
+
+  int? availableSugarForGrams(double grams) =>
+      hasSugarData ? sugarForGrams(grams) : null;
 
   int get defaultCalories =>
       caloriesForGrams(defaultServingGrams);

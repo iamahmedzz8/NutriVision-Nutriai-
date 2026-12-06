@@ -1,8 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
-import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
+import 'package:nutrivision/core/services/food_image_service.dart';
+import 'package:nutrivision/core/widgets/food_image_widget.dart';
 import 'package:nutrivision/core/widgets/nutri_card.dart';
 import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
 import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
@@ -20,7 +21,10 @@ class FoodResultCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String _macroSubtitle(AppLocalizations l10n, NumberFormat numberFormat) {
+  String _macroSubtitle(
+      AppLocalizations l10n,
+      NumberFormat numberFormat,
+      ) {
     switch (activeSort) {
       case FoodSortBy.calories:
       case FoodSortBy.protein:
@@ -45,7 +49,10 @@ class FoodResultCard extends StatelessWidget {
       Localizations.localeOf(context).toString(),
     );
 
-    final displayName = FoodLocalization.name(l10n, food);
+    final displayName = FoodLocalization.name(
+      l10n,
+      food,
+    );
 
     final displayServing = FoodLocalization.servingLabel(
       l10n,
@@ -58,7 +65,19 @@ class FoodResultCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          FoodEmojiBadge(emoji: food.emoji),
+          FoodImageWidget(
+            imageUrl: food.imageUrl,
+            assetPath: FoodImageService.assetFor(food.name),
+            emoji: FoodImageService.emojiFor(
+              food.name,
+              fallback: food.emoji,
+            ),
+            width: 54,
+            height: 54,
+            borderRadius: 14,
+            emojiSize: 30,
+            backgroundColor: context.nutriIconTint,
+          ),
 
           const SizedBox(width: 12),
 
@@ -93,6 +112,19 @@ class FoodResultCard extends StatelessWidget {
                     color: context.nutriTextPrimary,
                   ),
                 ),
+
+                if (food.source == FoodSource.usda) ...[
+                  const SizedBox(height: 3),
+
+                  Text(
+                    'USDA',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: context.nutriTextSecondary,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -107,7 +139,7 @@ class FoodResultCard extends StatelessWidget {
               children: [
                 Text(
                   '${numberFormat.format(food.defaultCalories)} '
-                  '${l10n.kcalUnit}',
+                      '${l10n.kcalUnit}',
                   textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 13,
@@ -121,10 +153,10 @@ class FoodResultCard extends StatelessWidget {
                 Text(
                   _macroSubtitle(l10n, numberFormat),
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: context.nutriPrimary,
                   ),
                 ),
               ],

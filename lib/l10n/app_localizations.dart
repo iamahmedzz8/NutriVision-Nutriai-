@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'Sugar'**
   String get sugar;
 
+  /// No description provided for @nutritionNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get nutritionNotAvailable;
+
   /// No description provided for @water.
   ///
   /// In en, this message translates to:
@@ -787,6 +793,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'g'**
   String get gramUnit;
+
+  /// No description provided for @milliliterUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'ml'**
+  String get milliliterUnit;
 
   /// No description provided for @oatmealBanana.
   ///
@@ -1897,6 +1909,654 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assemble bowl with steamed broccoli.'**
   String get recipeTunaStep3;
+
+  /// No description provided for @barcodeLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a product'**
+  String get barcodeLookupTitle;
+
+  /// No description provided for @barcodeLookupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the barcode printed on the food package to find its nutrition information.'**
+  String get barcodeLookupSubtitle;
+
+  /// No description provided for @barcodeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode number'**
+  String get barcodeNumber;
+
+  /// No description provided for @barcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter product barcode'**
+  String get barcodeHint;
+
+  /// No description provided for @findProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Product'**
+  String get findProduct;
+
+  /// No description provided for @lookingUpProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up product...'**
+  String get lookingUpProduct;
+
+  /// No description provided for @barcodeProductNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This product was not found in the database.'**
+  String get barcodeProductNotFound;
+
+  /// No description provided for @invalidProductBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid product barcode.'**
+  String get invalidProductBarcode;
+
+  /// No description provided for @unsupportedBarcodeProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product nutrition information is incomplete or unsupported.'**
+  String get unsupportedBarcodeProduct;
+
+  /// No description provided for @barcodeLookupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load product. Please try again.'**
+  String get barcodeLookupFailed;
+
+  /// No description provided for @poweredByOpenFoodFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by Open Food Facts'**
+  String get poweredByOpenFoodFacts;
+
+  /// No description provided for @openBarcodeCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Camera'**
+  String get openBarcodeCamera;
+
+  /// No description provided for @barcodeScannerInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Position the barcode inside the frame.'**
+  String get barcodeScannerInstruction;
+
+  /// No description provided for @barcodeScannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The barcode will be detected automatically.'**
+  String get barcodeScannerSubtitle;
+
+  /// No description provided for @enterBarcodeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Barcode Manually'**
+  String get enterBarcodeManually;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to access the camera. Please check camera permissions.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @toggleFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Flash'**
+  String get toggleFlash;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Camera'**
+  String get switchCamera;
+
+  /// No description provided for @cameraActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to perform camera action.'**
+  String get cameraActionFailed;
+
+  /// No description provided for @failedToUpdateFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to update favorites. Please try again.'**
+  String get failedToUpdateFavorite;
+
+  /// No description provided for @failedToRemoveFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to remove favorite. Please try again.'**
+  String get failedToRemoveFavorite;
+
+  /// No description provided for @failedToLoadFavoriteStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load favorite status.'**
+  String get failedToLoadFavoriteStatus;
+
+  /// No description provided for @signInToSeeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your profile'**
+  String get signInToSeeProfile;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile.'**
+  String get profileLoadError;
+
+  /// No description provided for @profileSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile.'**
+  String get profileSaveError;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get nameRequired;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be 80 characters or fewer.'**
+  String get nameTooLong;
+
+  /// No description provided for @dietaryPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary preferences'**
+  String get dietaryPreferences;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileUpdated;
+
+  /// No description provided for @settingsSavedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and theme work offline. Account preferences sync when you sign in.'**
+  String get settingsSavedOnDevice;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @mealReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal reminders'**
+  String get mealReminders;
+
+  /// No description provided for @hydrationReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration reminders'**
+  String get hydrationReminders;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsEnabled;
+
+  /// No description provided for @remindersNotScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings are saved, but scheduled notifications are not available yet.'**
+  String get remindersNotScheduled;
+
+  /// No description provided for @persBodyInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Body Information'**
+  String get persBodyInfoTitle;
+
+  /// No description provided for @persGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals & Preferences'**
+  String get persGoalsTitle;
+
+  /// No description provided for @persStep.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {step} OF {total}'**
+  String persStep(int step, int total);
+
+  /// No description provided for @persBodySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your body so NutriAI can personalize your plan.'**
+  String get persBodySubtitle;
+
+  /// No description provided for @persHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get persHeight;
+
+  /// No description provided for @persWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get persWeight;
+
+  /// No description provided for @persAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get persAge;
+
+  /// No description provided for @persTargetWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Target weight'**
+  String get persTargetWeight;
+
+  /// No description provided for @persCm.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get persCm;
+
+  /// No description provided for @persKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get persKg;
+
+  /// No description provided for @persYears.
+  ///
+  /// In en, this message translates to:
+  /// **'years'**
+  String get persYears;
+
+  /// No description provided for @persGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get persGender;
+
+  /// No description provided for @persMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get persMale;
+
+  /// No description provided for @persFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get persFemale;
+
+  /// No description provided for @persGenderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender is used to estimate your energy needs.'**
+  String get persGenderHint;
+
+  /// No description provided for @persContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get persContinue;
+
+  /// No description provided for @persFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish & Save'**
+  String get persFinish;
+
+  /// No description provided for @persRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get persRetry;
+
+  /// No description provided for @persLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile.'**
+  String get persLoadError;
+
+  /// No description provided for @persSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your data. Check your connection and try again.'**
+  String get persSaveError;
+
+  /// No description provided for @persHeightError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a height between 100 and 250 cm'**
+  String get persHeightError;
+
+  /// No description provided for @persWeightError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight between 25 and 300 kg'**
+  String get persWeightError;
+
+  /// No description provided for @persAgeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an age between 10 and 100'**
+  String get persAgeError;
+
+  /// No description provided for @persTargetError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid target weight (25–300 kg)'**
+  String get persTargetError;
+
+  /// No description provided for @persChooseGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose your gender'**
+  String get persChooseGender;
+
+  /// No description provided for @persChooseGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose your goal'**
+  String get persChooseGoal;
+
+  /// No description provided for @persChooseActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose your activity level'**
+  String get persChooseActivity;
+
+  /// No description provided for @persGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your goal?'**
+  String get persGoalTitle;
+
+  /// No description provided for @persGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get persGoal;
+
+  /// No description provided for @persGoalLose.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose weight'**
+  String get persGoalLose;
+
+  /// No description provided for @persGoalMaintain.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintain weight'**
+  String get persGoalMaintain;
+
+  /// No description provided for @persGoalGain.
+  ///
+  /// In en, this message translates to:
+  /// **'Gain weight'**
+  String get persGoalGain;
+
+  /// No description provided for @persActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity level'**
+  String get persActivityTitle;
+
+  /// No description provided for @persActivitySedentary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sedentary'**
+  String get persActivitySedentary;
+
+  /// No description provided for @persActivitySedentaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Little or no exercise'**
+  String get persActivitySedentaryHint;
+
+  /// No description provided for @persActivityLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightly active'**
+  String get persActivityLight;
+
+  /// No description provided for @persActivityLightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'1–3 workouts a week'**
+  String get persActivityLightHint;
+
+  /// No description provided for @persActivityModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderately active'**
+  String get persActivityModerate;
+
+  /// No description provided for @persActivityModerateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3–5 workouts a week'**
+  String get persActivityModerateHint;
+
+  /// No description provided for @persActivityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very active'**
+  String get persActivityHigh;
+
+  /// No description provided for @persActivityHighHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6–7 workouts a week'**
+  String get persActivityHighHint;
+
+  /// No description provided for @persActivityVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra active'**
+  String get persActivityVeryHigh;
+
+  /// No description provided for @persActivityVeryHighHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard training or a physical job'**
+  String get persActivityVeryHighHint;
+
+  /// No description provided for @persDietTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diet type'**
+  String get persDietTitle;
+
+  /// No description provided for @persDietNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No specific diet'**
+  String get persDietNone;
+
+  /// No description provided for @persDietVegetarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get persDietVegetarian;
+
+  /// No description provided for @persDietVegan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegan'**
+  String get persDietVegan;
+
+  /// No description provided for @persDietKeto.
+  ///
+  /// In en, this message translates to:
+  /// **'Keto'**
+  String get persDietKeto;
+
+  /// No description provided for @persDietLowCarb.
+  ///
+  /// In en, this message translates to:
+  /// **'Low carb'**
+  String get persDietLowCarb;
+
+  /// No description provided for @persDietHalal.
+  ///
+  /// In en, this message translates to:
+  /// **'Halal'**
+  String get persDietHalal;
+
+  /// No description provided for @persAllergiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get persAllergiesTitle;
+
+  /// No description provided for @persDislikedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods you dislike'**
+  String get persDislikedTitle;
+
+  /// No description provided for @persRestrictionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dietary restrictions'**
+  String get persRestrictionsTitle;
+
+  /// No description provided for @persNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get persNone;
+
+  /// No description provided for @persPeanuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Peanuts'**
+  String get persPeanuts;
+
+  /// No description provided for @persTreeNuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree nuts'**
+  String get persTreeNuts;
+
+  /// No description provided for @persMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk'**
+  String get persMilk;
+
+  /// No description provided for @persEggs.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get persEggs;
+
+  /// No description provided for @persGluten.
+  ///
+  /// In en, this message translates to:
+  /// **'Gluten'**
+  String get persGluten;
+
+  /// No description provided for @persFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
+  String get persFish;
+
+  /// No description provided for @persShellfish.
+  ///
+  /// In en, this message translates to:
+  /// **'Shellfish'**
+  String get persShellfish;
+
+  /// No description provided for @persMushrooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushrooms'**
+  String get persMushrooms;
+
+  /// No description provided for @persOnions.
+  ///
+  /// In en, this message translates to:
+  /// **'Onions'**
+  String get persOnions;
+
+  /// No description provided for @persSeafood.
+  ///
+  /// In en, this message translates to:
+  /// **'Seafood'**
+  String get persSeafood;
+
+  /// No description provided for @persLiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Liver'**
+  String get persLiver;
+
+  /// No description provided for @persSpicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Spicy food'**
+  String get persSpicy;
+
+  /// No description provided for @persLactoseFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Lactose-free'**
+  String get persLactoseFree;
+
+  /// No description provided for @persGlutenFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Gluten-free'**
+  String get persGlutenFree;
+
+  /// No description provided for @persLowSodium.
+  ///
+  /// In en, this message translates to:
+  /// **'Low sodium'**
+  String get persLowSodium;
+
+  /// No description provided for @persLowSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Low sugar'**
+  String get persLowSugar;
+
+  /// No description provided for @persReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your info'**
+  String get persReviewTitle;
+
+  /// No description provided for @persDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition calculations are estimates, not medical advice.'**
+  String get persDisclaimer;
 }
 
 class _AppLocalizationsDelegate

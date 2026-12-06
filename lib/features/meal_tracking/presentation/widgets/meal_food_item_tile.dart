@@ -1,7 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
-import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
+import 'package:nutrivision/core/services/food_image_service.dart';
+import 'package:nutrivision/core/widgets/food_image_widget.dart';
 import 'package:nutrivision/core/widgets/nutri_card.dart';
 import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
@@ -27,11 +29,20 @@ class MealFoodItemTile extends StatelessWidget {
       Localizations.localeOf(context).toString(),
     );
 
-    final displayName = FoodLocalization.name(l10n, item.food);
+    final food = item.food;
+
+    final displayName = FoodLocalization.name(
+      l10n,
+      food,
+    );
+
+    final servingUnit = item.isLiquid
+        ? l10n.milliliterUnit
+        : l10n.gramUnit;
 
     final displaySubtitle =
-        '${numberFormat.format(item.servingGrams.round())} '
-        '${l10n.gramUnit}'
+        '${numberFormat.format(item.servingAmount.round())} '
+        '$servingUnit'
         ' · '
         '${numberFormat.format(item.calories)} '
         '${l10n.kcalUnit}';
@@ -41,11 +52,21 @@ class MealFoodItemTile extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          FoodEmojiBadge(
-            emoji: item.food.emoji,
-            size: 48,
+          // Food image with local and emoji fallbacks.
+          FoodImageWidget(
+            imageUrl: food.imageUrl,
+            assetPath: FoodImageService.assetFor(
+              food.name,
+            ),
+            emoji: FoodImageService.emojiFor(
+              food.name,
+              fallback: food.emoji,
+            ),
+            width: 48,
+            height: 48,
             borderRadius: 14,
             emojiSize: 24,
+            backgroundColor: context.nutriIconTint,
           ),
 
           const SizedBox(width: 12),

@@ -21,9 +21,13 @@ class LightTheme {
       seedColor: primary,
       brightness: Brightness.light,
       primary: primary,
+      onPrimary: Colors.white,
       secondary: aiPurple,
       tertiary: hydrationBlue,
       surface: surface,
+      onSurface: primaryText,
+      onSurfaceVariant: secondaryText,
+      outline: border,
     );
 
     return ThemeData(
@@ -102,6 +106,19 @@ class LightTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: border,
+          disabledForegroundColor: secondaryText,
+          minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),

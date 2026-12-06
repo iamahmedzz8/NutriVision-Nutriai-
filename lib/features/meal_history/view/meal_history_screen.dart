@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -10,10 +11,12 @@ class MealHistoryScreen extends StatefulWidget {
   const MealHistoryScreen({super.key});
 
   @override
-  State<MealHistoryScreen> createState() => MealHistoryScreenState();
+  State<MealHistoryScreen> createState() =>
+      MealHistoryScreenState();
 }
 
-class MealHistoryScreenState extends State<MealHistoryScreen> {
+class MealHistoryScreenState
+    extends State<MealHistoryScreen> {
   int selectedTab = 0;
 
   double currentKcal = 1550;
@@ -26,12 +29,20 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
     final locale = Localizations.localeOf(context);
     final arabic = locale.languageCode == 'ar';
 
-    final numberFormat = NumberFormat.decimalPattern(locale.toString());
+    final numberFormat = NumberFormat.decimalPattern(
+      locale.toString(),
+    );
 
-    final periods = [l10n.today, l10n.week, l10n.month];
+    final periods = [
+      l10n.today,
+      l10n.week,
+      l10n.month,
+    ];
 
     final progress = targetKcal > 0
-        ? (currentKcal / targetKcal).clamp(0.0, 1.0).toDouble()
+        ? (currentKcal / targetKcal)
+        .clamp(0.0, 1.0)
+        .toDouble()
         : 0.0;
 
     final canPop = Navigator.canPop(context);
@@ -45,29 +56,36 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
 
         leading: canPop
             ? Padding(
-                padding: const EdgeInsetsDirectional.only(start: 16),
-                child: Center(
-                  child: InkWell(
-                    onTap: () {
-                      Navigator.maybePop(context);
-                    },
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: context.nutriSurface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: context.nutriBorder),
-                      ),
-                      child: Icon(
-                        arabic ? Icons.chevron_right : Icons.chevron_left,
-                        color: context.nutriIconTint,
-                      ),
-                    ),
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+          ),
+          child: Center(
+            child: InkWell(
+              onTap: () {
+                Navigator.maybePop(context);
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: context.nutriSurface,
+                  borderRadius:
+                  BorderRadius.circular(14),
+                  border: Border.all(
+                    color: context.nutriBorder,
                   ),
                 ),
-              )
+                child: Icon(
+                  arabic
+                      ? Icons.chevron_right
+                      : Icons.chevron_left,
+                  color: context.nutriTextPrimary,
+                ),
+              ),
+            ),
+          ),
+        )
             : null,
 
         title: Text(
@@ -82,10 +100,13 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          16, 12, 16, 24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Period selector
             PeriodSelectorBar(
               options: periods,
               selectedIndex: selectedTab,
@@ -98,11 +119,13 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
 
             const SizedBox(height: 16),
 
+            // Daily calorie summary
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.dailyTotal,
@@ -117,7 +140,8 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
 
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
+                      alignment:
+                      AlignmentDirectional.centerStart,
                       child: Text(
                         l10n.calorieProgress(
                           numberFormat.format(currentKcal),
@@ -140,8 +164,9 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
                         value: progress,
                         minHeight: 8,
                         backgroundColor: context.nutriBorder,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          LightTheme.primary,
+                        valueColor:
+                        AlwaysStoppedAnimation<Color>(
+                          context.nutriPrimary,
                         ),
                       ),
                     ),
@@ -152,6 +177,7 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
 
             const SizedBox(height: 20),
 
+            // Today heading
             Text(
               l10n.today.toUpperCase(),
               style: TextStyle(
@@ -165,6 +191,7 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
 
             const SizedBox(height: 12),
 
+            // Breakfast
             MealTimelineItem(
               time: '8:15',
               mealType: l10n.breakfast,
@@ -178,6 +205,7 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
               ),
             ),
 
+            // Lunch
             MealTimelineItem(
               time: '1:30',
               mealType: l10n.lunch,
@@ -191,6 +219,7 @@ class MealHistoryScreenState extends State<MealHistoryScreen> {
               ),
             ),
 
+            // Dinner
             MealTimelineItem(
               time: '8:00',
               mealType: l10n.dinner,

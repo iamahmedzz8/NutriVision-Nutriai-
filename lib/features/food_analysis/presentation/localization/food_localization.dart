@@ -1,3 +1,4 @@
+
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/features/food_analysis/domain/entities/food_item_entity.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -6,6 +7,7 @@ class FoodLocalization {
   FoodLocalization._();
 
   // Translate category labels without changing filter values.
+
   static String category(
       AppLocalizations l10n,
       String category,
@@ -25,6 +27,7 @@ class FoodLocalization {
 
   // Translate known mock food IDs only.
   // External API food names remain unchanged.
+
   static String nameById(
       AppLocalizations l10n,
       String id,
@@ -53,10 +56,15 @@ class FoodLocalization {
       return food.name;
     }
 
-    return nameById(l10n, food.id, food.name);
+    return nameById(
+      l10n,
+      food.id,
+      food.name,
+    );
   }
 
   // Translate preparation labels for mock foods.
+
   static String preparation(
       AppLocalizations l10n,
       FoodItemEntity food,
@@ -83,19 +91,31 @@ class FoodLocalization {
     };
   }
 
-  // Translate serving labels without modifying serving grams.
+  // Translate serving labels using the correct unit.
+  // Solid foods use grams, liquids use milliliters.
+
   static String servingLabel(
       AppLocalizations l10n,
       FoodItemEntity food,
       NumberFormat numberFormat,
       ) {
+    final amount = numberFormat.format(
+      food.defaultServingAmount,
+    );
+
+    // Handle liquid products before source-specific labels.
+
+    if (food.isLiquid) {
+      return '$amount ${l10n.milliliterUnit}';
+    }
+
+    // Preserve existing external food serving labels.
+
     if (food.source != FoodSource.mock) {
       return food.servingLabel;
     }
 
-    final amount = numberFormat.format(
-      food.defaultServingGrams,
-    );
+    // Preserve existing mock food translations.
 
     return switch (food.id) {
       'food_chicken_breast' ||
@@ -123,6 +143,7 @@ class FoodLocalization {
   }
 
   // Translate existing food details errors.
+
   static String detailsError(
       AppLocalizations l10n,
       String? message,

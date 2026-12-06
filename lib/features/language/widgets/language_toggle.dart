@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
+import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({super.key, required this.isEnglish});
@@ -11,9 +11,9 @@ class LanguageToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.lightSurface,
+        color: context.nutriSurface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.lightBorder),
+        border: Border.all(color: context.nutriBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -37,13 +37,15 @@ class _ToggleItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary : AppColors.transparent,
+        color: isSelected ? context.nutriPrimary : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: isSelected ? AppColors.white : AppColors.secondaryText,
+          color: isSelected
+              ? (context.isDarkMode ? context.nutriBackground : Colors.white)
+              : context.nutriTextSecondary,
         ),
       ),
     );

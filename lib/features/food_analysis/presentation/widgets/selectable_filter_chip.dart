@@ -1,5 +1,5 @@
+
 import 'package:flutter/material.dart';
-import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
 class SelectableFilterChip extends StatelessWidget {
@@ -20,7 +20,9 @@ class SelectableFilterChip extends StatelessWidget {
       button: true,
       selected: isSelected,
       child: Material(
-        color: isSelected ? AppColors.primary : context.nutriSurface,
+        color: isSelected
+            ? context.nutriPrimary
+            : context.nutriSurface,
 
         borderRadius: BorderRadius.circular(20),
 
@@ -29,14 +31,19 @@ class SelectableFilterChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
 
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 9,
+            ),
 
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
 
               border: isSelected
                   ? null
-                  : Border.all(color: context.nutriBorder),
+                  : Border.all(
+                color: context.nutriBorder,
+              ),
             ),
 
             child: Text(
@@ -45,7 +52,9 @@ class SelectableFilterChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : context.nutriTextPrimary,
+                color: isSelected
+                    ? context.nutriOnPrimary
+                    : context.nutriTextPrimary,
               ),
             ),
           ),

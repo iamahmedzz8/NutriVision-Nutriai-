@@ -174,6 +174,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sugar => 'السكر';
 
   @override
+  String get nutritionNotAvailable => 'غير متوفر';
+
+  @override
   String get water => 'المياه';
 
   @override
@@ -361,6 +364,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gramUnit => 'جم';
+
+  @override
+  String get milliliterUnit => 'مل';
 
   @override
   String get oatmealBanana => 'شوفان وموز';
@@ -978,4 +984,340 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recipeTunaStep3 =>
       'رتّب مكونات الوجبة مع البروكلي المطهو على البخار.';
+
+  @override
+  String get barcodeLookupTitle => 'البحث عن منتج';
+
+  @override
+  String get barcodeLookupSubtitle =>
+      'أدخل الباركود المطبوع على عبوة المنتج لمعرفة قيمه الغذائية.';
+
+  @override
+  String get barcodeNumber => 'رقم الباركود';
+
+  @override
+  String get barcodeHint => 'أدخل باركود المنتج';
+
+  @override
+  String get findProduct => 'البحث عن المنتج';
+
+  @override
+  String get lookingUpProduct => 'جارٍ البحث عن المنتج...';
+
+  @override
+  String get barcodeProductNotFound =>
+      'لم يتم العثور على هذا المنتج في قاعدة البيانات.';
+
+  @override
+  String get invalidProductBarcode => 'يرجى إدخال باركود صالح للمنتج.';
+
+  @override
+  String get unsupportedBarcodeProduct =>
+      'البيانات الغذائية للمنتج غير مكتملة أو غير مدعومة.';
+
+  @override
+  String get barcodeLookupFailed =>
+      'تعذر تحميل المنتج. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get poweredByOpenFoodFacts => 'البيانات مقدمة من Open Food Facts';
+
+  @override
+  String get openBarcodeCamera => 'فتح الكاميرا';
+
+  @override
+  String get barcodeScannerInstruction => 'ضع الباركود داخل الإطار.';
+
+  @override
+  String get barcodeScannerSubtitle => 'سيتم التعرف على الباركود تلقائيًا.';
+
+  @override
+  String get enterBarcodeManually => 'إدخال الباركود يدويًا';
+
+  @override
+  String get cameraUnavailable =>
+      'تعذر الوصول إلى الكاميرا. يرجى التحقق من الأذونات.';
+
+  @override
+  String get toggleFlash => 'تشغيل أو إيقاف الفلاش';
+
+  @override
+  String get switchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get cameraActionFailed => 'تعذر تنفيذ إجراء الكاميرا.';
+
+  @override
+  String get failedToUpdateFavorite =>
+      'تعذر تحديث المفضلة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get failedToRemoveFavorite =>
+      'تعذر حذف العنصر من المفضلة. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get failedToLoadFavoriteStatus => 'تعذر تحميل حالة المفضلة.';
+
+  @override
+  String get signInToSeeProfile => 'سجّل الدخول لعرض ملفك الشخصي';
+
+  @override
+  String get profileLoadError => 'تعذّر تحميل ملفك الشخصي.';
+
+  @override
+  String get profileSaveError => 'تعذّر حفظ ملفك الشخصي.';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get nameRequired => 'أدخل اسمك.';
+
+  @override
+  String get nameTooLong => 'يجب ألا يتجاوز الاسم ٨٠ حرفًا.';
+
+  @override
+  String get dietaryPreferences => 'التفضيلات الغذائية';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي';
+
+  @override
+  String get settingsSavedOnDevice =>
+      'تعمل اللغة والمظهر دون اتصال. تتزامن تفضيلات الحساب بعد تسجيل الدخول.';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get mealReminders => 'تذكيرات الوجبات';
+
+  @override
+  String get hydrationReminders => 'تذكيرات شرب الماء';
+
+  @override
+  String get notificationsEnabled => 'الإشعارات مفعّلة';
+
+  @override
+  String get remindersNotScheduled =>
+      'تُحفظ إعدادات التذكير، لكن الإشعارات المجدولة غير متاحة بعد.';
+
+  @override
+  String get persBodyInfoTitle => 'بيانات الجسم';
+
+  @override
+  String get persGoalsTitle => 'الأهداف والتفضيلات';
+
+  @override
+  String persStep(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get persBodySubtitle => 'أخبرنا عن جسمك ليتمكن NutriAI من تخصيص خطتك.';
+
+  @override
+  String get persHeight => 'الطول';
+
+  @override
+  String get persWeight => 'الوزن';
+
+  @override
+  String get persAge => 'العمر';
+
+  @override
+  String get persTargetWeight => 'الوزن المستهدف';
+
+  @override
+  String get persCm => 'سم';
+
+  @override
+  String get persKg => 'كجم';
+
+  @override
+  String get persYears => 'سنة';
+
+  @override
+  String get persGender => 'النوع';
+
+  @override
+  String get persMale => 'ذكر';
+
+  @override
+  String get persFemale => 'أنثى';
+
+  @override
+  String get persGenderHint => 'يُستخدم النوع لتقدير احتياجك من الطاقة.';
+
+  @override
+  String get persContinue => 'متابعة';
+
+  @override
+  String get persFinish => 'إنهاء وحفظ';
+
+  @override
+  String get persRetry => 'إعادة المحاولة';
+
+  @override
+  String get persLoadError => 'تعذّر تحميل ملفك الشخصي.';
+
+  @override
+  String get persSaveError =>
+      'تعذّر حفظ بياناتك. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get persHeightError => 'أدخل طولًا بين 100 و250 سم';
+
+  @override
+  String get persWeightError => 'أدخل وزنًا بين 25 و300 كجم';
+
+  @override
+  String get persAgeError => 'أدخل عمرًا بين 10 و100';
+
+  @override
+  String get persTargetError => 'أدخل وزنًا مستهدفًا صحيحًا (25–300 كجم)';
+
+  @override
+  String get persChooseGender => 'اختر النوع';
+
+  @override
+  String get persChooseGoal => 'اختر هدفك';
+
+  @override
+  String get persChooseActivity => 'اختر مستوى نشاطك';
+
+  @override
+  String get persGoalTitle => 'ما هو هدفك؟';
+
+  @override
+  String get persGoal => 'الهدف';
+
+  @override
+  String get persGoalLose => 'خسارة الوزن';
+
+  @override
+  String get persGoalMaintain => 'الحفاظ على الوزن';
+
+  @override
+  String get persGoalGain => 'زيادة الوزن';
+
+  @override
+  String get persActivityTitle => 'مستوى النشاط';
+
+  @override
+  String get persActivitySedentary => 'خامل';
+
+  @override
+  String get persActivitySedentaryHint => 'قليل أو بدون تمارين';
+
+  @override
+  String get persActivityLight => 'نشاط خفيف';
+
+  @override
+  String get persActivityLightHint => '1–3 تمارين أسبوعيًا';
+
+  @override
+  String get persActivityModerate => 'نشاط متوسط';
+
+  @override
+  String get persActivityModerateHint => '3–5 تمارين أسبوعيًا';
+
+  @override
+  String get persActivityHigh => 'نشاط مرتفع';
+
+  @override
+  String get persActivityHighHint => '6–7 تمارين أسبوعيًا';
+
+  @override
+  String get persActivityVeryHigh => 'نشاط مرتفع جدًا';
+
+  @override
+  String get persActivityVeryHighHint => 'تدريب شاق أو عمل بدني';
+
+  @override
+  String get persDietTitle => 'نوع النظام الغذائي';
+
+  @override
+  String get persDietNone => 'بدون نظام محدد';
+
+  @override
+  String get persDietVegetarian => 'نباتي';
+
+  @override
+  String get persDietVegan => 'نباتي صرف';
+
+  @override
+  String get persDietKeto => 'كيتو';
+
+  @override
+  String get persDietLowCarb => 'قليل الكربوهيدرات';
+
+  @override
+  String get persDietHalal => 'حلال';
+
+  @override
+  String get persAllergiesTitle => 'الحساسية';
+
+  @override
+  String get persDislikedTitle => 'أطعمة لا تفضلها';
+
+  @override
+  String get persRestrictionsTitle => 'قيود غذائية';
+
+  @override
+  String get persNone => 'لا يوجد';
+
+  @override
+  String get persPeanuts => 'الفول السوداني';
+
+  @override
+  String get persTreeNuts => 'المكسرات';
+
+  @override
+  String get persMilk => 'الحليب';
+
+  @override
+  String get persEggs => 'البيض';
+
+  @override
+  String get persGluten => 'الجلوتين';
+
+  @override
+  String get persFish => 'السمك';
+
+  @override
+  String get persShellfish => 'المحار والقشريات';
+
+  @override
+  String get persMushrooms => 'الفطر';
+
+  @override
+  String get persOnions => 'البصل';
+
+  @override
+  String get persSeafood => 'المأكولات البحرية';
+
+  @override
+  String get persLiver => 'الكبدة';
+
+  @override
+  String get persSpicy => 'الأطعمة الحارة';
+
+  @override
+  String get persLactoseFree => 'خالٍ من اللاكتوز';
+
+  @override
+  String get persGlutenFree => 'خالٍ من الجلوتين';
+
+  @override
+  String get persLowSodium => 'قليل الصوديوم';
+
+  @override
+  String get persLowSugar => 'قليل السكر';
+
+  @override
+  String get persReviewTitle => 'مراجعة بياناتك';
+
+  @override
+  String get persDisclaimer => 'الحسابات الغذائية تقديرية وليست توصية طبية.';
 }

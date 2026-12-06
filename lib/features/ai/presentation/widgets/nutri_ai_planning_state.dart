@@ -46,7 +46,6 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
       children: [
-        // Header
         Text(
           l10n.nutriAI,
           textAlign: TextAlign.start,
@@ -81,8 +80,6 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
         ),
 
         const SizedBox(height: 12),
-
-        // Animated skeleton cards
         for (var i = 0; i < 3; i++) ...[
           ExcludeSemantics(
             child: AnimatedBuilder(

@@ -1,6 +1,6 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
-import 'package:nutrivision/core/theme/light_theme.dart';
 
 class MealTimelineItem extends StatelessWidget {
   final String time;
@@ -30,6 +30,7 @@ class MealTimelineItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Timeline and time
           SizedBox(
             width: 46,
             child: Column(
@@ -49,7 +50,10 @@ class MealTimelineItem extends StatelessWidget {
 
                 if (showLine)
                   Expanded(
-                    child: Container(width: 1.5, color: context.nutriBorder),
+                    child: Container(
+                      width: 1.5,
+                      color: context.nutriBorder,
+                    ),
                   ),
               ],
             ),
@@ -57,6 +61,7 @@ class MealTimelineItem extends StatelessWidget {
 
           const SizedBox(width: 8),
 
+          // Meal card
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -68,13 +73,17 @@ class MealTimelineItem extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
+                        // Meal icon
                         Container(
                           width: 54,
                           height: 54,
                           decoration: BoxDecoration(
                             color: context.nutriBackground,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: context.nutriBorder),
+                            borderRadius:
+                            BorderRadius.circular(14),
+                            border: Border.all(
+                              color: context.nutriBorder,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: leadingIcon,
@@ -82,11 +91,14 @@ class MealTimelineItem extends StatelessWidget {
 
                         const SizedBox(width: 12),
 
+                        // Meal information
                         Expanded(
                           flex: 3,
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
                             children: [
                               Text(
                                 mealType,
@@ -116,11 +128,14 @@ class MealTimelineItem extends StatelessWidget {
 
                         const SizedBox(width: 8),
 
+                        // Nutrition information
                         Flexible(
                           flex: 2,
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment:
+                            CrossAxisAlignment.end,
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
                             children: [
                               Text(
                                 calories,
@@ -138,11 +153,11 @@ class MealTimelineItem extends StatelessWidget {
                               Text(
                                 protein,
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: LightTheme.primary,
+                                  color: context.nutriPrimary,
                                 ),
                               ),
                             ],

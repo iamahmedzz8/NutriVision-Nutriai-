@@ -1,4 +1,5 @@
 class Meal {
+  final String? id;
   final String type;
   final String icon;
   final String name;
@@ -9,6 +10,7 @@ class Meal {
   final double fat;
 
   const Meal({
+    this.id,
     required this.type,
     required this.icon,
     required this.name,

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
@@ -58,7 +59,9 @@ class MetricStatCard extends StatelessWidget {
                 value: safeProgress,
                 minHeight: 6,
                 backgroundColor: context.nutriBorder,
-                valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  progressColor,
+                ),
               ),
             ),
           ],

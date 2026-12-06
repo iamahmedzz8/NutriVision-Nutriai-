@@ -48,10 +48,26 @@ class RecipeMockDataSource {
     ),
   ];
 
-  Future<List<RecipeModel>> getRecipes() async => _recipes;
+  final List<RecipeModel> _generated = [];
+
+  void cacheGeneratedRecipes(Iterable<RecipeModel> recipes) {
+    for (final recipe in recipes) {
+      final index = _generated.indexWhere((r) => r.id == recipe.id);
+      if (index >= 0) {
+        _generated[index] = recipe;
+      } else {
+        _generated.add(recipe);
+      }
+    }
+  }
+
+  Future<List<RecipeModel>> getRecipes() async => [..._recipes, ..._generated];
 
   Future<RecipeModel?> getRecipeById(String id) async {
     for (final recipe in _recipes) {
+      if (recipe.id == id) return recipe;
+    }
+    for (final recipe in _generated) {
       if (recipe.id == id) return recipe;
     }
     return null;
