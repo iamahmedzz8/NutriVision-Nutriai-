@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class DarkTheme {
   DarkTheme._();
@@ -13,15 +13,10 @@ class DarkTheme {
   static const Color secondaryText = Color(0xFFA5AEA8);
   static const Color border = Color(0xFF303A34);
 
-  static ThemeData get theme => forLocale(
-    const Locale('en'),
-  );
+  static ThemeData get theme => forLocale(const Locale('en'));
 
   static ThemeData forLocale(Locale locale) {
-    final fontFamily =
-    locale.languageCode == 'ar'
-        ? 'Cairo'
-        : 'Manrope';
+    final fontFamily = locale.languageCode == 'ar' ? 'Cairo' : 'Manrope';
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.dark,

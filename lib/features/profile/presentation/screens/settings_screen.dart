@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
@@ -27,18 +26,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(l10n.comingSoon(feature)),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon(feature))));
   }
 
   Future<String?> _choose(
-      String title,
-      List<(String, String)> options,
-      String selected,
-      ) async {
+    String title,
+    List<(String, String)> options,
+    String selected,
+  ) async {
     if (_isChoosing || !mounted) return null;
 
     _isChoosing = true;
@@ -51,17 +46,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (sheetContext) => SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              16, 8, 16, 24,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
                     title,
                     style: const TextStyle(
@@ -76,9 +67,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(option.$2),
                     trailing: selected == option.$1
                         ? const Icon(
-                      Icons.check_rounded,
-                      color: AppColors.primary,
-                    )
+                            Icons.check_rounded,
+                            color: AppColors.primary,
+                          )
                         : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop(option.$1);
@@ -98,14 +89,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<LocaleCubit>();
 
-    final selectedLanguage = await _choose(
-      l10n.language,
-      const [
-        ('en', 'English'),
-        ('ar', 'العربية'),
-      ],
-      cubit.state.languageCode,
-    );
+    final selectedLanguage = await _choose(l10n.language, const [
+      ('en', 'English'),
+      ('ar', 'العربية'),
+    ], cubit.state.languageCode);
 
     if (!mounted || selectedLanguage == null) return;
 
@@ -115,14 +102,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _selectUnits() async {
     final l10n = AppLocalizations.of(context);
 
-    final selectedUnits = await _choose(
-      l10n.units,
-      const [
-        ('metric', 'kg · cm'),
-        ('imperial', 'lb · in'),
-      ],
-      PrefsService.units,
-    );
+    final selectedUnits = await _choose(l10n.units, const [
+      ('metric', 'kg · cm'),
+      ('imperial', 'lb · in'),
+    ], PrefsService.units);
 
     if (!mounted || selectedUnits == null) return;
 
@@ -137,15 +120,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<ThemeCubit>();
 
-    final selectedTheme = await _choose(
-      l10n.darkMode,
-      [
-        ('system', l10n.useDeviceSetting),
-        ('light', l10n.off),
-        ('dark', l10n.on),
-      ],
-      cubit.state.name,
-    );
+    final selectedTheme = await _choose(l10n.darkMode, [
+      ('system', l10n.useDeviceSetting),
+      ('light', l10n.off),
+      ('dark', l10n.on),
+    ], cubit.state.name);
 
     if (!mounted || selectedTheme == null) return;
 
@@ -169,9 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            18, 30, 18, 24,
-          ),
+          padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
           children: [
             NutriReveal(
               child: Row(
@@ -203,14 +180,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ProfileMenuTile(
                     icon: '✎',
                     label: l10n.editProfile,
-                    onTap: () =>
-                        _unavailable(l10n.editProfile),
+                    onTap: () => _unavailable(l10n.editProfile),
                   ),
                   ProfileMenuTile(
                     icon: '🔑',
                     label: l10n.changePassword,
-                    onTap: () =>
-                        _unavailable(l10n.changePassword),
+                    onTap: () => _unavailable(l10n.changePassword),
                   ),
                 ],
               ),
@@ -228,8 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                        const NotificationsScreen(),
+                        builder: (_) => const NotificationsScreen(),
                       ),
                     ),
                   ),
@@ -244,9 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ProfileMenuTile(
                     icon: '🌐',
                     label: l10n.language,
-                    value: locale.languageCode == 'ar'
-                        ? 'العربية'
-                        : 'English',
+                    value: locale.languageCode == 'ar' ? 'العربية' : 'English',
                     onTap: _selectLanguage,
                   ),
                   ProfileMenuTile(
@@ -272,14 +244,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ProfileMenuTile(
                     icon: '🛡️',
                     label: l10n.privacyPolicy,
-                    onTap: () =>
-                        _unavailable(l10n.privacyPolicy),
+                    onTap: () => _unavailable(l10n.privacyPolicy),
                   ),
                   ProfileMenuTile(
                     icon: '🔒',
                     label: l10n.security,
-                    onTap: () =>
-                        _unavailable(l10n.security),
+                    onTap: () => _unavailable(l10n.security),
                   ),
                 ],
               ),
@@ -294,8 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ProfileMenuTile(
                     icon: '❔',
                     label: l10n.helpCenter,
-                    onTap: () =>
-                        _unavailable(l10n.helpCenter),
+                    onTap: () => _unavailable(l10n.helpCenter),
                   ),
                   ProfileMenuTile(
                     icon: 'ℹ️',
@@ -320,10 +289,7 @@ class _SettingsSection extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  const _SettingsSection({
-    required this.title,
-    required this.children,
-  });
+  const _SettingsSection({required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -344,10 +310,7 @@ class _SettingsSection extends StatelessWidget {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 7,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
               color: context.nutriSurface,
               borderRadius: BorderRadius.circular(20),

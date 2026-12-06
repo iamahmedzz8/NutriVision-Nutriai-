@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/features/auth/presentation/screens/login_screen.dart';
@@ -14,10 +13,8 @@ Future<void> _finishOnboarding(BuildContext context) async {
 
   Navigator.pushAndRemoveUntil(
     context,
-    MaterialPageRoute(
-      builder: (_) => LoginScreen(),
-    ),
-        (route) => false,
+    MaterialPageRoute(builder: (_) => LoginScreen()),
+    (route) => false,
   );
 }
 
@@ -31,17 +28,13 @@ class OnboardingScreen extends StatelessWidget {
     return OnboardingPage(
       index: 0,
       emoji: '🥗',
-      cardColor: AppColors.primary.withValues(
-        alpha: 0.1,
-      ),
+      cardColor: AppColors.primary.withValues(alpha: 0.1),
       title: l10n.onboardingNutritionTitle,
       subtitle: l10n.onboardingNutritionSubtitle,
       buttonText: l10n.next,
       onPressed: () => Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => const OnboardingAiScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const OnboardingAiScreen()),
       ),
       onSkip: () => _finishOnboarding(context),
     );
@@ -58,17 +51,13 @@ class OnboardingAiScreen extends StatelessWidget {
     return OnboardingPage(
       index: 1,
       emoji: '✨',
-      cardColor: AppColors.aiPurple.withValues(
-        alpha: 0.12,
-      ),
+      cardColor: AppColors.aiPurple.withValues(alpha: 0.12),
       title: l10n.onboardingAiTitle,
       subtitle: l10n.onboardingAiSubtitle,
       buttonText: l10n.next,
       onPressed: () => Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => const OnboardingGoalsScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const OnboardingGoalsScreen()),
       ),
       onSkip: () => _finishOnboarding(context),
     );
@@ -85,9 +74,7 @@ class OnboardingGoalsScreen extends StatelessWidget {
     return OnboardingPage(
       index: 2,
       emoji: '🎯',
-      cardColor: AppColors.primary.withValues(
-        alpha: 0.1,
-      ),
+      cardColor: AppColors.primary.withValues(alpha: 0.1),
       title: l10n.onboardingGoalsTitle,
       subtitle: l10n.onboardingGoalsSubtitle,
       buttonText: l10n.getStarted,

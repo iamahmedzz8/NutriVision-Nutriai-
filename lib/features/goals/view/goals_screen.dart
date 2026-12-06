@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -27,15 +27,11 @@ class GoalsScreenState extends State<GoalsScreen> {
   double weightMax = 92.5;
 
   int calculatePercent(double current, double max) {
-    if (!current.isFinite ||
-        !max.isFinite ||
-        max <= 0) {
+    if (!current.isFinite || !max.isFinite || max <= 0) {
       return 0;
     }
 
-    return ((current / max) * 100)
-        .clamp(0.0, 100.0)
-        .round();
+    return ((current / max) * 100).clamp(0.0, 100.0).round();
   }
 
   double? extractNumber(String text) {
@@ -50,27 +46,19 @@ class GoalsScreenState extends State<GoalsScreen> {
           .replaceAll(persianDigits[i], '$i');
     }
 
-    cleaned = cleaned
-        .replaceAll('٫', '.')
-        .replaceAll('٬', ',');
+    cleaned = cleaned.replaceAll('٫', '.').replaceAll('٬', ',');
 
-    if (RegExp(
-      r'^\d{1,3}(,\d{3})+(\.\d+)?$',
-    ).hasMatch(cleaned)) {
+    if (RegExp(r'^\d{1,3}(,\d{3})+(\.\d+)?$').hasMatch(cleaned)) {
       cleaned = cleaned.replaceAll(',', '');
     }
 
-    if (!RegExp(
-      r'^\d+(\.\d+)?$',
-    ).hasMatch(cleaned)) {
+    if (!RegExp(r'^\d+(\.\d+)?$').hasMatch(cleaned)) {
       return null;
     }
 
     final parsed = double.tryParse(cleaned);
 
-    if (parsed == null ||
-        !parsed.isFinite ||
-        parsed <= 0) {
+    if (parsed == null || !parsed.isFinite || parsed <= 0) {
       return null;
     }
 
@@ -78,10 +66,10 @@ class GoalsScreenState extends State<GoalsScreen> {
   }
 
   Future<void> editGoalDialog(
-      String label,
-      String currentText,
-      ValueChanged<double> onSaveNumber,
-      ) async {
+    String label,
+    String currentText,
+    ValueChanged<double> onSaveNumber,
+  ) async {
     final l10n = AppLocalizations.of(context);
 
     String inputValue = currentText;
@@ -108,8 +96,7 @@ class GoalsScreenState extends State<GoalsScreen> {
             key: formKey,
             child: TextFormField(
               initialValue: currentText,
-              keyboardType:
-              const TextInputType.numberWithOptions(
+              keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               textDirection: TextDirection.ltr,
@@ -148,27 +135,19 @@ class GoalsScreenState extends State<GoalsScreen> {
 
             ElevatedButton(
               onPressed: () {
-                if (formKey.currentState?.validate() !=
-                    true) {
+                if (formKey.currentState?.validate() != true) {
                   return;
                 }
 
-                final parsed =
-                extractNumber(inputValue);
+                final parsed = extractNumber(inputValue);
 
                 if (parsed != null) {
-                  Navigator.pop(
-                    dialogContext,
-                    parsed,
-                  );
+                  Navigator.pop(dialogContext, parsed);
                 }
               },
               child: const Text(
                 'Save placeholder',
-                style: TextStyle(
-                  fontFamily: 'Manrope',
-                  color: Colors.white,
-                ),
+                style: TextStyle(fontFamily: 'Manrope', color: Colors.white),
               ),
             ),
           ],
@@ -189,29 +168,18 @@ class GoalsScreenState extends State<GoalsScreen> {
 
     final arabic = locale.languageCode == 'ar';
 
-    final numberFormat = NumberFormat.decimalPattern(
-      locale.toString(),
-    );
+    final numberFormat = NumberFormat.decimalPattern(locale.toString());
 
     final caloriesPercent = calculatePercent(
       dailyCaloriesValue,
       dailyCaloriesMax,
     );
 
-    final proteinPercent = calculatePercent(
-      proteinValue,
-      proteinMax,
-    );
+    final proteinPercent = calculatePercent(proteinValue, proteinMax);
 
-    final waterPercent = calculatePercent(
-      waterValue,
-      waterMax,
-    );
+    final waterPercent = calculatePercent(waterValue, waterMax);
 
-    final weightPercent = calculatePercent(
-      weightValue,
-      weightMax,
-    );
+    final weightPercent = calculatePercent(weightValue, weightMax);
 
     return Scaffold(
       backgroundColor: context.nutriBackground,
@@ -220,9 +188,7 @@ class GoalsScreenState extends State<GoalsScreen> {
         leadingWidth: 64,
 
         leading: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-          ),
+          padding: const EdgeInsetsDirectional.only(start: 16),
           child: Center(
             child: InkWell(
               onTap: () {
@@ -234,18 +200,13 @@ class GoalsScreenState extends State<GoalsScreen> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: context.nutriSurface,
-                  borderRadius:
-                  BorderRadius.circular(14),
-                  border: Border.all(
-                    color: context.nutriBorder,
-                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: context.nutriBorder),
                 ),
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: Icon(
-                    arabic
-                        ? Icons.chevron_right
-                        : Icons.chevron_left,
+                    arabic ? Icons.chevron_right : Icons.chevron_left,
                     color: context.nutriIconTint,
                   ),
                 ),
@@ -266,15 +227,13 @@ class GoalsScreenState extends State<GoalsScreen> {
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          16, 12, 16, 24,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           children: [
             GoalCard(
               title: l10n.dailyCalories,
               valueText:
-              '${numberFormat.format(dailyCaloriesValue.round())} '
+                  '${numberFormat.format(dailyCaloriesValue.round())} '
                   '${l10n.kcalUnit}',
               percentage: caloriesPercent,
               barColor: LightTheme.accentOrange,
@@ -282,7 +241,7 @@ class GoalsScreenState extends State<GoalsScreen> {
                 editGoalDialog(
                   l10n.dailyCalories,
                   dailyCaloriesValue.round().toString(),
-                      (newVal) {
+                  (newVal) {
                     setState(() {
                       dailyCaloriesValue = newVal;
                     });
@@ -296,20 +255,18 @@ class GoalsScreenState extends State<GoalsScreen> {
             GoalCard(
               title: l10n.protein,
               valueText:
-              '${numberFormat.format(proteinValue.round())} '
+                  '${numberFormat.format(proteinValue.round())} '
                   '${l10n.gramUnit}',
               percentage: proteinPercent,
               barColor: LightTheme.primary,
               onEdit: () {
-                editGoalDialog(
-                  l10n.protein,
-                  proteinValue.round().toString(),
-                      (newVal) {
-                    setState(() {
-                      proteinValue = newVal;
-                    });
-                  },
-                );
+                editGoalDialog(l10n.protein, proteinValue.round().toString(), (
+                  newVal,
+                ) {
+                  setState(() {
+                    proteinValue = newVal;
+                  });
+                });
               },
             ),
 
@@ -318,20 +275,16 @@ class GoalsScreenState extends State<GoalsScreen> {
             GoalCard(
               title: l10n.water,
               valueText:
-              '${numberFormat.format(waterValue)} '
+                  '${numberFormat.format(waterValue)} '
                   '${l10n.literUnit}',
               percentage: waterPercent,
               barColor: LightTheme.hydrationBlue,
               onEdit: () {
-                editGoalDialog(
-                  l10n.water,
-                  waterValue.toString(),
-                      (newVal) {
-                    setState(() {
-                      waterValue = newVal;
-                    });
-                  },
-                );
+                editGoalDialog(l10n.water, waterValue.toString(), (newVal) {
+                  setState(() {
+                    waterValue = newVal;
+                  });
+                });
               },
             ),
 
@@ -340,20 +293,18 @@ class GoalsScreenState extends State<GoalsScreen> {
             GoalCard(
               title: l10n.weightGoal,
               valueText:
-              '${numberFormat.format(weightValue)} '
+                  '${numberFormat.format(weightValue)} '
                   '${l10n.kilograms}',
               percentage: weightPercent,
               barColor: LightTheme.primary,
               onEdit: () {
-                editGoalDialog(
-                  l10n.weightGoal,
-                  weightValue.toString(),
-                      (newVal) {
-                    setState(() {
-                      weightValue = newVal;
-                    });
-                  },
-                );
+                editGoalDialog(l10n.weightGoal, weightValue.toString(), (
+                  newVal,
+                ) {
+                  setState(() {
+                    weightValue = newVal;
+                  });
+                });
               },
             ),
 
@@ -363,8 +314,7 @@ class GoalsScreenState extends State<GoalsScreen> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
+                  ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       backgroundColor: AppColors.primary,
                       content: Text(

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
@@ -16,6 +16,7 @@ import 'package:nutrivision/features/food_analysis/presentation/cubit/food_detai
 import 'package:nutrivision/features/food_analysis/presentation/widgets/macro_breakdown_bar.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:nutrivision/features/food_analysis/presentation/localization/food_localization.dart';
+
 class FoodDetailsScreen extends StatelessWidget {
   final String foodId;
   final FoodItemEntity? initialFood;
@@ -31,15 +32,10 @@ class FoodDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<FoodDetailsCubit>(
-      create: (_) => sl<FoodDetailsCubit>()
-        ..loadFood(
-          foodId: foodId,
-          initialFood: initialFood,
-        ),
-      child: _FoodDetailsView(
-        foodId: foodId,
-        targetMealId: targetMealId,
-      ),
+      create: (_) =>
+          sl<FoodDetailsCubit>()
+            ..loadFood(foodId: foodId, initialFood: initialFood),
+      child: _FoodDetailsView(foodId: foodId, targetMealId: targetMealId),
     );
   }
 }
@@ -48,15 +44,12 @@ class _FoodDetailsView extends StatelessWidget {
   final String foodId;
   final String? targetMealId;
 
-  const _FoodDetailsView({
-    required this.foodId,
-    this.targetMealId,
-  });
+  const _FoodDetailsView({required this.foodId, this.targetMealId});
 
   Future<void> _showServingSheet(
-      BuildContext context,
-      double currentGrams,
-      ) async {
+    BuildContext context,
+    double currentGrams,
+  ) async {
     final cubit = context.read<FoodDetailsCubit>();
 
     final l10n = AppLocalizations.of(context);
@@ -72,9 +65,7 @@ class _FoodDetailsView extends StatelessWidget {
       backgroundColor: context.nutriSurface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
@@ -83,13 +74,10 @@ class _FoodDetailsView extends StatelessWidget {
               top: false,
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    20, 20, 20, 28,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Sheet title
                       Text(
@@ -98,8 +86,7 @@ class _FoodDetailsView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color:
-                          sheetContext.nutriTextPrimary,
+                          color: sheetContext.nutriTextPrimary,
                         ),
                       ),
 
@@ -108,7 +95,7 @@ class _FoodDetailsView extends StatelessWidget {
                       // Current serving
                       Text(
                         '${numberFormat.format(tempGrams.round())} '
-                            '${l10n.gramUnit}',
+                        '${l10n.gramUnit}',
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
@@ -122,20 +109,13 @@ class _FoodDetailsView extends StatelessWidget {
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
-                        children: [
-                          50.0,
-                          100.0,
-                          150.0,
-                          200.0,
-                        ].map((preset) {
-                          final selected =
-                              tempGrams.round() ==
-                                  preset.round();
+                        children: [50.0, 100.0, 150.0, 200.0].map((preset) {
+                          final selected = tempGrams.round() == preset.round();
 
                           return ChoiceChip(
                             label: Text(
                               '${numberFormat.format(preset.round())} '
-                                  '${l10n.gramUnit}',
+                              '${l10n.gramUnit}',
                             ),
                             selected: selected,
                             onSelected: (_) {
@@ -149,15 +129,13 @@ class _FoodDetailsView extends StatelessWidget {
 
                       // Serving slider
                       Slider(
-                        value: tempGrams
-                            .clamp(25.0, 500.0)
-                            .toDouble(),
+                        value: tempGrams.clamp(25.0, 500.0).toDouble(),
                         min: 25,
                         max: 500,
                         divisions: 19,
                         activeColor: AppColors.primary,
                         label:
-                        '${numberFormat.format(tempGrams.clamp(25.0, 500.0).round())} '
+                            '${numberFormat.format(tempGrams.clamp(25.0, 500.0).round())} '
                             '${l10n.gramUnit}',
                         onChanged: (value) {
                           setSheetState(() {
@@ -172,9 +150,7 @@ class _FoodDetailsView extends StatelessWidget {
                         label: l10n.applyServing,
                         onPressed: () {
                           if (!cubit.isClosed) {
-                            cubit.updateServingGrams(
-                              tempGrams,
-                            );
+                            cubit.updateServingGrams(tempGrams);
                           }
 
                           Navigator.pop(sheetContext);
@@ -191,11 +167,8 @@ class _FoodDetailsView extends StatelessWidget {
     );
   }
 
-  Future<void> _onAddToMeal(
-      BuildContext context,
-      ) async {
-    final updatedMeal =
-    await context.read<FoodDetailsCubit>().addToMeal(
+  Future<void> _onAddToMeal(BuildContext context) async {
+    final updatedMeal = await context.read<FoodDetailsCubit>().addToMeal(
       mealId: targetMealId,
     );
 
@@ -218,9 +191,7 @@ class _FoodDetailsView extends StatelessWidget {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          l10n.addedToMeal(updatedMeal.name),
-        ),
+        content: Text(l10n.addedToMeal(updatedMeal.name)),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -228,9 +199,7 @@ class _FoodDetailsView extends StatelessWidget {
     Navigator.pushNamed(
       context,
       AppRoutes.mealDetails,
-      arguments: MealDetailsArgs(
-        mealId: updatedMeal.id,
-      ),
+      arguments: MealDetailsArgs(mealId: updatedMeal.id),
     );
   }
 
@@ -251,13 +220,10 @@ class _FoodDetailsView extends StatelessWidget {
       backgroundColor: context.nutriBackground,
 
       body: SafeArea(
-        child: BlocBuilder<
-            FoodDetailsCubit,
-            FoodDetailsState>(
+        child: BlocBuilder<FoodDetailsCubit, FoodDetailsState>(
           builder: (context, state) {
             // Loading state
-            if (state.isLoading &&
-                state.food == null) {
+            if (state.isLoading && state.food == null) {
               return const Padding(
                 padding: EdgeInsets.all(20),
                 child: NutriLoadingState(),
@@ -265,18 +231,15 @@ class _FoodDetailsView extends StatelessWidget {
             }
 
             // Error state
-            if (state.errorMessage != null &&
-                state.food == null) {
+            if (state.errorMessage != null && state.food == null) {
               return NutriErrorState(
                 message: FoodLocalization.detailsError(
                   l10n,
                   state.errorMessage,
                 ),
-                onRetry: () => context
-                    .read<FoodDetailsCubit>()
-                    .loadFood(foodId: foodId),
-                onGoBack: () =>
-                    Navigator.maybePop(context),
+                onRetry: () =>
+                    context.read<FoodDetailsCubit>().loadFood(foodId: foodId),
+                onGoBack: () => Navigator.maybePop(context),
               );
             }
 
@@ -287,19 +250,14 @@ class _FoodDetailsView extends StatelessWidget {
             }
 
             final servingText = l10n.servingAmount(
-              numberFormat.format(
-                state.servingGrams.round(),
-              ),
+              numberFormat.format(state.servingGrams.round()),
             );
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                20, 12, 20, 28,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
 
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Food image / emoji
                   Stack(
@@ -309,16 +267,12 @@ class _FoodDetailsView extends StatelessWidget {
                         height: 230,
                         decoration: BoxDecoration(
                           color: context.nutriIconTint,
-                          borderRadius:
-                          BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           food.emoji,
-                          style: const TextStyle(
-                            fontSize: 74,
-                            height: 1.1,
-                          ),
+                          style: const TextStyle(fontSize: 74, height: 1.1),
                         ),
                       ),
 
@@ -327,9 +281,9 @@ class _FoodDetailsView extends StatelessWidget {
                           top: 12,
                           start: 12,
                           child: AppBackButton(
-                            backgroundColor: context
-                                .nutriSurface
-                                .withValues(alpha: 0.85),
+                            backgroundColor: context.nutriSurface.withValues(
+                              alpha: 0.85,
+                            ),
                             showBorder: false,
                           ),
                         ),
@@ -357,7 +311,7 @@ class _FoodDetailsView extends StatelessWidget {
                     food.preparation.trim().isEmpty
                         ? servingText
                         : '${FoodLocalization.preparation(l10n, food)}'
-                        ' · $servingText',
+                              ' · $servingText',
                     textAlign: TextAlign.start,
                     style: TextStyle(
                       fontSize: 13,
@@ -372,13 +326,10 @@ class _FoodDetailsView extends StatelessWidget {
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
-                    crossAxisAlignment:
-                    WrapCrossAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        numberFormat.format(
-                          state.calories,
-                        ),
+                        numberFormat.format(state.calories),
                         style: const TextStyle(
                           fontSize: 44,
                           fontWeight: FontWeight.w800,
@@ -392,8 +343,7 @@ class _FoodDetailsView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color:
-                          context.nutriTextSecondary,
+                          color: context.nutriTextSecondary,
                         ),
                       ),
                     ],
@@ -415,9 +365,7 @@ class _FoodDetailsView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: MacroStatTile(
-                          value: formatGrams(
-                            state.protein,
-                          ),
+                          value: formatGrams(state.protein),
                           label: l10n.protein,
                           valueColor: AppColors.primary,
                         ),
@@ -427,12 +375,9 @@ class _FoodDetailsView extends StatelessWidget {
 
                       Expanded(
                         child: MacroStatTile(
-                          value: formatGrams(
-                            state.carbs,
-                          ),
+                          value: formatGrams(state.carbs),
                           label: l10n.carbs,
-                          valueColor:
-                          AppColors.accentOrange,
+                          valueColor: AppColors.accentOrange,
                         ),
                       ),
 
@@ -440,12 +385,9 @@ class _FoodDetailsView extends StatelessWidget {
 
                       Expanded(
                         child: MacroStatTile(
-                          value: formatGrams(
-                            state.fat,
-                          ),
+                          value: formatGrams(state.fat),
                           label: l10n.fat,
-                          valueColor:
-                          AppColors.hydrationBlue,
+                          valueColor: AppColors.hydrationBlue,
                         ),
                       ),
                     ],
@@ -460,17 +402,11 @@ class _FoodDetailsView extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () =>
-                              _showServingSheet(
-                                context,
-                                state.servingGrams,
-                              ),
-                          borderRadius:
-                          BorderRadius.circular(8),
+                              _showServingSheet(context, state.servingGrams),
+                          borderRadius: BorderRadius.circular(8),
                           child: _NutritionFactRow(
                             label: l10n.servingSize,
-                            value: formatGrams(
-                              state.servingGrams.round(),
-                            ),
+                            value: formatGrams(state.servingGrams.round()),
                           ),
                         ),
 
@@ -478,18 +414,14 @@ class _FoodDetailsView extends StatelessWidget {
 
                         _NutritionFactRow(
                           label: l10n.fiber,
-                          value: formatGrams(
-                            state.fiber,
-                          ),
+                          value: formatGrams(state.fiber),
                         ),
 
                         const SizedBox(height: 14),
 
                         _NutritionFactRow(
                           label: l10n.sugar,
-                          value: formatGrams(
-                            state.sugar,
-                          ),
+                          value: formatGrams(state.sugar),
                         ),
                       ],
                     ),
@@ -523,12 +455,9 @@ class _FoodDetailsView extends StatelessWidget {
                           ? AppColors.figmaError
                           : context.nutriTextPrimary,
                     ),
-                    textColor: state.isFavorite
-                        ? AppColors.figmaError
-                        : null,
-                    onPressed: () => context
-                        .read<FoodDetailsCubit>()
-                        .toggleFavorite(),
+                    textColor: state.isFavorite ? AppColors.figmaError : null,
+                    onPressed: () =>
+                        context.read<FoodDetailsCubit>().toggleFavorite(),
                   ),
                 ],
               ),
@@ -544,10 +473,7 @@ class _NutritionFactRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _NutritionFactRow({
-    required this.label,
-    required this.value,
-  });
+  const _NutritionFactRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

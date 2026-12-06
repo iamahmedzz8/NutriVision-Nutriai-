@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
@@ -16,10 +15,8 @@ Widget _buildTestApp({
 }) {
   return MaterialApp(
     locale: locale,
-    localizationsDelegates:
-    AppLocalizations.localizationsDelegates,
-    supportedLocales:
-    AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     onGenerateRoute: AppRoutes.onGenerateRoute,
     home: home,
   );
@@ -44,157 +41,104 @@ void main() {
 
   tearDown(() async => sl.reset());
 
-  testWidgets(
-    'Empty meals state opens food search',
-        (tester) async {
-      _configureScreen(tester);
+  testWidgets('Empty meals state opens food search', (tester) async {
+    _configureScreen(tester);
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          home: const HomeScreen(initialMeals: []),
-        ),
-      );
+    await tester.pumpWidget(
+      _buildTestApp(home: const HomeScreen(initialMeals: [])),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(HomeScreen)),
-      );
+    final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)));
 
-      expect(
-        find.text(l10n.noMeals),
-        findsOneWidget,
-      );
+    expect(find.text(l10n.noMeals), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text(l10n.addMeal));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.addMeal));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(SearchFoodScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(SearchFoodScreen), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.takeException(), isNull);
+  });
 
-  testWidgets(
-    'Planning and offline states render and Retry responds',
-        (tester) async {
-      _configureScreen(tester);
+  testWidgets('Planning and offline states render and Retry responds', (
+    tester,
+  ) async {
+    _configureScreen(tester);
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          home: const NutriAiScreen(isLoading: true),
-        ),
-      );
+    await tester.pumpWidget(
+      _buildTestApp(home: const NutriAiScreen(isLoading: true)),
+    );
 
-      // Planning state contains a repeating animation.
-      await tester.pump(
-        const Duration(milliseconds: 900),
-      );
+    // Planning state contains a repeating animation.
+    await tester.pump(const Duration(milliseconds: 900));
 
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(NutriAiScreen)),
-      );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(NutriAiScreen)),
+    );
 
-      expect(
-        find.textContaining(l10n.aiThinking),
-        findsOneWidget,
-      );
+    expect(find.textContaining(l10n.aiThinking), findsOneWidget);
 
-      expect(
-        find.text(l10n.creatingMealPlan),
-        findsOneWidget,
-      );
+    expect(find.text(l10n.creatingMealPlan), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          home: NutriOfflineScreen(
-            checkConnection: () async => false,
-          ),
-        ),
-      );
+    await tester.pumpWidget(
+      _buildTestApp(
+        home: NutriOfflineScreen(checkConnection: () async => false),
+      ),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(
-        find.text("You're offline"),
-        findsOneWidget,
-      );
+    expect(find.text("You're offline"), findsOneWidget);
 
-      await tester.tap(find.text('Retry'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.text('Still offline. Please try again.'),
-        findsOneWidget,
-      );
+    expect(find.text('Still offline. Please try again.'), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.takeException(), isNull);
+  });
 
-  testWidgets(
-    'Arabic empty meals state renders in RTL and opens search',
-        (tester) async {
-      _configureScreen(tester);
+  testWidgets('Arabic empty meals state renders in RTL and opens search', (
+    tester,
+  ) async {
+    _configureScreen(tester);
 
-      await tester.pumpWidget(
-        _buildTestApp(
-          locale: const Locale('ar'),
-          home: const HomeScreen(initialMeals: []),
-        ),
-      );
+    await tester.pumpWidget(
+      _buildTestApp(
+        locale: const Locale('ar'),
+        home: const HomeScreen(initialMeals: []),
+      ),
+    );
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      final context = tester.element(
-        find.byType(HomeScreen),
-      );
+    final context = tester.element(find.byType(HomeScreen));
 
-      final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context);
 
-      expect(
-        Localizations.localeOf(context).languageCode,
-        'ar',
-      );
+    expect(Localizations.localeOf(context).languageCode, 'ar');
 
-      expect(
-        Directionality.of(context),
-        TextDirection.rtl,
-      );
+    expect(Directionality.of(context), TextDirection.rtl);
 
-      expect(
-        find.text(l10n.noMeals),
-        findsOneWidget,
-      );
+    expect(find.text(l10n.noMeals), findsOneWidget);
 
-      expect(
-        find.text('No meals yet'),
-        findsNothing,
-      );
+    expect(find.text('No meals yet'), findsNothing);
 
-      expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text(l10n.addMeal));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.addMeal));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.byType(SearchFoodScreen),
-        findsOneWidget,
-      );
+    expect(find.byType(SearchFoodScreen), findsOneWidget);
 
-      expect(
-        find.text(l10n.searchFood),
-        findsOneWidget,
-      );
+    expect(find.text(l10n.searchFood), findsOneWidget);
 
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.takeException(), isNull);
+  });
 }

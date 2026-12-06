@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class BodyMetricCard extends StatelessWidget {
   const BodyMetricCard({
@@ -38,8 +37,7 @@ class BodyMetricCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment:
-                  CrossAxisAlignment.baseline,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     // Later: replace with a TextField
@@ -52,10 +50,7 @@ class BodyMetricCard extends StatelessWidget {
 
                     const SizedBox(width: 6),
 
-                    Text(
-                      unit,
-                      style: textTheme.bodyMedium,
-                    ),
+                    Text(unit, style: textTheme.bodyMedium),
                   ],
                 ),
               ),

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
@@ -24,16 +24,11 @@ class GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final locale =
-    Localizations.localeOf(context).toString();
+    final locale = Localizations.localeOf(context).toString();
 
-    final progress = (percentage / 100.0)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final progress = (percentage / 100.0).clamp(0.0, 1.0).toDouble();
 
-    final percentageText =
-    NumberFormat.percentPattern(locale)
-        .format(progress);
+    final percentageText = NumberFormat.percentPattern(locale).format(progress);
 
     return Card(
       child: Padding(
@@ -42,13 +37,11 @@ class GoalCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         title,
@@ -56,8 +49,7 @@ class GoalCard extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: 'Manrope',
                           fontSize: 13,
-                          color:
-                          context.nutriTextSecondary,
+                          color: context.nutriTextSecondary,
                         ),
                       ),
 
@@ -84,8 +76,7 @@ class GoalCard extends StatelessWidget {
                     message: l10n.editGoal(title),
                     child: InkWell(
                       onTap: onEdit,
-                      borderRadius:
-                      BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8),
                       child: const Padding(
                         padding: EdgeInsets.all(8),
                         child: Icon(
@@ -107,10 +98,7 @@ class GoalCard extends StatelessWidget {
                 value: progress,
                 minHeight: 7,
                 backgroundColor: context.nutriBorder,
-                valueColor:
-                AlwaysStoppedAnimation<Color>(
-                  barColor,
-                ),
+                valueColor: AlwaysStoppedAnimation<Color>(barColor),
               ),
             ),
 

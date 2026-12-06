@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -21,10 +20,7 @@ class FoodResultCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String _macroSubtitle(
-      AppLocalizations l10n,
-      NumberFormat numberFormat,
-      ) {
+  String _macroSubtitle(AppLocalizations l10n, NumberFormat numberFormat) {
     switch (activeSort) {
       case FoodSortBy.calories:
       case FoodSortBy.protein:
@@ -49,13 +45,9 @@ class FoodResultCard extends StatelessWidget {
       Localizations.localeOf(context).toString(),
     );
 
-    final displayName = FoodLocalization.name(
-      l10n,
-      food,
-    );
+    final displayName = FoodLocalization.name(l10n, food);
 
-    final displayServing =
-    FoodLocalization.servingLabel(
+    final displayServing = FoodLocalization.servingLabel(
       l10n,
       food,
       numberFormat,
@@ -66,17 +58,14 @@ class FoodResultCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: [
-          FoodEmojiBadge(
-            emoji: food.emoji,
-          ),
+          FoodEmojiBadge(emoji: food.emoji),
 
           const SizedBox(width: 12),
 
           Expanded(
             flex: 3,
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -113,13 +102,12 @@ class FoodResultCard extends StatelessWidget {
           Flexible(
             flex: 2,
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '${numberFormat.format(food.defaultCalories)} '
-                      '${l10n.kcalUnit}',
+                  '${l10n.kcalUnit}',
                   textAlign: TextAlign.end,
                   style: TextStyle(
                     fontSize: 13,

@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/features/personalization/presentation/personalization_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -34,21 +33,16 @@ class SignUpScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           l10n.createAccount,
-                          style: textTheme.headlineMedium
-                              ?.copyWith(
+                          style: textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          l10n.signUpSubtitle,
-                          style: textTheme.bodyMedium,
-                        ),
+                        Text(l10n.signUpSubtitle, style: textTheme.bodyMedium),
                       ],
                     ),
                   ),
@@ -58,21 +52,16 @@ class SignUpScreen extends StatelessWidget {
               const SizedBox(height: 24),
 
               // Full Name
-              AuthTextField(
-                label: l10n.fullName,
-                hint: l10n.enterName,
-              ),
+              AuthTextField(label: l10n.fullName, hint: l10n.enterName),
 
               const SizedBox(height: 16),
 
               // Email
-
               AuthTextField(
                 label: l10n.email,
                 hint: l10n.enterEmail,
                 keyboardType: TextInputType.emailAddress,
               ),
-
 
               const SizedBox(height: 16),
 
@@ -110,8 +99,7 @@ class SignUpScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) =>
-                      const PersonalizationScreen(),
+                      builder: (_) => const PersonalizationScreen(),
                     ),
                   );
                 },
@@ -129,14 +117,11 @@ class SignUpScreen extends StatelessWidget {
               AuthFooter(
                 question: l10n.alreadyHaveAccount,
                 actionText: l10n.signIn,
-                onActionTap: () =>
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const LoginScreen(),
-                      ),
-                          (route) => false,
-                    ),
+                onActionTap: () => Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                ),
               ),
             ],
           ),

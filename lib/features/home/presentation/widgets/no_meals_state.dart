@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -7,10 +6,7 @@ import 'package:nutrivision/l10n/app_localizations.dart';
 class NoMealsState extends StatelessWidget {
   final VoidCallback onAddMeal;
 
-  const NoMealsState({
-    super.key,
-    required this.onAddMeal,
-  });
+  const NoMealsState({super.key, required this.onAddMeal});
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +14,7 @@ class NoMealsState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 24,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -30,15 +24,9 @@ class NoMealsState extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: context.nutriIconTint,
-                borderRadius:
-                BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: const Text(
-                '🍽️',
-                style: TextStyle(
-                  fontSize: 42,
-                ),
-              ),
+              child: const Text('🍽️', style: TextStyle(fontSize: 42)),
             ),
 
             const SizedBox(height: 17),
@@ -58,10 +46,7 @@ class NoMealsState extends StatelessWidget {
             Text(
               l10n.logFirstMeal,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: context.nutriTextSecondary,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: context.nutriTextSecondary, fontSize: 13),
             ),
 
             const SizedBox(height: 13),
@@ -77,8 +62,7 @@ class NoMealsState extends StatelessWidget {
                   vertical: 10,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(13),
                 ),
               ),
               child: Text(

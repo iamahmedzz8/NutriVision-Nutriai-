@@ -1,34 +1,24 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/app_back_button.dart';
 import 'package:nutrivision/core/widgets/nutri_reveal.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
-enum _NotificationFilter {
-  all,
-  goals,
-  nutriAi,
-}
+enum _NotificationFilter { all, goals, nutriAi }
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  State<NotificationsScreen> createState() =>
-      _NotificationsScreenState();
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-class _NotificationsScreenState
-    extends State<NotificationsScreen> {
-  _NotificationFilter _filter =
-      _NotificationFilter.all;
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  _NotificationFilter _filter = _NotificationFilter.all;
 
   // Localized mock notifications.
-  List<_NotificationItem> _localizedItems(
-      AppLocalizations l10n,
-      ) {
+  List<_NotificationItem> _localizedItems(AppLocalizations l10n) {
     return [
       _NotificationItem(
         '🔥',
@@ -73,27 +63,18 @@ class _NotificationsScreenState
 
     final items = _localizedItems(l10n);
 
-    final visibleItems =
-    _filter == _NotificationFilter.all
+    final visibleItems = _filter == _NotificationFilter.all
         ? items
-        : items
-        .where(
-          (item) => item.category == _filter,
-    )
-        .toList();
+        : items.where((item) => item.category == _filter).toList();
 
     final reduceMotion =
-        MediaQuery.maybeOf(context)
-            ?.disableAnimations ??
-            false;
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return Scaffold(
       backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            18, 30, 18, 24,
-          ),
+          padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
           children: [
             // Header
             NutriReveal(
@@ -106,8 +87,7 @@ class _NotificationsScreenState
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment:
-                      AlignmentDirectional.centerStart,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         l10n.notifications,
                         style: TextStyle(
@@ -133,39 +113,30 @@ class _NotificationsScreenState
                 children: [
                   _FilterChip(
                     label: l10n.all,
-                    selected:
-                    _filter ==
-                        _NotificationFilter.all,
+                    selected: _filter == _NotificationFilter.all,
                     onTap: () {
                       setState(() {
-                        _filter =
-                            _NotificationFilter.all;
+                        _filter = _NotificationFilter.all;
                       });
                     },
                   ),
 
                   _FilterChip(
                     label: l10n.goals,
-                    selected:
-                    _filter ==
-                        _NotificationFilter.goals,
+                    selected: _filter == _NotificationFilter.goals,
                     onTap: () {
                       setState(() {
-                        _filter =
-                            _NotificationFilter.goals;
+                        _filter = _NotificationFilter.goals;
                       });
                     },
                   ),
 
                   _FilterChip(
                     label: '✦ ${l10n.nutriAI}',
-                    selected:
-                    _filter ==
-                        _NotificationFilter.nutriAi,
+                    selected: _filter == _NotificationFilter.nutriAi,
                     onTap: () {
                       setState(() {
-                        _filter =
-                            _NotificationFilter.nutriAi;
+                        _filter = _NotificationFilter.nutriAi;
                       });
                     },
                   ),
@@ -208,12 +179,7 @@ class _NotificationItem {
   final String time;
   final _NotificationFilter category;
 
-  const _NotificationItem(
-      this.emoji,
-      this.message,
-      this.time,
-      this.category,
-      );
+  const _NotificationItem(this.emoji, this.message, this.time, this.category);
 }
 
 class _FilterChip extends StatelessWidget {
@@ -230,9 +196,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion =
-        MediaQuery.maybeOf(context)
-            ?.disableAnimations ??
-            false;
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
     return Semantics(
       button: true,
@@ -245,37 +209,22 @@ class _FilterChip extends StatelessWidget {
               : const Duration(milliseconds: 260),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            color: selected
-                ? AppColors.primary
-                : context.nutriSurface,
-            border: selected
-                ? null
-                : Border.all(
-              color: context.nutriBorder,
-            ),
-            borderRadius:
-            BorderRadius.circular(22),
+            color: selected ? AppColors.primary : context.nutriSurface,
+            border: selected ? null : Border.all(color: context.nutriBorder),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius:
-            BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(22),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 13,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
               child: Text(
                 label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: selected
-                      ? Colors.white
-                      : context.nutriTextPrimary,
+                  color: selected ? Colors.white : context.nutriTextPrimary,
                   fontSize: 12,
-                  fontWeight: selected
-                      ? FontWeight.w700
-                      : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),
@@ -289,24 +238,16 @@ class _FilterChip extends StatelessWidget {
 class _NotificationCard extends StatelessWidget {
   final _NotificationItem item;
 
-  const _NotificationCard({
-    required this.item,
-  });
+  const _NotificationCard({required this.item});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 62,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 10,
-      ),
+      constraints: const BoxConstraints(minHeight: 62),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
       decoration: BoxDecoration(
         color: context.nutriSurface,
-        borderRadius:
-        BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
@@ -316,21 +257,12 @@ class _NotificationCard extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: item.category ==
-                  _NotificationFilter.nutriAi
-                  ? AppColors.aiPurple.withValues(
-                alpha: 0.12,
-              )
+              color: item.category == _NotificationFilter.nutriAi
+                  ? AppColors.aiPurple.withValues(alpha: 0.12)
                   : context.nutriIconTint,
-              borderRadius:
-              BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              item.emoji,
-              style: const TextStyle(
-                fontSize: 20,
-              ),
-            ),
+            child: Text(item.emoji, style: const TextStyle(fontSize: 20)),
           ),
 
           const SizedBox(width: 10),
@@ -338,15 +270,13 @@ class _NotificationCard extends StatelessWidget {
           // Message and time
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.message,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    color:
-                    context.nutriTextPrimary,
+                    color: context.nutriTextPrimary,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),
@@ -358,8 +288,7 @@ class _NotificationCard extends StatelessWidget {
                   item.time,
                   textAlign: TextAlign.start,
                   style: TextStyle(
-                    color:
-                    context.nutriTextSecondary,
+                    color: context.nutriTextSecondary,
                     fontSize: 11,
                   ),
                 ),

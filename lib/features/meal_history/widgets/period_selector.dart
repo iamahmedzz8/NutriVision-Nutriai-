@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
@@ -21,56 +21,48 @@ class PeriodSelectorBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.nutriSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: context.nutriBorder,
-        ),
+        border: Border.all(color: context.nutriBorder),
       ),
       child: Row(
-        children: List.generate(
-          options.length,
-              (index) {
-            final isSelected = index == selectedIndex;
+        children: List.generate(options.length, (index) {
+          final isSelected = index == selectedIndex;
 
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: isSelected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    onChanged(index);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 10,
-                      horizontal: 4,
-                    ),
-                    decoration: BoxDecoration(
+          return Expanded(
+            child: Semantics(
+              button: true,
+              selected: isSelected,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  onChanged(index);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected ? LightTheme.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    options[index],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: isSelected
-                          ? LightTheme.primary
-                          : Colors.transparent,
-                      borderRadius:
-                      BorderRadius.circular(20),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      options[index],
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Manrope',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? Colors.white
-                            : context.nutriTextSecondary,
-                      ),
+                          ? Colors.white
+                          : context.nutriTextSecondary,
                     ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        }),
       ),
     );
   }

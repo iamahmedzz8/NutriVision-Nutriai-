@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/widgets/food_emoji_badge.dart';
@@ -28,10 +27,7 @@ class MealFoodItemTile extends StatelessWidget {
       Localizations.localeOf(context).toString(),
     );
 
-    final displayName = FoodLocalization.name(
-      l10n,
-      item.food,
-    );
+    final displayName = FoodLocalization.name(l10n, item.food);
 
     final displaySubtitle =
         '${numberFormat.format(item.servingGrams.round())} '

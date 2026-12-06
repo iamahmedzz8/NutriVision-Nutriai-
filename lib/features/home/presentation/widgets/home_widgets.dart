@@ -1,7 +1,9 @@
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
+
 import '../../../../core/widgets/app_card.dart';
 import '../../../meal_tracking/models/meal.dart';
 
@@ -10,13 +12,13 @@ bool _isArabic(BuildContext context) =>
 
 Color _track(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkBorder
-        : const Color(0xFFEDEADF);
+    ? AppColors.darkBorder
+    : const Color(0xFFEDEADF);
 
 Color _muted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkSecondaryText
-        : AppColors.secondaryText;
+    ? AppColors.darkSecondaryText
+    : AppColors.secondaryText;
 
 // Language Toggle
 
@@ -24,11 +26,7 @@ class LangToggle extends StatelessWidget {
   final bool arabic;
   final ValueChanged<bool> onChanged;
 
-  const LangToggle({
-    super.key,
-    required this.arabic,
-    required this.onChanged,
-  });
+  const LangToggle({super.key, required this.arabic, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +38,10 @@ class LangToggle extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: theme.cardTheme.color ??
-              theme.colorScheme.surface,
+          color: theme.cardTheme.color ?? theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
-            color: isDark
-                ? AppColors.darkBorder
-                : AppColors.lightBorder,
+            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
         ),
         child: Row(
@@ -92,22 +87,15 @@ class _LanguageButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected
-                ? AppColors.primary
-                : Colors.transparent,
+            color: selected ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(25),
           ),
           child: Text(
             title,
             style: TextStyle(
-              color: selected
-                  ? Colors.white
-                  : _muted(context),
+              color: selected ? Colors.white : _muted(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -124,20 +112,14 @@ class CaloriesCard extends StatelessWidget {
   final int kcal;
   final int goal;
 
-  const CaloriesCard({
-    super.key,
-    required this.kcal,
-    required this.goal,
-  });
+  const CaloriesCard({super.key, required this.kcal, required this.goal});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final arabic = _isArabic(context);
 
-    final progress = goal > 0
-        ? (kcal / goal).clamp(0.0, 1.0)
-        : 0.0;
+    final progress = goal > 0 ? (kcal / goal).clamp(0.0, 1.0) : 0.0;
 
     final muted = _muted(context);
     final remaining = math.max(0, goal - kcal);
@@ -173,10 +155,7 @@ class CaloriesCard extends StatelessWidget {
                     Text(
                       '/ ${_formatNumber(goal)} $unit',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: muted,
-                      ),
+                      style: TextStyle(fontSize: 13, color: muted),
                     ),
                   ],
                 ),
@@ -186,15 +165,11 @@ class CaloriesCard extends StatelessWidget {
           const SizedBox(width: 22),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l10n.calories,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: muted,
-                  ),
+                  style: TextStyle(fontSize: 14, color: muted),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -211,15 +186,10 @@ class CaloriesCard extends StatelessWidget {
                 Text(
                   kcal <= goal
                       ? (arabic
-                      ? 'أنت على المسار الصحيح'
-                      : 'On track for your goal')
-                      : (arabic
-                      ? 'تجاوزت هدفك اليومي'
-                      : 'Goal exceeded'),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: muted,
-                  ),
+                            ? 'أنت على المسار الصحيح'
+                            : 'On track for your goal')
+                      : (arabic ? 'تجاوزت هدفك اليومي' : 'Goal exceeded'),
+                  style: TextStyle(fontSize: 13, color: muted),
                 ),
               ],
             ),
@@ -262,10 +232,7 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const strokeWidth = 13.0;
 
-    final center = Offset(
-      size.width / 2,
-      size.height / 2,
-    );
+    final center = Offset(size.width / 2, size.height / 2);
 
     final radius = (size.width - strokeWidth) / 2;
 
@@ -281,10 +248,7 @@ class _RingPainter extends CustomPainter {
     paint.color = color;
 
     canvas.drawArc(
-      Rect.fromCircle(
-        center: center,
-        radius: radius,
-      ),
+      Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
       2 * math.pi * progress,
       false,
@@ -295,8 +259,8 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
       old.progress != progress ||
-          old.color != color ||
-          old.trackColor != trackColor;
+      old.color != color ||
+      old.trackColor != trackColor;
 }
 
 // Macronutrients Card
@@ -319,16 +283,12 @@ class MacroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabic = _isArabic(context);
 
-    final progress = goal > 0
-        ? (value / goal).clamp(0.0, 1.0)
-        : 0.0;
+    final progress = goal > 0 ? (value / goal).clamp(0.0, 1.0) : 0.0;
 
     final unit = arabic ? 'جم' : 'g';
 
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(
-        12, 14, 12, 14,
-      ),
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -339,10 +299,7 @@ class MacroCard extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _muted(context),
-                ),
+                style: TextStyle(fontSize: 13, color: _muted(context)),
               ),
             ),
           ),
@@ -352,12 +309,9 @@ class MacroCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               '${value.toStringAsFixed(0)} / '
-                  '${goal.toStringAsFixed(0)} $unit',
+              '${goal.toStringAsFixed(0)} $unit',
               textDirection: TextDirection.ltr,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
           ),
           const SizedBox(height: 10),
@@ -367,8 +321,7 @@ class MacroCard extends StatelessWidget {
               value: progress,
               minHeight: 8,
               backgroundColor: _track(context),
-              valueColor:
-              AlwaysStoppedAnimation<Color>(color),
+              valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
         ],
@@ -382,15 +335,9 @@ class MacroCard extends StatelessWidget {
 class MealTile extends StatelessWidget {
   final Meal meal;
 
-  const MealTile({
-    super.key,
-    required this.meal,
-  });
+  const MealTile({super.key, required this.meal});
 
-  String _localizedMealType(
-      BuildContext context,
-      String type,
-      ) {
+  String _localizedMealType(BuildContext context, String type) {
     final l10n = AppLocalizations.of(context);
 
     return switch (type.trim().toLowerCase()) {
@@ -431,28 +378,19 @@ class MealTile extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(
-                alpha: 0.10,
-              ),
+              color: AppColors.primary.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
-              meal.icon,
-              style: const TextStyle(fontSize: 28),
-            ),
+            child: Text(meal.icon, style: const TextStyle(fontSize: 28)),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   _localizedMealType(context, meal.type),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: muted,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: muted),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -465,24 +403,15 @@ class MealTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  meal.time,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: muted,
-                  ),
-                ),
+                Text(meal.time, style: TextStyle(fontSize: 12.5, color: muted)),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: 8,
-            ),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   '${meal.kcal} $calorieUnit',
@@ -494,7 +423,7 @@ class MealTile extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${meal.protein.toStringAsFixed(0)} '
-                      '$gramUnit ${l10n.protein}',
+                  '$gramUnit ${l10n.protein}',
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
@@ -526,8 +455,7 @@ class WaterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark =
-        Theme.of(context).brightness == Brightness.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final arabic = _isArabic(context);
     final unit = arabic ? 'لتر' : 'L';
@@ -535,10 +463,7 @@ class WaterBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 16,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         decoration: BoxDecoration(
           color: AppColors.hydrationBlue.withValues(
             alpha: isDark ? 0.18 : 0.12,
@@ -547,10 +472,7 @@ class WaterBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Text(
-              '💧',
-              style: TextStyle(fontSize: 16),
-            ),
+            const Text('💧', style: TextStyle(fontSize: 16)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -565,7 +487,7 @@ class WaterBar extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               '${water.toStringAsFixed(1)} $unit / '
-                  '${goal.toStringAsFixed(1)} $unit',
+              '${goal.toStringAsFixed(1)} $unit',
               textDirection: TextDirection.ltr,
               style: const TextStyle(
                 color: AppColors.hydrationBlue,

@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/features/favorites/domain/entities/favorite_item_entity.dart';
@@ -20,18 +19,14 @@ class FavoritesTabBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 48,
-      ),
+      constraints: const BoxConstraints(minHeight: 48),
 
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
         color: context.nutriSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.nutriBorder,
-        ),
+        border: Border.all(color: context.nutriBorder),
       ),
 
       child: Row(
@@ -39,10 +34,8 @@ class FavoritesTabBar extends StatelessWidget {
           // Foods
           _TabSegment(
             label: l10n.favoriteFoods,
-            isSelected:
-            selectedTab == FavoriteType.food,
-            onTap: () =>
-                onTabSelected(FavoriteType.food),
+            isSelected: selectedTab == FavoriteType.food,
+            onTap: () => onTabSelected(FavoriteType.food),
           ),
 
           const SizedBox(width: 4),
@@ -50,10 +43,8 @@ class FavoritesTabBar extends StatelessWidget {
           // Recipes
           _TabSegment(
             label: l10n.favoriteRecipes,
-            isSelected:
-            selectedTab == FavoriteType.recipe,
-            onTap: () =>
-                onTabSelected(FavoriteType.recipe),
+            isSelected: selectedTab == FavoriteType.recipe,
+            onTap: () => onTabSelected(FavoriteType.recipe),
           ),
 
           const SizedBox(width: 4),
@@ -61,10 +52,8 @@ class FavoritesTabBar extends StatelessWidget {
           // Meals
           _TabSegment(
             label: l10n.favoriteMeals,
-            isSelected:
-            selectedTab == FavoriteType.meal,
-            onTap: () =>
-                onTabSelected(FavoriteType.meal),
+            isSelected: selectedTab == FavoriteType.meal,
+            onTap: () => onTabSelected(FavoriteType.meal),
           ),
         ],
       ),
@@ -91,9 +80,7 @@ class _TabSegment extends StatelessWidget {
         selected: isSelected,
 
         child: Material(
-          color: isSelected
-              ? AppColors.primary
-              : Colors.transparent,
+          color: isSelected ? AppColors.primary : Colors.transparent,
 
           borderRadius: BorderRadius.circular(12),
 
@@ -102,14 +89,9 @@ class _TabSegment extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
 
             child: Container(
-              constraints: const BoxConstraints(
-                minHeight: 38,
-              ),
+              constraints: const BoxConstraints(minHeight: 38),
 
-              padding: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
 
               alignment: Alignment.center,
 
@@ -118,12 +100,8 @@ class _TabSegment extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: isSelected
-                      ? FontWeight.w700
-                      : FontWeight.w600,
-                  color: isSelected
-                      ? Colors.white
-                      : context.nutriTextSecondary,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? Colors.white : context.nutriTextSecondary,
                 ),
               ),
             ),

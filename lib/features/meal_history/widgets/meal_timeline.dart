@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
@@ -49,10 +49,7 @@ class MealTimelineItem extends StatelessWidget {
 
                 if (showLine)
                   Expanded(
-                    child: Container(
-                      width: 1.5,
-                      color: context.nutriBorder,
-                    ),
+                    child: Container(width: 1.5, color: context.nutriBorder),
                   ),
               ],
             ),
@@ -76,11 +73,8 @@ class MealTimelineItem extends StatelessWidget {
                           height: 54,
                           decoration: BoxDecoration(
                             color: context.nutriBackground,
-                            borderRadius:
-                            BorderRadius.circular(14),
-                            border: Border.all(
-                              color: context.nutriBorder,
-                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: context.nutriBorder),
                           ),
                           alignment: Alignment.center,
                           child: leadingIcon,
@@ -91,10 +85,8 @@ class MealTimelineItem extends StatelessWidget {
                         Expanded(
                           flex: 3,
                           child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                            mainAxisAlignment:
-                            MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 mealType,
@@ -102,8 +94,7 @@ class MealTimelineItem extends StatelessWidget {
                                 style: TextStyle(
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
-                                  color: context
-                                      .nutriTextSecondary,
+                                  color: context.nutriTextSecondary,
                                 ),
                               ),
 
@@ -116,8 +107,7 @@ class MealTimelineItem extends StatelessWidget {
                                   fontFamily: 'Manrope',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
-                                  color: context
-                                      .nutriTextPrimary,
+                                  color: context.nutriTextPrimary,
                                 ),
                               ),
                             ],
@@ -129,10 +119,8 @@ class MealTimelineItem extends StatelessWidget {
                         Flexible(
                           flex: 2,
                           child: Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.end,
-                            mainAxisAlignment:
-                            MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 calories,
@@ -141,8 +129,7 @@ class MealTimelineItem extends StatelessWidget {
                                   fontFamily: 'Manrope',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: context
-                                      .nutriTextPrimary,
+                                  color: context.nutriTextPrimary,
                                 ),
                               ),
 

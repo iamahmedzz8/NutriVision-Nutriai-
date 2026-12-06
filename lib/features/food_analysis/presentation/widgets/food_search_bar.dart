@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -20,15 +19,11 @@ class FoodSearchBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 50,
-      ),
+      constraints: const BoxConstraints(minHeight: 50),
       decoration: BoxDecoration(
         color: context.nutriSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: context.nutriBorder,
-        ),
+        border: Border.all(color: context.nutriBorder),
       ),
       alignment: Alignment.center,
 
@@ -54,8 +49,7 @@ class FoodSearchBar extends StatelessWidget {
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
 
-              contentPadding:
-              const EdgeInsets.symmetric(
+              contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 13,
               ),
@@ -66,8 +60,7 @@ class FoodSearchBar extends StatelessWidget {
                 color: context.nutriTextSecondary,
               ),
 
-              prefixIconConstraints:
-              const BoxConstraints(
+              prefixIconConstraints: const BoxConstraints(
                 minWidth: 44,
                 minHeight: 44,
               ),
@@ -82,15 +75,14 @@ class FoodSearchBar extends StatelessWidget {
 
               suffixIcon: value.text.isNotEmpty
                   ? IconButton(
-                tooltip: l10n.clearSearch,
-                onPressed: onClear,
-                icon: Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color:
-                  context.nutriTextSecondary,
-                ),
-              )
+                      tooltip: l10n.clearSearch,
+                      onPressed: onClear,
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: context.nutriTextSecondary,
+                      ),
+                    )
                   : null,
             ),
           );

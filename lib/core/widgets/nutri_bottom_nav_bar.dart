@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -18,8 +18,7 @@ class NutriBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final arabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
       height: 61,
@@ -40,10 +39,8 @@ class NutriBottomNavBar extends StatelessWidget {
               child: _NavItem(
                 icon: Icons.home_outlined,
                 label: l10n.home,
-                isSelected:
-                activeTab == NutriNavTab.home,
-                onTap: () =>
-                    onTabSelected(NutriNavTab.home),
+                isSelected: activeTab == NutriNavTab.home,
+                onTap: () => onTabSelected(NutriNavTab.home),
               ),
             ),
           ),
@@ -54,10 +51,8 @@ class NutriBottomNavBar extends StatelessWidget {
               child: _NavItem(
                 icon: Icons.menu_rounded,
                 label: arabic ? 'الوجبات' : 'Meals',
-                isSelected:
-                activeTab == NutriNavTab.meals,
-                onTap: () =>
-                    onTabSelected(NutriNavTab.meals),
+                isSelected: activeTab == NutriNavTab.meals,
+                onTap: () => onTabSelected(NutriNavTab.meals),
               ),
             ),
           ),
@@ -67,8 +62,7 @@ class NutriBottomNavBar extends StatelessWidget {
             color: AppColors.aiPurple,
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
-              onTap: () =>
-                  onTabSelected(NutriNavTab.ai),
+              onTap: () => onTabSelected(NutriNavTab.ai),
               borderRadius: BorderRadius.circular(20),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -108,10 +102,8 @@ class NutriBottomNavBar extends StatelessWidget {
               child: _NavItem(
                 icon: Icons.pie_chart_outline_rounded,
                 label: l10n.progress,
-                isSelected:
-                activeTab == NutriNavTab.progress,
-                onTap: () =>
-                    onTabSelected(NutriNavTab.progress),
+                isSelected: activeTab == NutriNavTab.progress,
+                onTap: () => onTabSelected(NutriNavTab.progress),
               ),
             ),
           ),
@@ -123,10 +115,8 @@ class NutriBottomNavBar extends StatelessWidget {
                 icon: Icons.person_outline_rounded,
                 selectedEmoji: '😊',
                 label: l10n.profile,
-                isSelected:
-                activeTab == NutriNavTab.profile,
-                onTap: () =>
-                    onTabSelected(NutriNavTab.profile),
+                isSelected: activeTab == NutriNavTab.profile,
+                onTap: () => onTabSelected(NutriNavTab.profile),
               ),
             ),
           ),
@@ -153,13 +143,9 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected
-        ? AppColors.primary
-        : context.nutriTextSecondary;
+    final color = isSelected ? AppColors.primary : context.nutriTextSecondary;
 
-    final duration =
-    MediaQuery.maybeOf(context)?.disableAnimations ??
-        false
+    final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
         ? Duration.zero
         : const Duration(milliseconds: 260);
 
@@ -170,10 +156,7 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4,
-            vertical: 3,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -181,20 +164,12 @@ class _NavItem extends StatelessWidget {
                 scale: isSelected ? 1.12 : 1,
                 duration: duration,
                 curve: Curves.easeOutBack,
-                child: isSelected &&
-                    selectedEmoji != null
+                child: isSelected && selectedEmoji != null
                     ? Text(
-                  selectedEmoji!,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    height: 1,
-                  ),
-                )
-                    : Icon(
-                  icon,
-                  size: 18,
-                  color: color,
-                ),
+                        selectedEmoji!,
+                        style: const TextStyle(fontSize: 18, height: 1),
+                      )
+                    : Icon(icon, size: 18, color: color),
               ),
 
               const SizedBox(height: 2),
@@ -208,9 +183,7 @@ class _NavItem extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight: isSelected
-                        ? FontWeight.w700
-                        : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     color: color,
                   ),
                 ),

@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/services/prefs_service.dart';
 import 'package:nutrivision/features/auth/widgets/auth_back_button.dart';
@@ -20,10 +19,8 @@ class PersonalizationScreen extends StatelessWidget {
 
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (_) => const MainNavigationScreen(),
-      ),
-          (route) => false,
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      (route) => false,
     );
   }
 
@@ -50,13 +47,11 @@ class PersonalizationScreen extends StatelessWidget {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           l10n.bodyInformation,
-                          style: textTheme.headlineMedium
-                              ?.copyWith(
+                          style: textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -65,10 +60,7 @@ class PersonalizationScreen extends StatelessWidget {
 
                         Text(
                           l10n.stepOf(2, 5),
-                          style: textTheme.bodyMedium
-                              ?.copyWith(
-                            fontSize: 11,
-                          ),
+                          style: textTheme.bodyMedium?.copyWith(fontSize: 11),
                         ),
                       ],
                     ),
@@ -79,9 +71,7 @@ class PersonalizationScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Progress indicator
-              const StepIndicator(
-                currentStep: 2,
-              ),
+              const StepIndicator(currentStep: 2),
 
               const SizedBox(height: 16),
 

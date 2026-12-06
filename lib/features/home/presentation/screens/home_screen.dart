@@ -1,6 +1,5 @@
-
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/routes/app_routes.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -12,8 +11,8 @@ import '../widgets/no_meals_state.dart';
 
 Color _muted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? AppColors.darkSecondaryText
-        : AppColors.secondaryText;
+    ? AppColors.darkSecondaryText
+    : AppColors.secondaryText;
 
 const int kGoalKcal = 2200;
 const double kGoalP = 140;
@@ -25,11 +24,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback? onSeeAllMeals;
   final List<Meal>? initialMeals;
 
-  const HomeScreen({
-    super.key,
-    this.onSeeAllMeals,
-    this.initialMeals,
-  });
+  const HomeScreen({super.key, this.onSeeAllMeals, this.initialMeals});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -40,38 +35,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late final List<Meal> meals =
       widget.initialMeals ??
-          [
-            Meal(
-              type: 'Breakfast',
-              icon: '🥣',
-              name: 'Protein Oatmeal',
-              time: '8:15',
-              kcal: 420,
-              protein: 32,
-              carbs: 45,
-              fat: 11,
-            ),
-            Meal(
-              type: 'Lunch',
-              icon: '🍗',
-              name: 'Grilled Chicken Bowl',
-              time: '1:30',
-              kcal: 650,
-              protein: 55,
-              carbs: 60,
-              fat: 18,
-            ),
-            Meal(
-              type: 'Dinner',
-              icon: '🐟',
-              name: 'Tuna Potato Bowl',
-              time: '8:00',
-              kcal: 480,
-              protein: 45,
-              carbs: 15,
-              fat: 13,
-            ),
-          ];
+      [
+        Meal(
+          type: 'Breakfast',
+          icon: '🥣',
+          name: 'Protein Oatmeal',
+          time: '8:15',
+          kcal: 420,
+          protein: 32,
+          carbs: 45,
+          fat: 11,
+        ),
+        Meal(
+          type: 'Lunch',
+          icon: '🍗',
+          name: 'Grilled Chicken Bowl',
+          time: '1:30',
+          kcal: 650,
+          protein: 55,
+          carbs: 60,
+          fat: 18,
+        ),
+        Meal(
+          type: 'Dinner',
+          icon: '🐟',
+          name: 'Tuna Potato Bowl',
+          time: '8:00',
+          kcal: 480,
+          protein: 45,
+          carbs: 15,
+          fat: 13,
+        ),
+      ];
 
   double water = 1.6;
 
@@ -91,10 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _addWater() {
     setState(() {
-      water = (water + 0.25).clamp(
-        0.0,
-        kGoalWater,
-      );
+      water = (water + 0.25).clamp(0.0, kGoalWater);
     });
   }
 
@@ -102,49 +94,31 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final ink =
-        theme.textTheme.bodyLarge?.color ??
-            AppColors.lightText;
+    final ink = theme.textTheme.bodyLarge?.color ?? AppColors.lightText;
 
     final muted = _muted(context);
     final l10n = AppLocalizations.of(context);
 
-    final arabic =
-        Localizations.localeOf(context).languageCode == 'ar';
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
     if (meals.isEmpty) {
       return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: NoMealsState(
-            onAddMeal: () => Navigator.pushNamed(
-              context,
-              AppRoutes.searchFood,
-            ),
+            onAddMeal: () => Navigator.pushNamed(context, AppRoutes.searchFood),
           ),
         ),
       );
     }
 
-    final kcal = meals.fold<int>(
-      0,
-          (a, m) => a + m.kcal,
-    );
+    final kcal = meals.fold<int>(0, (a, m) => a + m.kcal);
 
-    final prot = meals.fold<double>(
-      0,
-          (a, m) => a + m.protein,
-    );
+    final prot = meals.fold<double>(0, (a, m) => a + m.protein);
 
-    final carb = meals.fold<double>(
-      0,
-          (a, m) => a + m.carbs,
-    );
+    final carb = meals.fold<double>(0, (a, m) => a + m.carbs);
 
-    final fat = meals.fold<double>(
-      0,
-          (a, m) => a + m.fat,
-    );
+    final fat = meals.fold<double>(0, (a, m) => a + m.fat);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -152,19 +126,15 @@ class _HomeScreenState extends State<HomeScreen> {
         child: DefaultTextStyle.merge(
           style: TextStyle(color: ink),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              20, 20, 20, 32,
-            ),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
               // Header
               Row(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           arabic
@@ -181,10 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           arabic
                               ? 'لنجعل اليوم مليئًا بالإنجازات.'
                               : 'Let’s make today count.',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: muted,
-                          ),
+                          style: TextStyle(fontSize: 13.5, color: muted),
                         ),
                       ],
                     ),
@@ -198,14 +165,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                            const DevNavigationHub(),
+                            builder: (_) => const DevNavigationHub(),
                           ),
                         );
                       },
-                      tooltip: arabic
-                          ? 'شاشات المطور'
-                          : 'Developer Screens',
+                      tooltip: arabic ? 'شاشات المطور' : 'Developer Screens',
                       icon: Icon(
                         Icons.developer_mode_rounded,
                         color: theme.colorScheme.primary,
@@ -218,10 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 18),
 
               // Calories
-              CaloriesCard(
-                kcal: kcal,
-                goal: kGoalKcal,
-              ),
+              CaloriesCard(kcal: kcal, goal: kGoalKcal),
 
               const SizedBox(height: 14),
 
@@ -264,9 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      arabic
-                          ? 'وجبات اليوم'
-                          : 'Today’s Meals',
+                      arabic ? 'وجبات اليوم' : 'Today’s Meals',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -297,11 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 4),
 
               // Hydration
-              WaterBar(
-                water: water,
-                goal: kGoalWater,
-                onTap: _addWater,
-              ),
+              WaterBar(water: water, goal: kGoalWater, onTap: _addWater),
             ],
           ),
         ),

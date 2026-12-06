@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
@@ -35,15 +34,10 @@ class ForgotPasswordScreen extends StatelessWidget {
                   width: double.infinity,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(
-                      alpha: 0.1,
-                    ),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const Text(
-                    '🔐',
-                    style: TextStyle(fontSize: 64),
-                  ),
+                  child: const Text('🔐', style: TextStyle(fontSize: 64)),
                 ),
               ),
 
@@ -60,30 +54,22 @@ class ForgotPasswordScreen extends StatelessWidget {
               const SizedBox(height: 8),
 
               // Description
-              Text(
-                l10n.forgotPasswordSubtitle,
-                style: textTheme.bodyMedium,
-              ),
+              Text(l10n.forgotPasswordSubtitle, style: textTheme.bodyMedium),
 
               const SizedBox(height: 20),
 
               // Email field
-
               AuthTextField(
                 label: l10n.email,
                 hint: l10n.enterEmail,
                 keyboardType: TextInputType.emailAddress,
               ),
 
-
               const SizedBox(height: 16),
 
               // Password reset action
               // TODO: Connect to Firebase Authentication.
-              ElevatedButton(
-                onPressed: () {},
-                child: Text(l10n.sendResetLink),
-              ),
+              ElevatedButton(onPressed: () {}, child: Text(l10n.sendResetLink)),
 
               const SizedBox(height: 16),
 
@@ -92,10 +78,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                 child: InkWell(
                   onTap: () => Navigator.pushAndRemoveUntil(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const LoginScreen(),
-                    ),
-                        (route) => false,
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    (route) => false,
                   ),
                   child: Text(
                     l10n.backToSignIn,

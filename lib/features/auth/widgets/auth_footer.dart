@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 
 class AuthFooter extends StatelessWidget {
@@ -36,9 +35,7 @@ class AuthFooter extends StatelessWidget {
             child: Text(
               actionText,
               textAlign: TextAlign.center,
-              style: textTheme.labelLarge?.copyWith(
-                color: AppColors.primary,
-              ),
+              style: textTheme.labelLarge?.copyWith(color: AppColors.primary),
             ),
           ),
         ],

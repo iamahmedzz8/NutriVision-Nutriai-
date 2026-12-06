@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -10,6 +9,7 @@ import 'package:nutrivision/features/food_analysis/presentation/localization/foo
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:nutrivision/features/meal_tracking/presentation/localization/meal_localization.dart';
 import 'package:nutrivision/features/recommendations/presentation/localization/recipe_localization.dart';
+
 class FavoriteItemCard extends StatelessWidget {
   final FavoriteItemEntity item;
   final VoidCallback onTap;
@@ -33,26 +33,15 @@ class FavoriteItemCard extends StatelessWidget {
     // Localize known mock food names.
     // Preserve original recipe and meal names.
     final displayTitle = switch (item.type) {
-      FavoriteType.food =>
-          FoodLocalization.nameById(
-            l10n,
-            item.id,
-            item.title,
-          ),
+      FavoriteType.food => FoodLocalization.nameById(l10n, item.id, item.title),
 
-      FavoriteType.recipe =>
-          RecipeLocalization.title(
-            l10n,
-            item.id,
-            item.title,
-          ),
+      FavoriteType.recipe => RecipeLocalization.title(
+        l10n,
+        item.id,
+        item.title,
+      ),
 
-      FavoriteType.meal =>
-          MealLocalization.nameById(
-            l10n,
-            item.id,
-            item.title,
-          ),
+      FavoriteType.meal => MealLocalization.nameById(l10n, item.id, item.title),
     };
 
     // Build a localized nutrition subtitle
@@ -70,17 +59,14 @@ class FavoriteItemCard extends StatelessWidget {
       child: Row(
         children: [
           // Food / recipe / meal icon
-          FoodEmojiBadge(
-            emoji: item.emoji,
-          ),
+          FoodEmojiBadge(emoji: item.emoji),
 
           const SizedBox(width: 12),
 
           // Favorite information
           Expanded(
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -105,8 +91,7 @@ class FavoriteItemCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color:
-                    context.nutriTextSecondary,
+                    color: context.nutriTextSecondary,
                   ),
                 ),
               ],

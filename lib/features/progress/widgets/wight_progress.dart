@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 
@@ -55,11 +55,7 @@ class WeightProgressCard extends StatelessWidget {
             SizedBox(
               height: 95,
               width: double.infinity,
-              child: CustomPaint(
-                painter: WeightLinePainter(
-                  weights: weights,
-                ),
-              ),
+              child: CustomPaint(painter: WeightLinePainter(weights: weights)),
             ),
           ],
         ),
@@ -71,9 +67,8 @@ class WeightProgressCard extends StatelessWidget {
 class WeightLinePainter extends CustomPainter {
   final List<double> weights;
 
-  WeightLinePainter({
-    required List<double> weights,
-  }) : weights = List<double>.unmodifiable(weights);
+  WeightLinePainter({required List<double> weights})
+    : weights = List<double>.unmodifiable(weights);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -88,11 +83,9 @@ class WeightLinePainter extends CustomPainter {
     const double topPad = 10;
     const double bottomPad = 14;
 
-    final chartWidth =
-        size.width - horizontalPad * 2;
+    final chartWidth = size.width - horizontalPad * 2;
 
-    final chartHeight =
-        size.height - topPad - bottomPad;
+    final chartHeight = size.height - topPad - bottomPad;
 
     double minVal = weights.first;
     double maxVal = weights.first;
@@ -115,10 +108,7 @@ class WeightLinePainter extends CustomPainter {
 
     if (weights.length == 1) {
       canvas.drawCircle(
-        Offset(
-          size.width / 2,
-          topPad + chartHeight / 2,
-        ),
+        Offset(size.width / 2, topPad + chartHeight / 2),
         5,
         dotPaint,
       );
@@ -133,20 +123,14 @@ class WeightLinePainter extends CustomPainter {
     for (int i = 0; i < weights.length; i++) {
       final x = horizontalPad + i * stepX;
 
-      final normalized = range == 0
-          ? 0.5
-          : (maxVal - weights[i]) / range;
+      final normalized = range == 0 ? 0.5 : (maxVal - weights[i]) / range;
 
       final y = topPad + normalized * chartHeight;
 
       points.add(Offset(x, y));
     }
 
-    final linePath = Path()
-      ..moveTo(
-        points.first.dx,
-        points.first.dy,
-      );
+    final linePath = Path()..moveTo(points.first.dx, points.first.dy);
 
     for (int i = 0; i < points.length - 1; i++) {
       final current = points[i];
@@ -154,14 +138,7 @@ class WeightLinePainter extends CustomPainter {
 
       final midX = (current.dx + next.dx) / 2;
 
-      linePath.cubicTo(
-        midX,
-        current.dy,
-        midX,
-        next.dy,
-        next.dx,
-        next.dy,
-      );
+      linePath.cubicTo(midX, current.dy, midX, next.dy, next.dx, next.dy);
     }
 
     final linePaint = Paint()
@@ -172,20 +149,11 @@ class WeightLinePainter extends CustomPainter {
 
     canvas.drawPath(linePath, linePaint);
 
-    canvas.drawCircle(
-      points.last,
-      5,
-      dotPaint,
-    );
+    canvas.drawCircle(points.last, 5, dotPaint);
   }
 
   @override
-  bool shouldRepaint(
-      covariant WeightLinePainter oldDelegate,
-      ) {
-    return !listEquals(
-      oldDelegate.weights,
-      weights,
-    );
+  bool shouldRepaint(covariant WeightLinePainter oldDelegate) {
+    return !listEquals(oldDelegate.weights, weights);
   }
 }

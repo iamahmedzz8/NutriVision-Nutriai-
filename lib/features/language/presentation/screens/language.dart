@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/localization/locale_cubit.dart';
@@ -11,8 +10,7 @@ class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
 
   @override
-  State<LanguageScreen> createState() =>
-      _LanguageScreenState();
+  State<LanguageScreen> createState() => _LanguageScreenState();
 }
 
 class _LanguageScreenState extends State<LanguageScreen> {
@@ -25,11 +23,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
   void initState() {
     super.initState();
 
-    _selected = context
-        .read<LocaleCubit>()
-        .state
-        .languageCode
-        .toUpperCase();
+    _selected = context.read<LocaleCubit>().state.languageCode.toUpperCase();
   }
 
   Future<void> _continue() async {
@@ -40,17 +34,13 @@ class _LanguageScreenState extends State<LanguageScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await localeCubit.changeLanguage(
-        _selected.toLowerCase(),
-      );
+      await localeCubit.changeLanguage(_selected.toLowerCase());
 
       if (!mounted) return;
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(
-          builder: (_) => const OnboardingScreen(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
       );
     } catch (error) {
       if (!mounted) return;
@@ -82,17 +72,12 @@ class _LanguageScreenState extends State<LanguageScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Directionality(
-      textDirection: _isArabic
-          ? TextDirection.rtl
-          : TextDirection.ltr,
+      textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: AppColors.lightBackground,
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 24,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -102,13 +87,11 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius:
-                    BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     'N',
-                    style:
-                    textTheme.titleLarge?.copyWith(
+                    style: textTheme.titleLarge?.copyWith(
                       color: AppColors.white,
                       fontWeight: FontWeight.w800,
                     ),
@@ -118,11 +101,8 @@ class _LanguageScreenState extends State<LanguageScreen> {
                 const SizedBox(height: 20),
 
                 Text(
-                  _isArabic
-                      ? 'اختر لغتك'
-                      : 'Choose Your Language',
-                  style:
-                  textTheme.headlineMedium?.copyWith(
+                  _isArabic ? 'اختر لغتك' : 'Choose Your Language',
+                  style: textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -156,9 +136,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
 
                 const SizedBox(height: 20),
 
-                LanguageToggle(
-                  isEnglish: _selected == 'EN',
-                ),
+                LanguageToggle(isEnglish: _selected == 'EN'),
 
                 const Spacer(),
 
@@ -166,35 +144,29 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed:
-                    _isSaving ? null : _continue,
+                    onPressed: _isSaving ? null : _continue,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                        BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: _isSaving
                         ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child:
-                      CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.white,
-                      ),
-                    )
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.white,
+                            ),
+                          )
                         : Text(
-                      _isArabic
-                          ? 'متابعة'
-                          : 'Continue',
-                      style: textTheme.labelLarge
-                          ?.copyWith(
-                        color: AppColors.white,
-                      ),
-                    ),
+                            _isArabic ? 'متابعة' : 'Continue',
+                            style: textTheme.labelLarge?.copyWith(
+                              color: AppColors.white,
+                            ),
+                          ),
                   ),
                 ),
               ],

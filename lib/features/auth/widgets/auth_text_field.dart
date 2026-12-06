@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
@@ -25,19 +24,14 @@ class AuthTextField extends StatelessWidget {
 
     final inputDirection =
         textDirection ??
-            (obscureText ||
-                keyboardType == TextInputType.emailAddress
-                ? TextDirection.ltr
-                : Directionality.of(context));
+        (obscureText || keyboardType == TextInputType.emailAddress
+            ? TextDirection.ltr
+            : Directionality.of(context));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          textAlign: TextAlign.start,
-          style: textTheme.labelLarge,
-        ),
+        Text(label, textAlign: TextAlign.start, style: textTheme.labelLarge),
 
         const SizedBox(height: 6),
 
@@ -46,10 +40,10 @@ class AuthTextField extends StatelessWidget {
           keyboardType: keyboardType,
           textDirection: inputDirection,
           textAlign: TextAlign.start,
-          autocorrect: !obscureText &&
-              keyboardType != TextInputType.emailAddress,
-          enableSuggestions: !obscureText &&
-              keyboardType != TextInputType.emailAddress,
+          autocorrect:
+              !obscureText && keyboardType != TextInputType.emailAddress,
+          enableSuggestions:
+              !obscureText && keyboardType != TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: hint,
             hintTextDirection: Directionality.of(context),

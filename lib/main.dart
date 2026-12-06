@@ -1,6 +1,5 @@
-
 import 'package:firebase_core/firebase_core.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/firebase_options.dart';
 import 'package:nutrivision/core/di/injection_container.dart';
@@ -15,9 +14,7 @@ import 'package:nutrivision/features/splash/presentation/screens/splash_screen.d
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await initServiceLocator();
 
@@ -31,12 +28,8 @@ class NutriVisionApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<ThemeCubit>(
-          create: (_) => ThemeCubit()..loadTheme(),
-        ),
-        BlocProvider<LocaleCubit>(
-          create: (_) => LocaleCubit(),
-        ),
+        BlocProvider<ThemeCubit>(create: (_) => ThemeCubit()..loadTheme()),
+        BlocProvider<LocaleCubit>(create: (_) => LocaleCubit()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
@@ -47,10 +40,8 @@ class NutriVisionApp extends StatelessWidget {
                 debugShowCheckedModeBanner: false,
 
                 locale: locale,
-                localizationsDelegates:
-                AppLocalizations.localizationsDelegates,
-                supportedLocales:
-                AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
 
                 theme: LightTheme.forLocale(locale),
                 darkTheme: DarkTheme.forLocale(locale),

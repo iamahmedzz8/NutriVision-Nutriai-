@@ -1,5 +1,4 @@
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -34,15 +33,12 @@ class AiRecommendationsScreen extends StatefulWidget {
       _AiRecommendationsScreenState();
 }
 
-class _AiRecommendationsScreenState
-    extends State<AiRecommendationsScreen> {
+class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
   int _selected = 0;
 
   // Localized mock meals.
   // Replace with Bloc state when the API is ready.
-  List<RecommendedMeal> _localizedMeals(
-      AppLocalizations l10n,
-      ) {
+  List<RecommendedMeal> _localizedMeals(AppLocalizations l10n) {
     return [
       RecommendedMeal(
         name: l10n.lemonHerbChickenBowl,
@@ -69,11 +65,7 @@ class _AiRecommendationsScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final filters = [
-      l10n.highProtein,
-      l10n.lowCalorie,
-      l10n.muscleGain,
-    ];
+    final filters = [l10n.highProtein, l10n.lowCalorie, l10n.muscleGain];
 
     final meals = _localizedMeals(l10n);
 
@@ -81,9 +73,7 @@ class _AiRecommendationsScreenState
       backgroundColor: AppColors.lightBackground,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            16, 16, 16, 24,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [
             // Header
             Text(
@@ -101,10 +91,7 @@ class _AiRecommendationsScreenState
             Text(
               '✦ ${l10n.aiRecommendationsSubtitle}',
               textAlign: TextAlign.start,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.aiPurple,
-              ),
+              style: const TextStyle(fontSize: 12, color: AppColors.aiPurple),
             ),
 
             const SizedBox(height: 16),
@@ -114,9 +101,7 @@ class _AiRecommendationsScreenState
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (var i = 0;
-                  i < filters.length;
-                  i++) ...[
+                  for (var i = 0; i < filters.length; i++) ...[
                     _FilterChip(
                       label: filters[i],
                       selected: i == _selected,
@@ -127,8 +112,7 @@ class _AiRecommendationsScreenState
                       },
                     ),
 
-                    if (i < filters.length - 1)
-                      const SizedBox(width: 8),
+                    if (i < filters.length - 1) const SizedBox(width: 8),
                   ],
                 ],
               ),
@@ -146,10 +130,7 @@ class _AiRecommendationsScreenState
               child: Text(
                 '✦ ${l10n.generatedByNutriAI}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.aiPurple,
-                ),
+                style: const TextStyle(fontSize: 11, color: AppColors.aiPurple),
               ),
             ),
           ],
@@ -178,19 +159,12 @@ class _FilterChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 9,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
-            color: selected
-                ? AppColors.aiPurple
-                : AppColors.lightSurface,
+            color: selected ? AppColors.aiPurple : AppColors.lightSurface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected
-                  ? AppColors.aiPurple
-                  : AppColors.lightBorder,
+              color: selected ? AppColors.aiPurple : AppColors.lightBorder,
             ),
           ),
           child: Text(
@@ -199,9 +173,7 @@ class _FilterChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected
-                  ? Colors.white
-                  : AppColors.lightText,
+              color: selected ? Colors.white : AppColors.lightText,
             ),
           ),
         ),
@@ -213,10 +185,7 @@ class _FilterChip extends StatelessWidget {
 class RecommendedMealCard extends StatelessWidget {
   final RecommendedMeal meal;
 
-  const RecommendedMealCard({
-    super.key,
-    required this.meal,
-  });
+  const RecommendedMealCard({super.key, required this.meal});
 
   @override
   Widget build(BuildContext context) {
@@ -227,9 +196,7 @@ class RecommendedMealCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.lightSurface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.lightBorder,
-        ),
+        border: Border.all(color: AppColors.lightBorder),
       ),
       child: Column(
         children: [
@@ -241,24 +208,17 @@ class RecommendedMealCard extends StatelessWidget {
                 height: 50,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(
-                    alpha: 0.1,
-                  ),
-                  borderRadius:
-                  BorderRadius.circular(14),
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
-                  meal.emoji,
-                  style: const TextStyle(fontSize: 26),
-                ),
+                child: Text(meal.emoji, style: const TextStyle(fontSize: 26)),
               ),
 
               const SizedBox(width: 12),
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       meal.name,
@@ -284,13 +244,10 @@ class RecommendedMealCard extends StatelessWidget {
 
                         Flexible(
                           child: Text(
-                            l10n.minutesShort(
-                              meal.minutes,
-                            ),
+                            l10n.minutesShort(meal.minutes),
                             style: const TextStyle(
                               fontSize: 12,
-                              color:
-                              AppColors.secondaryText,
+                              color: AppColors.secondaryText,
                             ),
                           ),
                         ),
@@ -314,10 +271,7 @@ class RecommendedMealCard extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   label: l10n.viewRecipe,
-                  background:
-                  AppColors.aiPurple.withValues(
-                    alpha: 0.12,
-                  ),
+                  background: AppColors.aiPurple.withValues(alpha: 0.12),
                   foreground: AppColors.aiPurple,
                   onTap: () {},
                 ),
@@ -331,10 +285,7 @@ class RecommendedMealCard extends StatelessWidget {
                   background: AppColors.primary,
                   foreground: Colors.white,
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                      const AiMealPlanScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const AiMealPlanScreen()),
                   ),
                 ),
               ),
@@ -360,9 +311,7 @@ class RecommendedMealCard extends StatelessWidget {
 class _MacroRow extends StatelessWidget {
   final RecommendedMeal meal;
 
-  const _MacroRow({
-    required this.meal,
-  });
+  const _MacroRow({required this.meal});
 
   @override
   Widget build(BuildContext context) {
@@ -373,10 +322,7 @@ class _MacroRow extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 4,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       decoration: BoxDecoration(
         color: AppColors.lightBackground,
         borderRadius: BorderRadius.circular(12),
@@ -392,7 +338,7 @@ class _MacroRow extends StatelessWidget {
 
           _Macro(
             value:
-            '${numberFormat.format(meal.protein)} '
+                '${numberFormat.format(meal.protein)} '
                 '${l10n.gramUnit}',
             label: l10n.protein,
             color: AppColors.primary,
@@ -400,7 +346,7 @@ class _MacroRow extends StatelessWidget {
 
           _Macro(
             value:
-            '${numberFormat.format(meal.carbs)} '
+                '${numberFormat.format(meal.carbs)} '
                 '${l10n.gramUnit}',
             label: l10n.carbs,
             color: AppColors.lightText,
@@ -408,7 +354,7 @@ class _MacroRow extends StatelessWidget {
 
           _Macro(
             value:
-            '${numberFormat.format(meal.fat)} '
+                '${numberFormat.format(meal.fat)} '
                 '${l10n.gramUnit}',
             label: l10n.fat,
             color: AppColors.lightText,
@@ -424,19 +370,13 @@ class _Macro extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _Macro({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
+  const _Macro({required this.value, required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 2,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Column(
           children: [
             FittedBox(
@@ -491,13 +431,8 @@ class _ActionButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 38,
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: 4,
-            vertical: 8,
-          ),
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           alignment: Alignment.center,
           child: Text(
             label,

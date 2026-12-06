@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
@@ -10,12 +10,10 @@ class MealHistoryScreen extends StatefulWidget {
   const MealHistoryScreen({super.key});
 
   @override
-  State<MealHistoryScreen> createState() =>
-      MealHistoryScreenState();
+  State<MealHistoryScreen> createState() => MealHistoryScreenState();
 }
 
-class MealHistoryScreenState
-    extends State<MealHistoryScreen> {
+class MealHistoryScreenState extends State<MealHistoryScreen> {
   int selectedTab = 0;
 
   double currentKcal = 1550;
@@ -28,20 +26,12 @@ class MealHistoryScreenState
     final locale = Localizations.localeOf(context);
     final arabic = locale.languageCode == 'ar';
 
-    final numberFormat = NumberFormat.decimalPattern(
-      locale.toString(),
-    );
+    final numberFormat = NumberFormat.decimalPattern(locale.toString());
 
-    final periods = [
-      l10n.today,
-      l10n.week,
-      l10n.month,
-    ];
+    final periods = [l10n.today, l10n.week, l10n.month];
 
     final progress = targetKcal > 0
-        ? (currentKcal / targetKcal)
-        .clamp(0.0, 1.0)
-        .toDouble()
+        ? (currentKcal / targetKcal).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
     final canPop = Navigator.canPop(context);
@@ -55,36 +45,29 @@ class MealHistoryScreenState
 
         leading: canPop
             ? Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: 16,
-          ),
-          child: Center(
-            child: InkWell(
-              onTap: () {
-                Navigator.maybePop(context);
-              },
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: context.nutriSurface,
-                  borderRadius:
-                  BorderRadius.circular(14),
-                  border: Border.all(
-                    color: context.nutriBorder,
+                padding: const EdgeInsetsDirectional.only(start: 16),
+                child: Center(
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.maybePop(context);
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: context.nutriSurface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: context.nutriBorder),
+                      ),
+                      child: Icon(
+                        arabic ? Icons.chevron_right : Icons.chevron_left,
+                        color: context.nutriIconTint,
+                      ),
+                    ),
                   ),
                 ),
-                child: Icon(
-                  arabic
-                      ? Icons.chevron_right
-                      : Icons.chevron_left,
-                  color: context.nutriIconTint,
-                ),
-              ),
-            ),
-          ),
-        )
+              )
             : null,
 
         title: Text(
@@ -99,9 +82,7 @@ class MealHistoryScreenState
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          16, 12, 16, 24,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -121,8 +102,7 @@ class MealHistoryScreenState
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.dailyTotal,
@@ -137,8 +117,7 @@ class MealHistoryScreenState
 
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment:
-                      AlignmentDirectional.centerStart,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
                         l10n.calorieProgress(
                           numberFormat.format(currentKcal),
@@ -161,8 +140,7 @@ class MealHistoryScreenState
                         value: progress,
                         minHeight: 8,
                         backgroundColor: context.nutriBorder,
-                        valueColor:
-                        const AlwaysStoppedAnimation<Color>(
+                        valueColor: const AlwaysStoppedAnimation<Color>(
                           LightTheme.primary,
                         ),
                       ),
