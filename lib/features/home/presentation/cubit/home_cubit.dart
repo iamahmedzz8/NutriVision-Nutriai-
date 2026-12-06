@@ -2,6 +2,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nutrivision/features/goals/domain/entities/user_goals_entity.dart';
+import 'package:nutrivision/features/goals/domain/repositories/goals_repository.dart';
 import 'package:nutrivision/features/home/presentation/cubit/home_state.dart';
 import 'package:nutrivision/features/meal_tracking/domain/entities/meal_entity.dart';
 
@@ -24,12 +26,14 @@ abstract class HomeWaterSource {
 class HomeCubit extends Cubit<HomeState> {
   final HomeMealsSource mealsSource;
   final HomeWaterSource waterSource;
+  final GoalsRepository? goalsRepository;
   final DateTime Function() now;
 
   final Stream<String?>? sessionChanges;
 
   StreamSubscription<List<MealEntity>>? _mealsSub;
   StreamSubscription<int>? _waterSub;
+  StreamSubscription<UserGoalsEntity?>? _goalsSub;
   StreamSubscription<String?>? _sessionSub;
 
   Timer? _dayTimer;
@@ -39,6 +43,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   int _generation = 0;
   int _sessionGeneration = 0;
+  int _accountGeneration = 0;
 
   bool _closing = false;
   bool _waterUpdating = false;
@@ -47,6 +52,7 @@ class HomeCubit extends Cubit<HomeState> {
     required this.mealsSource,
     required this.waterSource,
     this.sessionChanges,
+    this.goalsRepository,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now,
         super(const HomeState());
@@ -57,7 +63,10 @@ class HomeCubit extends Cubit<HomeState> {
         generation == _generation;
   }
 
-  /// Local day represented as a half-open UTC interval.
+  // ==============================
+  // Local day helpers
+  // ==============================
+
   static (DateTime, DateTime) dayRangeUtc(
       DateTime local,
       ) {
@@ -81,10 +90,16 @@ class HomeCubit extends Cubit<HomeState> {
           '${local.month.toString().padLeft(2, '0')}-'
           '${local.day.toString().padLeft(2, '0')}';
 
+  // ==============================
+  // Start dashboard
+  // ==============================
+
   void start() {
     if (_closing || isClosed) return;
 
     final sessionGeneration = ++_sessionGeneration;
+
+    _accountGeneration++;
 
     final previousSession = _sessionSub;
 
@@ -97,7 +112,7 @@ class HomeCubit extends Cubit<HomeState> {
     _activeDay = null;
     _activeUid = null;
 
-    // Immediately invalidate subscriptions from the old session.
+    // Invalidate previous session data.
     unawaited(_cancelDataSubscriptions());
 
     emit(
@@ -108,8 +123,7 @@ class HomeCubit extends Cubit<HomeState> {
 
     final sessions = sessionChanges;
 
-    // Existing unit tests can continue using fake sources
-    // without providing an authentication stream.
+    // Preserve compatibility with existing tests.
     if (sessions == null) {
       unawaited(_loadDay());
       return;
@@ -123,6 +137,8 @@ class HomeCubit extends Cubit<HomeState> {
           return;
         }
 
+        _accountGeneration++;
+
         _activeUid = uid;
         _activeDay = null;
 
@@ -132,6 +148,8 @@ class HomeCubit extends Cubit<HomeState> {
           emit(
             const HomeState(
               status: HomeStatus.empty,
+              goalsStatus:
+              HomeGoalsStatus.unavailable,
             ),
           );
 
@@ -140,12 +158,17 @@ class HomeCubit extends Cubit<HomeState> {
 
         unawaited(_loadDay());
       },
-      onError: (Object error, StackTrace stackTrace) {
+      onError: (
+          Object error,
+          StackTrace stackTrace,
+          ) {
         if (_closing ||
             isClosed ||
             sessionGeneration != _sessionGeneration) {
           return;
         }
+
+        _accountGeneration++;
 
         _activeUid = null;
         _activeDay = null;
@@ -155,17 +178,20 @@ class HomeCubit extends Cubit<HomeState> {
         emit(
           const HomeState(
             status: HomeStatus.error,
-            errorMessage: 'Failed to load account session.',
+            errorMessage:
+            'Failed to load account session.',
+            goalsStatus: HomeGoalsStatus.error,
           ),
         );
       },
     );
 
-    // Check for a new local day while the dashboard is active.
+    // Reload data when the local day changes.
     _dayTimer = Timer.periodic(
       const Duration(minutes: 1),
           (_) {
         if (_closing || isClosed) return;
+
         if (_activeUid == null) return;
 
         if (_activeDay != dayId(now())) {
@@ -175,20 +201,29 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
+  // ==============================
+  // Load daily dashboard data
+  // ==============================
+
   Future<void> _loadDay() async {
     if (_closing || isClosed) return;
 
     final cancellation = _cancelDataSubscriptions();
+
     final generation = _generation;
 
     final current = now();
+
     final currentDay = dayId(current);
 
     _activeDay = currentDay;
 
     emit(
-      const HomeState(
+      HomeState(
         status: HomeStatus.loading,
+        goalsStatus: goalsRepository == null
+            ? HomeGoalsStatus.unavailable
+            : HomeGoalsStatus.loading,
       ),
     );
 
@@ -197,18 +232,94 @@ class HomeCubit extends Cubit<HomeState> {
 
       if (!_isActive(generation)) return;
 
+      // ==============================
+      // Nutrition goals
+      // ==============================
+
+      final repository = goalsRepository;
+
+      if (repository != null) {
+        void handleGoalsError() {
+          if (!_isActive(generation)) return;
+
+          emit(
+            state.copyWith(
+              clearGoals: true,
+              goalsStatus: HomeGoalsStatus.error,
+            ),
+          );
+        }
+
+        try {
+          final guard = repository is GoalsSessionGuard
+              ? repository as GoalsSessionGuard
+              : null;
+
+          final goalsSession =
+          guard?.captureSession();
+
+          if (_activeUid != null &&
+              goalsSession != null &&
+              goalsSession != _activeUid) {
+            throw StateError(
+              'Goals session mismatch.',
+            );
+          }
+
+          _goalsSub = repository.watchGoals().listen(
+                (goals) {
+              if (!_isActive(generation)) return;
+
+              try {
+                if (guard != null &&
+                    goalsSession != null) {
+                  guard.ensureSession(goalsSession);
+                }
+
+                emit(
+                  state.copyWith(
+                    goals: goals,
+                    clearGoals: goals == null,
+                    goalsStatus: goals == null
+                        ? HomeGoalsStatus.unavailable
+                        : HomeGoalsStatus.available,
+                  ),
+                );
+              } catch (_) {
+                handleGoalsError();
+              }
+            },
+            onError: (
+                Object error,
+                StackTrace stackTrace,
+                ) {
+              handleGoalsError();
+            },
+          );
+        } catch (_) {
+          handleGoalsError();
+        }
+      }
+
+      // ==============================
+      // Daily meals
+      // ==============================
+
       final (startUtc, endUtc) =
       dayRangeUtc(current);
 
       _mealsSub = mealsSource
-          .watchMealsByDateRange(startUtc, endUtc)
+          .watchMealsByDateRange(
+        startUtc,
+        endUtc,
+      )
           .listen(
             (meals) {
           if (!_isActive(generation)) return;
 
           emit(
             state.copyWith(
-              meals: meals,
+              meals: List.unmodifiable(meals),
               status: meals.isEmpty
                   ? HomeStatus.empty
                   : HomeStatus.success,
@@ -216,7 +327,10 @@ class HomeCubit extends Cubit<HomeState> {
             ),
           );
         },
-        onError: (Object error, StackTrace stackTrace) {
+        onError: (
+            Object error,
+            StackTrace stackTrace,
+            ) {
           if (!_isActive(generation)) return;
 
           emit(
@@ -227,6 +341,10 @@ class HomeCubit extends Cubit<HomeState> {
           );
         },
       );
+
+      // ==============================
+      // Daily hydration
+      // ==============================
 
       _waterSub = waterSource
           .watchWater(currentDay)
@@ -240,7 +358,10 @@ class HomeCubit extends Cubit<HomeState> {
             ),
           );
         },
-        onError: (Object error, StackTrace stackTrace) {
+        onError: (
+            Object error,
+            StackTrace stackTrace,
+            ) {
           if (!_isActive(generation)) return;
 
           emit(
@@ -259,10 +380,15 @@ class HomeCubit extends Cubit<HomeState> {
         const HomeState(
           status: HomeStatus.error,
           errorMessage: 'Failed to load dashboard.',
+          goalsStatus: HomeGoalsStatus.error,
         ),
       );
     }
   }
+
+  // ==============================
+  // Add water
+  // ==============================
 
   Future<void> addWater(int deltaMl) async {
     if (_closing ||
@@ -272,9 +398,16 @@ class HomeCubit extends Cubit<HomeState> {
       return;
     }
 
-    if (sessionChanges != null && _activeUid == null) {
+    if (sessionChanges != null &&
+        _activeUid == null) {
       return;
     }
+
+    final expectedUid = _activeUid;
+
+    final expectedSession = _sessionGeneration;
+
+    final expectedAccount = _accountGeneration;
 
     final currentDay = dayId(now());
 
@@ -285,11 +418,15 @@ class HomeCubit extends Cubit<HomeState> {
     if (_closing ||
         isClosed ||
         _waterUpdating ||
-        _activeDay != currentDay) {
+        _activeDay != currentDay ||
+        expectedUid != _activeUid ||
+        expectedSession != _sessionGeneration ||
+        expectedAccount != _accountGeneration) {
       return;
     }
 
-    if (sessionChanges != null && _activeUid == null) {
+    if (sessionChanges != null &&
+        _activeUid == null) {
       return;
     }
 
@@ -298,12 +435,17 @@ class HomeCubit extends Cubit<HomeState> {
     _waterUpdating = true;
 
     try {
-      final updatedWater = await waterSource.addWater(
+      final updatedWater =
+      await waterSource.addWater(
         currentDay,
         deltaMl,
       );
 
       if (!_isActive(generation)) return;
+
+      if (expectedAccount != _accountGeneration) {
+        return;
+      }
 
       emit(
         state.copyWith(
@@ -326,6 +468,10 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  // ==============================
+  // Cancel data subscriptions
+  // ==============================
+
   Future<void> _cancelDataSubscriptions() async {
     _generation++;
 
@@ -333,18 +479,26 @@ class HomeCubit extends Cubit<HomeState> {
 
     final meals = _mealsSub;
     final water = _waterSub;
+    final goals = _goalsSub;
 
     _mealsSub = null;
     _waterSub = null;
+    _goalsSub = null;
 
     await Future.wait<void>([
       if (meals != null) meals.cancel(),
       if (water != null) water.cancel(),
+      if (goals != null) goals.cancel(),
     ]);
   }
 
+  // ==============================
+  // Stop dashboard
+  // ==============================
+
   Future<void> stop() async {
     _sessionGeneration++;
+    _accountGeneration++;
 
     _dayTimer?.cancel();
     _dayTimer = null;
@@ -366,8 +520,10 @@ class HomeCubit extends Cubit<HomeState> {
   Future<void> close() async {
     _closing = true;
 
-    await stop();
-
-    await super.close();
+    try {
+      await stop();
+    } finally {
+      await super.close();
+    }
   }
 }

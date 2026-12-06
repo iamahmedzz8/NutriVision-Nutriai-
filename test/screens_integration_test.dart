@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +19,10 @@ import 'package:nutrivision/features/progress/view/progress_screen.dart';
 import 'package:nutrivision/features/recommendations/presentation/screens/recipe_details_screen.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 Widget _buildTestApp({
   required Widget home,
   ThemeMode themeMode = ThemeMode.light,
@@ -65,16 +67,37 @@ Future<void> _waitForSearch(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+
   setUp(() async {
     await sl.reset();
 
     SharedPreferences.setMockInitialValues({});
 
     await PrefsService.init();
+
     await initServiceLocator(
       useMockFoodData: true,
     );
+
+    await sl.unregister<FirebaseAuth>();
+
+    sl.registerSingleton<FirebaseAuth>(
+      MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(
+          uid: 'integration_test_user',
+          email: 'test@example.com',
+        ),
+      ),
+    );
+
+    await sl.unregister<FirebaseFirestore>();
+
+    sl.registerSingleton<FirebaseFirestore>(
+      FakeFirebaseFirestore(),
+    );
   });
+
 
   tearDown(() async {
     await sl.reset();

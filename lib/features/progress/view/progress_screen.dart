@@ -1,46 +1,174 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:nutrivision/core/di/injection_container.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/core/theme/light_theme.dart';
 import 'package:nutrivision/features/meal_history/widgets/period_selector.dart';
+import 'package:nutrivision/features/progress/cubit/progress_cubit.dart';
+import 'package:nutrivision/features/progress/cubit/progress_state.dart';
 import 'package:nutrivision/features/progress/widgets/achivements.dart';
 import 'package:nutrivision/features/progress/widgets/calories.dart';
 import 'package:nutrivision/features/progress/widgets/metric_stat.dart';
 import 'package:nutrivision/features/progress/widgets/wight_progress.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 
-class ProgressScreen extends StatefulWidget {
+class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
 
   @override
-  State<ProgressScreen> createState() =>
-      ProgressScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+      sl<ProgressCubit>()..load(
+        ProgressPeriod.weekly,
+      ),
+      child: const _ProgressView(),
+    );
+  }
 }
 
-class ProgressScreenState extends State<ProgressScreen> {
+class _ProgressView extends StatefulWidget {
+  const _ProgressView();
+
+  @override
+  State<_ProgressView> createState() =>
+      _ProgressViewState();
+}
+
+class _ProgressViewState
+    extends State<_ProgressView> {
   int selectedPeriod = 0;
 
-  List<double> weightPoints = [
-    78.0,
-    77.2,
-    76.4,
-    75.7,
-    74.7,
-    74.0,
-  ];
+  ProgressPeriod get _period =>
+      ProgressPeriod.values[selectedPeriod];
 
-  List<double> calorieBars = [
-    1800,
-    2050,
-    1650,
-    2200,
-    1850,
-    2100,
-    1500,
-  ];
+  // ==============================
+  // Add weight dialog
+  // ==============================
 
-  int activeDayIndex = 3;
+  Future<void> _showAddWeightDialog(
+      BuildContext context,
+      ) async {
+    final l10n = AppLocalizations.of(context);
+
+    final cubit =
+    context.read<ProgressCubit>();
+
+    var input = '';
+
+    final result = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: context.nutriSurface,
+
+          title: Text(
+            l10n.weight,
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: context.nutriTextPrimary,
+            ),
+          ),
+
+          content: TextFormField(
+            keyboardType:
+            const TextInputType.numberWithOptions(
+              decimal: true,
+            ),
+
+            decoration: InputDecoration(
+              labelText: l10n.kilograms,
+            ),
+
+            onChanged: (value) {
+              input = value;
+            },
+
+            style: TextStyle(
+              fontFamily: 'Manrope',
+              fontSize: 15,
+              color: context.nutriTextPrimary,
+            ),
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: Text(
+                l10n.cancel,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  color: context.nutriTextSecondary,
+                ),
+              ),
+            ),
+
+            ElevatedButton(
+              onPressed: () {
+                final parsed = double.tryParse(
+                  input.replaceAll(',', '.'),
+                );
+
+                if (parsed != null &&
+                    parsed.isFinite &&
+                    parsed > 0) {
+                  Navigator.pop(
+                    dialogContext,
+                    parsed,
+                  );
+                }
+              },
+              child: Text(
+                l10n.save,
+                style: TextStyle(
+                  fontFamily: 'Manrope',
+                  color: context.nutriOnPrimary,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted ||
+        cubit.isClosed ||
+        result == null) {
+      return;
+    }
+
+    await cubit.addWeight(result);
+  }
+
+  // ==============================
+  // Chart labels
+  // ==============================
+
+  String _barLabel(
+      DateTime date,
+      String locale,
+      ) {
+    return switch (_period) {
+      ProgressPeriod.weekly =>
+          DateFormat.E(locale).format(date),
+
+      ProgressPeriod.monthly =>
+          DateFormat.d(locale).format(date),
+
+      ProgressPeriod.threeMonths =>
+          DateFormat.MMM(locale).format(date),
+    };
+  }
+
+  // ==============================
+  // Screen
+  // ==============================
 
   @override
   Widget build(BuildContext context) {
@@ -58,36 +186,23 @@ class ProgressScreenState extends State<ProgressScreen> {
       l10n.threeMonths,
     ];
 
-    final days = [
-      l10n.mondayShort,
-      l10n.tuesdayShort,
-      l10n.wednesdayShort,
-      l10n.thursdayShort,
-      l10n.fridayShort,
-      l10n.saturdayShort,
-      l10n.sundayShort,
-    ];
-
-
-    final weightSummary = weightPoints.isEmpty
-        ? '—'
-        : '${numberFormat.format(weightPoints.first)} '
-        '${l10n.kilograms} → '
-        '${numberFormat.format(weightPoints.last)} '
-        '${l10n.kilograms}';
-
-
     return Scaffold(
       backgroundColor: context.nutriBackground,
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-            16, 16, 16, 24,
+            16,
+            16,
+            16,
+            24,
           ),
+
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+
             children: [
-              // Screen title
               Text(
                 l10n.yourProgress,
                 style: TextStyle(
@@ -100,115 +215,326 @@ class ProgressScreenState extends State<ProgressScreen> {
 
               const SizedBox(height: 16),
 
-              // Period selector
               PeriodSelectorBar(
                 options: periods,
                 selectedIndex: selectedPeriod,
+
                 onChanged: (index) {
                   setState(() {
                     selectedPeriod = index;
                   });
+
+                  context.read<ProgressCubit>().load(
+                    _period,
+                  );
                 },
               ),
 
               const SizedBox(height: 16),
 
-              // Weight progress
-              WeightProgressCard(
-                title: l10n.weightProgress,
-                summaryText: weightPoints.isNotEmpty
-                    ? weightSummary
-                    : '—',
-                weights: weightPoints,
-              ),
+              BlocBuilder<ProgressCubit, ProgressState>(
+                builder: (context, state) {
+                  // ==============================
+                  // Loading
+                  // ==============================
 
-              const SizedBox(height: 16),
+                  if (state is ProgressLoading ||
+                      state is ProgressInitial) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 48,
+                      ),
 
-              // Calories chart
-              CaloriesBarCard(
-                title: l10n.calories,
-                averageText: l10n.averageCalories(
-                  numberFormat.format(1980),
-                ),
-                dayLabels: days,
-                values: calorieBars,
-                highlightIndex: activeDayIndex,
-              ),
+                      child: Center(
+                        child:
+                        CircularProgressIndicator(),
+                      ),
+                    );
+                  }
 
-              const SizedBox(height: 16),
+                  // ==============================
+                  // Error
+                  // ==============================
 
-              // Nutrition and activity statistics
-              Row(
-                children: [
-                  Expanded(
-                    child: MetricStatCard(
-                      label: l10n.protein,
-                      value: l10n.averageProtein(132),
-                      progress: 0.82,
-                      progressColor: context.nutriPrimary,
+                  if (state is ProgressError) {
+                    return Padding(
+                      padding:
+                      const EdgeInsets.symmetric(
+                        vertical: 48,
+                      ),
+
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              state.message,
+                              textAlign:
+                              TextAlign.center,
+
+                              style: TextStyle(
+                                fontFamily: 'Manrope',
+                                color: context
+                                    .nutriTextSecondary,
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            ElevatedButton(
+                              onPressed: () {
+                                context
+                                    .read<ProgressCubit>()
+                                    .load(_period);
+                              },
+                              child: Text(l10n.retry),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+
+                  final loaded =
+                  state as ProgressLoaded;
+
+                  // ==============================
+                  // Achievements
+                  // ==============================
+
+                  final achievements = <Widget>[
+                    if (loaded.sevenDayStreak)
+                      AchievementBadge(
+                        emoji: '🔥',
+                        title: l10n.sevenDayStreak,
+                      ),
+
+                    if (loaded.hasProteinGoal &&
+                        loaded.proteinGoalHit)
+                      AchievementBadge(
+                        emoji: '💪',
+                        title: l10n.proteinGoalHit,
+                      ),
+
+                    if (loaded.healthyMealsAchievement)
+                      AchievementBadge(
+                        emoji: '🥗',
+                        title:
+                        l10n.healthyMealsAchievement,
+                      ),
+
+                    if (loaded.hasCalorieGoal &&
+                        loaded.calorieGoalAchieved)
+                      AchievementBadge(
+                        emoji: '🎯',
+                        title:
+                        l10n.calorieGoalAchieved,
+                      ),
+                  ];
+
+                  return _AnimatedContent(
+                    key: ValueKey(loaded.period),
+
+                    child: Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.start,
+
+                      children: [
+                        // ==============================
+                        // Weight progress
+                        // ==============================
+
+                        GestureDetector(
+                          onTap: () =>
+                              _showAddWeightDialog(
+                                context,
+                              ),
+
+                          child: WeightProgressCard(
+                            title: l10n.weightProgress,
+
+                            summaryText:
+                            loaded.weightPoints.isEmpty
+                                ? '—'
+                                : '${numberFormat.format(loaded.weightPoints.first)} '
+                                '${l10n.kilograms} → '
+                                '${numberFormat.format(loaded.weightPoints.last)} '
+                                '${l10n.kilograms}',
+
+                            weights:
+                            loaded.weightPoints,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // ==============================
+                        // Calories chart
+                        // ==============================
+
+                        CaloriesBarCard(
+                          title: l10n.calories,
+
+                          averageText:
+                          l10n.averageCalories(
+                            numberFormat.format(
+                              loaded.averageCalories,
+                            ),
+                          ),
+
+                          dayLabels: loaded.barDates
+                              .map(
+                                (date) =>
+                                _barLabel(
+                                  date,
+                                  locale,
+                                ),
+                          )
+                              .toList(),
+
+                          values: loaded.calorieBars,
+
+                          highlightIndex:
+                          loaded.highlightIndex,
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // ==============================
+                        // Metric statistics
+                        // ==============================
+
+                        Row(
+                          children: [
+                            Expanded(
+                              child: MetricStatCard(
+                                label: l10n.protein,
+
+                                value:
+                                l10n.averageProtein(
+                                  loaded.averageProtein,
+                                ),
+
+                                progress:
+                                loaded.proteinProgress,
+
+                                progressColor:
+                                context.nutriPrimary,
+
+                                hasTarget:
+                                loaded.hasProteinGoal,
+                              ),
+                            ),
+
+                            const SizedBox(width: 10),
+
+                            Expanded(
+                              child: MetricStatCard(
+                                label: l10n.water,
+
+                                value:
+                                '${numberFormat.format(loaded.waterLiters)} '
+                                    '${l10n.literUnit}',
+
+                                progress:
+                                loaded.waterProgress,
+
+                                progressColor:
+                                LightTheme.hydrationBlue,
+
+                                hasTarget:
+                                loaded.hasWaterGoal,
+                              ),
+                            ),
+
+                            const SizedBox(width: 10),
+
+                            Expanded(
+                              child: MetricStatCard(
+                                label: l10n.activity,
+
+                                value:
+                                '${loaded.activeDays}/${loaded.periodDays}',
+
+                                progress:
+                                loaded.periodDays > 0
+                                    ? loaded.activeDays /
+                                    loaded.periodDays
+                                    : 0.0,
+
+                                progressColor:
+                                LightTheme.accentOrange,
+
+                                hasTarget: true,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // ==============================
+                        // Achievement badges
+                        // ==============================
+
+                        if (achievements.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: achievements,
+                          ),
+                        ],
+                      ],
                     ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: MetricStatCard(
-                      label: l10n.water,
-                      value:
-                      '${numberFormat.format(2.1)} '
-                          '${l10n.literUnit}',
-                      progress: 0.78,
-                      progressColor:
-                      LightTheme.hydrationBlue,
-                    ),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  Expanded(
-                    child: MetricStatCard(
-                      label: l10n.activity,
-                      value: '4/5',
-                      progress: 0.80,
-                      progressColor:
-                      LightTheme.accentOrange,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              // Achievements
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  AchievementBadge(
-                    emoji: '🔥',
-                    title: l10n.sevenDayStreak,
-                  ),
-
-                  AchievementBadge(
-                    emoji: '💪',
-                    title: l10n.proteinGoalHit,
-                  ),
-
-                  AchievementBadge(
-                    emoji: '🥗',
-                    title: l10n.healthyMealsAchievement,
-                  ),
-
-                  AchievementBadge(
-                    emoji: '🎯',
-                    title: l10n.calorieGoalAchieved,
-                  ),
-                ],
+                  );
+                },
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+// ==============================
+// Animated content
+// ==============================
+
+class _AnimatedContent extends StatelessWidget {
+  final Widget child;
+
+  const _AnimatedContent({
+    super.key,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+
+      duration: const Duration(
+        milliseconds: 400,
+      ),
+
+      curve: Curves.easeOut,
+
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+
+          child: Transform.translate(
+            offset: Offset(
+              0,
+              12 * (1 - value),
+            ),
+
+            child: child,
+          ),
+        );
+      },
+
+      child: child,
     );
   }
 }

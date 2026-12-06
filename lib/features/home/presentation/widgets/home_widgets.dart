@@ -108,6 +108,7 @@ class _LanguageButton extends StatelessWidget {
 }
 
 
+
 class CaloriesCard extends StatelessWidget {
   final int kcal;
   final int goal;
@@ -123,11 +124,14 @@ class CaloriesCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final arabic = _isArabic(context);
 
-    final progress = goal > 0
+    final hasGoal = goal > 0;
+
+    final progress = hasGoal
         ? (kcal / goal).clamp(0.0, 1.0)
         : 0.0;
 
     final muted = _muted(context);
+
     final remaining = math.max(0, goal - kcal);
 
     final unit = arabic ? 'سعرة' : 'kcal';
@@ -159,7 +163,9 @@ class CaloriesCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '/ ${_formatNumber(goal)} $unit',
+                      hasGoal
+                          ? '/ ${_formatNumber(goal)} $unit'
+                          : unit,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13,
@@ -186,9 +192,17 @@ class CaloriesCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  arabic
-                      ? 'متبقي $remaining سعرة حرارية'
-                      : '$remaining kcal remaining',
+                  !hasGoal
+                      ? (
+                      arabic
+                          ? 'لم يتم تحديد هدف'
+                          : 'No goal set'
+                  )
+                      : (
+                      arabic
+                          ? 'متبقي $remaining سعرة حرارية'
+                          : '$remaining kcal remaining'
+                  ),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -197,13 +211,23 @@ class CaloriesCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  kcal <= goal
-                      ? (arabic
-                      ? 'أنت على المسار الصحيح'
-                      : 'On track for your goal')
-                      : (arabic
-                      ? 'تجاوزت هدفك اليومي'
-                      : 'Goal exceeded'),
+                  !hasGoal
+                      ? (
+                      arabic
+                          ? 'يتم عرض استهلاكك الفعلي فقط'
+                          : 'Showing your recorded intake'
+                  )
+                      : kcal <= goal
+                      ? (
+                      arabic
+                          ? 'أنت على المسار الصحيح'
+                          : 'On track for your goal'
+                  )
+                      : (
+                      arabic
+                          ? 'تجاوزت هدفك اليومي'
+                          : 'Goal exceeded'
+                  ),
                   style: TextStyle(
                     fontSize: 13,
                     color: muted,
@@ -232,6 +256,7 @@ class CaloriesCard extends StatelessWidget {
     return buf.toString();
   }
 }
+
 
 
 class _RingPainter extends CustomPainter {
@@ -288,6 +313,7 @@ class _RingPainter extends CustomPainter {
 
 // Macronutrients Card
 
+
 class MacroCard extends StatelessWidget {
   final String label;
   final double value;
@@ -306,7 +332,9 @@ class MacroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabic = _isArabic(context);
 
-    final progress = goal > 0
+    final hasGoal = goal.isFinite && goal > 0;
+
+    final progress = hasGoal
         ? (value / goal).clamp(0.0, 1.0)
         : 0.0;
 
@@ -314,16 +342,21 @@ class MacroCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.fromLTRB(
-        12, 14, 12, 14,
+        12,
+        14,
+        12,
+        14,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: double.infinity,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
+              alignment:
+              AlignmentDirectional.centerStart,
               child: Text(
                 label,
                 style: TextStyle(
@@ -333,13 +366,18 @@ class MacroCard extends StatelessWidget {
               ),
             ),
           ),
+
           const SizedBox(height: 8),
+
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
+            alignment:
+            AlignmentDirectional.centerStart,
             child: Text(
-              '${value.toStringAsFixed(0)} / '
-                  '${goal.toStringAsFixed(0)} $unit',
+              hasGoal
+                  ? '${value.toStringAsFixed(0)} / '
+                  '${goal.toStringAsFixed(0)} $unit'
+                  : '${value.toStringAsFixed(0)} $unit',
               textDirection: TextDirection.ltr,
               style: const TextStyle(
                 fontSize: 17,
@@ -347,22 +385,36 @@ class MacroCard extends StatelessWidget {
               ),
             ),
           ),
+
           const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              backgroundColor: _track(context),
-              valueColor:
-              AlwaysStoppedAnimation<Color>(color),
+
+          if (hasGoal)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: _track(context),
+                valueColor:
+                AlwaysStoppedAnimation<Color>(
+                  color,
+                ),
+              ),
+            )
+          else
+            Text(
+              arabic ? 'الهدف غير محدد' : 'No target',
+              style: TextStyle(
+                fontSize: 11,
+                color: _muted(context),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
+
 
 
 class MealTile extends StatelessWidget {
@@ -500,6 +552,7 @@ class MealTile extends StatelessWidget {
 }
 
 
+
 class WaterBar extends StatelessWidget {
   final double water;
   final double goal;
@@ -518,7 +571,10 @@ class WaterBar extends StatelessWidget {
         Theme.of(context).brightness == Brightness.dark;
 
     final arabic = _isArabic(context);
+
     final unit = arabic ? 'لتر' : 'L';
+
+    final hasGoal = goal.isFinite && goal > 0;
 
     return GestureDetector(
       onTap: onTap,
@@ -539,27 +595,59 @@ class WaterBar extends StatelessWidget {
               '💧',
               style: TextStyle(fontSize: 16),
             ),
+
             const SizedBox(width: 10),
+
             Expanded(
-              child: Text(
-                arabic ? 'شرب المياه' : 'Water intake',
-                style: const TextStyle(
-                  color: AppColors.hydrationBlue,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
+              child: Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    arabic
+                        ? 'شرب المياه'
+                        : 'Water intake',
+                    style: const TextStyle(
+                      color: AppColors.hydrationBlue,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  if (!hasGoal)
+                    Text(
+                      arabic
+                          ? 'الهدف غير محدد'
+                          : 'No target set',
+                      style: TextStyle(
+                        color: _muted(context),
+                        fontSize: 11,
+                      ),
+                    ),
+                ],
               ),
             ),
+
             const SizedBox(width: 8),
+
             Text(
-              '${water.toStringAsFixed(2)} $unit / '
-                  '${goal.toStringAsFixed(1)} $unit',
+              hasGoal
+                  ? '${water.toStringAsFixed(2)} $unit / '
+                  '${goal.toStringAsFixed(1)} $unit'
+                  : '${water.toStringAsFixed(2)} $unit',
               textDirection: TextDirection.ltr,
               style: const TextStyle(
                 color: AppColors.hydrationBlue,
                 fontWeight: FontWeight.w800,
                 fontSize: 14.5,
               ),
+            ),
+
+            const SizedBox(width: 8),
+
+            const Icon(
+              Icons.add_circle_outline,
+              color: AppColors.hydrationBlue,
+              size: 21,
             ),
           ],
         ),
