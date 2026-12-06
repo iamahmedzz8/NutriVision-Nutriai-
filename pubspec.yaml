@@ -52,7 +52,6 @@ dependencies:
   # Barcode Scanner
   mobile_scanner: ^7.5.0
 
-  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

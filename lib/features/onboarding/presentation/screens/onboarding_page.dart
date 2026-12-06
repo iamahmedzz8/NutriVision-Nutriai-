@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
-
 import '../../widgets/onboarding_indicator.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -35,7 +34,9 @@ class OnboardingPage extends StatelessWidget {
       backgroundColor: context.nutriBackground,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            24, 12, 24, 24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -46,7 +47,8 @@ class OnboardingPage extends StatelessWidget {
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    tapTargetSize:
+                    MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
                     l10n.skip,
@@ -68,13 +70,18 @@ class OnboardingPage extends StatelessWidget {
                     color: cardColor,
                     borderRadius: BorderRadius.circular(28),
                   ),
-                  child: Text(emoji, style: const TextStyle(fontSize: 64)),
+                  child: Text(
+                    emoji,
+                    style: const TextStyle(fontSize: 64),
+                  ),
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              OnboardingIndicator(currentIndex: index),
+              OnboardingIndicator(
+                currentIndex: index,
+              ),
 
               const SizedBox(height: 16),
 
@@ -96,7 +103,10 @@ class OnboardingPage extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              ElevatedButton(onPressed: onPressed, child: Text(buttonText)),
+              ElevatedButton(
+                onPressed: onPressed,
+                child: Text(buttonText),
+              ),
             ],
           ),
         ),

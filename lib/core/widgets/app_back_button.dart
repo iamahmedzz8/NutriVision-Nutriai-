@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
@@ -18,7 +19,8 @@ class AppBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isRtl =
+        Directionality.of(context) == TextDirection.rtl;
 
     return Tooltip(
       message: l10n.back,
@@ -27,7 +29,8 @@ class AppBackButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
 
         child: InkWell(
-          onTap: onTap ?? () => Navigator.maybePop(context),
+          onTap: onTap ??
+                  () => Navigator.maybePop(context),
 
           borderRadius: BorderRadius.circular(14),
 
@@ -38,7 +41,9 @@ class AppBackButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
 
               border: showBorder
-                  ? Border.all(color: context.nutriBorder)
+                  ? Border.all(
+                color: context.nutriBorder,
+              )
                   : null,
             ),
 

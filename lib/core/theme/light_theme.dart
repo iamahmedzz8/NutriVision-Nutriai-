@@ -13,10 +13,15 @@ class LightTheme {
   static const Color secondaryText = Color(0xFF747D76);
   static const Color border = Color(0xFFE5E8E3);
 
-  static ThemeData get theme => forLocale(const Locale('en'));
+  static ThemeData get theme => forLocale(
+    const Locale('en'),
+  );
 
   static ThemeData forLocale(Locale locale) {
-    final fontFamily = locale.languageCode == 'ar' ? 'Cairo' : 'Manrope';
+    final fontFamily =
+    locale.languageCode == 'ar'
+        ? 'Cairo'
+        : 'Manrope';
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.light,

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
@@ -16,7 +17,9 @@ class MacroStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 58),
+      constraints: const BoxConstraints(
+        minHeight: 58,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
@@ -29,7 +32,8 @@ class MacroStatTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: valueColor ?? context.nutriTextPrimary,
+                color:
+                valueColor ?? context.nutriTextPrimary,
                 height: 1.25,
               ),
             ),

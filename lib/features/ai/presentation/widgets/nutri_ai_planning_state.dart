@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -7,12 +8,15 @@ class NutriAiPlanningState extends StatefulWidget {
   const NutriAiPlanningState({super.key});
 
   @override
-  State<NutriAiPlanningState> createState() => _NutriAiPlanningStateState();
+  State<NutriAiPlanningState> createState() =>
+      _NutriAiPlanningStateState();
 }
 
-class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
+class _NutriAiPlanningStateState
+    extends State<NutriAiPlanningState>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
+  late final AnimationController _pulse =
+  AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   );
@@ -21,7 +25,9 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+    if (MediaQuery.maybeOf(context)
+        ?.disableAnimations ??
+        false) {
       _pulse.stop();
       _pulse.value = 1;
     } else if (!_pulse.isAnimating) {
@@ -44,7 +50,9 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
         : const Color(0xFFEDE9E1);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 30, 18, 24),
+      padding: const EdgeInsets.fromLTRB(
+        18, 30, 18, 24,
+      ),
       children: [
         Text(
           l10n.nutriAI,
@@ -76,7 +84,10 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
         Text(
           l10n.creatingMealPlan,
           textAlign: TextAlign.start,
-          style: TextStyle(color: context.nutriTextSecondary, fontSize: 13),
+          style: TextStyle(
+            color: context.nutriTextSecondary,
+            fontSize: 13,
+          ),
         ),
 
         const SizedBox(height: 12),
@@ -104,7 +115,8 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
                       height: 51,
                       decoration: BoxDecoration(
                         color: skeleton,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius:
+                        BorderRadius.circular(14),
                       ),
                     ),
 
@@ -112,15 +124,18 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
 
                     Expanded(
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment:
+                        MainAxisAlignment.center,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
                         children: [
                           Container(
                             width: 146,
                             height: 11,
                             decoration: BoxDecoration(
                               color: skeleton,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius:
+                              BorderRadius.circular(6),
                             ),
                           ),
 
@@ -131,7 +146,8 @@ class _NutriAiPlanningStateState extends State<NutriAiPlanningState>
                             height: 10,
                             decoration: BoxDecoration(
                               color: skeleton,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius:
+                              BorderRadius.circular(6),
                             ),
                           ),
                         ],

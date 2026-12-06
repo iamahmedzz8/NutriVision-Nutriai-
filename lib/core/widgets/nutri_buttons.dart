@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
 
@@ -24,7 +25,10 @@ class NutriPrimaryButton extends StatelessWidget {
           foregroundColor: context.nutriOnPrimary,
           elevation: 0,
           minimumSize: Size.fromHeight(height),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -32,7 +36,10 @@ class NutriPrimaryButton extends StatelessWidget {
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );
@@ -57,7 +64,8 @@ class NutriSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedTextColor = textColor ?? context.nutriTextPrimary;
+    final resolvedTextColor =
+        textColor ?? context.nutriTextPrimary;
 
     return SizedBox(
       width: double.infinity,
@@ -66,9 +74,14 @@ class NutriSecondaryButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           backgroundColor: context.nutriSurface,
           foregroundColor: resolvedTextColor,
-          side: BorderSide(color: context.nutriBorder),
+          side: BorderSide(
+            color: context.nutriBorder,
+          ),
           minimumSize: Size.fromHeight(height),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -77,7 +90,10 @@ class NutriSecondaryButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 8)],
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: 8),
+            ],
 
             Flexible(
               child: Text(

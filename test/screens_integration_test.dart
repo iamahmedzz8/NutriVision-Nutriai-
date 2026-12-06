@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,8 +33,10 @@ Widget _buildTestApp({
       darkTheme: DarkTheme.theme,
       themeMode: themeMode,
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates:
+      AppLocalizations.localizationsDelegates,
+      supportedLocales:
+      AppLocalizations.supportedLocales,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       home: home,
     ),
@@ -153,54 +156,97 @@ void main() {
   // TEST 1
   testWidgets(
     'Search Food filters, shows empty state, and opens Food Details',
-    (tester) async {
+        (tester) async {
       _configureScreen(tester);
 
-      await tester.pumpWidget(_buildTestApp(home: const SearchFoodScreen()));
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const SearchFoodScreen(),
+        ),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Search Food'), findsOneWidget);
+      expect(
+        find.text('Search Food'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Popular Categories'), findsOneWidget);
+      expect(
+        find.text('Popular Categories'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Chicken Breast'), findsOneWidget);
+      expect(
+        find.text('Chicken Breast'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Boiled Egg'), findsOneWidget);
+      expect(
+        find.text('Boiled Egg'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Tuna in Water'), findsOneWidget);
+      expect(
+        find.text('Tuna in Water'),
+        findsOneWidget,
+      );
 
       // Category filtering.
       await tester.tap(find.text('Eggs'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Boiled Egg'), findsOneWidget);
+      expect(
+        find.text('Boiled Egg'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Chicken Breast'), findsNothing);
+      expect(
+        find.text('Chicken Breast'),
+        findsNothing,
+      );
 
       // Empty search results.
-      await tester.enterText(find.byType(TextField), 'NonexistentFood123');
+      await tester.enterText(
+        find.byType(TextField),
+        'NonexistentFood123',
+      );
 
       // Wait for the 450ms search debounce.
       await _waitForSearch(tester);
 
-      expect(find.text('No foods found'), findsOneWidget);
+      expect(
+        find.text('No foods found'),
+        findsOneWidget,
+      );
 
       // Clear filters.
-      await tester.ensureVisible(find.text('Clear filters'));
+      await tester.ensureVisible(
+        find.text('Clear filters'),
+      );
 
-      await tester.tap(find.text('Clear filters'));
+      await tester.tap(
+        find.text('Clear filters'),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Chicken Breast'), findsOneWidget);
+      expect(
+        find.text('Chicken Breast'),
+        findsOneWidget,
+      );
 
       // Open food details.
-      await tester.tap(find.text('Chicken Breast'));
+      await tester.tap(
+        find.text('Chicken Breast'),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.byType(FoodDetailsScreen), findsOneWidget);
+      expect(
+        find.byType(FoodDetailsScreen),
+        findsOneWidget,
+      );
 
       expect(find.text('330'), findsOneWidget);
       expect(find.text('62 g'), findsOneWidget);
@@ -212,33 +258,44 @@ void main() {
   // TEST 2
   testWidgets(
     'Food Details recalculates serving, adds to meal, and syncs favorites',
-    (tester) async {
+        (tester) async {
       _configureScreen(tester);
 
       await tester.pumpWidget(
         _buildTestApp(
-          home: const FoodDetailsScreen(foodId: 'food_chicken_breast'),
+          home: const FoodDetailsScreen(
+            foodId: 'food_chicken_breast',
+          ),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Chicken Breast'), findsOneWidget);
+      expect(
+        find.text('Chicken Breast'),
+        findsOneWidget,
+      );
 
       expect(find.text('330'), findsOneWidget);
       expect(find.text('200 g'), findsOneWidget);
 
       // Change serving size.
-      await tester.ensureVisible(find.text('Serving Size'));
+      await tester.ensureVisible(
+        find.text('Serving Size'),
+      );
 
-      await tester.tap(find.text('Serving Size'));
+      await tester.tap(
+        find.text('Serving Size'),
+      );
 
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('100 g'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Apply Serving'));
+      await tester.tap(
+        find.text('Apply Serving'),
+      );
 
       await tester.pumpAndSettle();
 
@@ -246,130 +303,216 @@ void main() {
       expect(find.text('31 g'), findsOneWidget);
 
       // Toggle favorite.
-      expect(find.text('Added to Favorites'), findsOneWidget);
+      expect(
+        find.text('Added to Favorites'),
+        findsOneWidget,
+      );
 
-      await tester.ensureVisible(find.text('Added to Favorites'));
+      await tester.ensureVisible(
+        find.text('Added to Favorites'),
+      );
 
-      await tester.tap(find.text('Added to Favorites'));
+      await tester.tap(
+        find.text('Added to Favorites'),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Add to Favorites'), findsOneWidget);
+      expect(
+        find.text('Add to Favorites'),
+        findsOneWidget,
+      );
 
       // Add food to meal.
-      await tester.ensureVisible(find.text('Add to Meal'));
+      await tester.ensureVisible(
+        find.text('Add to Meal'),
+      );
 
-      await tester.tap(find.text('Add to Meal'));
+      await tester.tap(
+        find.text('Add to Meal'),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.byType(MealDetailsScreen), findsOneWidget);
+      expect(
+        find.byType(MealDetailsScreen),
+        findsOneWidget,
+      );
 
-      expect(find.text('Grilled Chicken Bowl'), findsOneWidget);
+      expect(
+        find.text('Grilled Chicken Bowl'),
+        findsOneWidget,
+      );
 
       expect(tester.takeException(), isNull);
     },
   );
 
   // TEST 3
-  testWidgets('Meal Details keeps live totals consistent when removing items', (
-    tester,
-  ) async {
-    _configureScreen(tester);
-
-    await tester.pumpWidget(_buildTestApp(home: const MealDetailsScreen()));
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Grilled Chicken Bowl'), findsOneWidget);
-
-    expect(find.text('570'), findsOneWidget);
-
-    expect(find.text('Chicken Breast'), findsOneWidget);
-
-    expect(find.text('White Rice'), findsOneWidget);
-
-    expect(find.text('Salad'), findsOneWidget);
-
-    final removeButtons = find.byTooltip('Remove food');
-
-    await tester.ensureVisible(removeButtons.first);
-
-    await tester.tap(removeButtons.first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Chicken Breast'), findsNothing);
-
-    expect(find.text('240'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('+ Add Food'));
-
-    await tester.tap(find.text('+ Add Food'));
-
-    await tester.pumpAndSettle();
-
-    expect(find.byType(SearchFoodScreen), findsOneWidget);
-
-    expect(tester.takeException(), isNull);
-  });
-
-  // TEST 4
-  testWidgets('Recipe Details syncs Save Recipe with Favorites screen', (
-    tester,
-  ) async {
-    _configureScreen(tester);
-
-    await tester.pumpWidget(_buildTestApp(home: const RecipeDetailsScreen()));
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Lemon Herb Chicken Bowl'), findsOneWidget);
-
-    expect(find.text('✦ AI Generated'), findsOneWidget);
-
-    expect(find.text('★ 4.8'), findsOneWidget);
-    expect(find.text('480'), findsOneWidget);
-    expect(find.text('52 g'), findsOneWidget);
-    expect(find.text('20 min'), findsOneWidget);
-    expect(find.text('Easy'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Save Recipe'));
-
-    await tester.tap(find.text('Save Recipe'));
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Saved'), findsOneWidget);
-
-    await tester.tap(find.text('Favorites'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(FavoritesScreen), findsOneWidget);
-
-    expect(find.text('Lemon Herb Chicken Bowl'), findsOneWidget);
-
-    expect(tester.takeException(), isNull);
-  });
-
-  // TEST 5
   testWidgets(
-    'Favorites switches tabs, removes items, and renders in dark theme',
-    (tester) async {
+    'Meal Details keeps live totals consistent when removing items',
+        (tester) async {
       _configureScreen(tester);
 
       await tester.pumpWidget(
-        _buildTestApp(home: const FavoritesScreen(), themeMode: ThemeMode.dark),
+        _buildTestApp(
+          home: const MealDetailsScreen(),
+        ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Favorites'), findsOneWidget);
+      expect(
+        find.text('Grilled Chicken Bowl'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Chicken Breast'), findsOneWidget);
+      expect(find.text('570'), findsOneWidget);
 
-      final favoritesContext = tester.element(find.byType(FavoritesScreen));
+      expect(
+        find.text('Chicken Breast'),
+        findsOneWidget,
+      );
 
-      expect(Theme.of(favoritesContext).brightness, Brightness.dark);
+      expect(
+        find.text('White Rice'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('Salad'),
+        findsOneWidget,
+      );
+
+      final removeButtons = find.byTooltip(
+        'Remove food',
+      );
+
+      await tester.ensureVisible(
+        removeButtons.first,
+      );
+
+      await tester.tap(removeButtons.first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Chicken Breast'),
+        findsNothing,
+      );
+
+      expect(find.text('240'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.text('+ Add Food'),
+      );
+
+      await tester.tap(
+        find.text('+ Add Food'),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(SearchFoodScreen),
+        findsOneWidget,
+      );
+
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  // TEST 4
+  testWidgets(
+    'Recipe Details syncs Save Recipe with Favorites screen',
+        (tester) async {
+      _configureScreen(tester);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const RecipeDetailsScreen(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Lemon Herb Chicken Bowl'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('✦ AI Generated'),
+        findsOneWidget,
+      );
+
+      expect(find.text('★ 4.8'), findsOneWidget);
+      expect(find.text('480'), findsOneWidget);
+      expect(find.text('52 g'), findsOneWidget);
+      expect(find.text('20 min'), findsOneWidget);
+      expect(find.text('Easy'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.text('Save Recipe'),
+      );
+
+      await tester.tap(
+        find.text('Save Recipe'),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saved'), findsOneWidget);
+
+      await tester.tap(find.text('Favorites'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(FavoritesScreen),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('Lemon Herb Chicken Bowl'),
+        findsOneWidget,
+      );
+
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  // TEST 5
+  testWidgets(
+    'Favorites switches tabs, removes items, and renders in dark theme',
+        (tester) async {
+      _configureScreen(tester);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const FavoritesScreen(),
+          themeMode: ThemeMode.dark,
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Favorites'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('Chicken Breast'),
+        findsOneWidget,
+      );
+
+      final favoritesContext = tester.element(
+        find.byType(FavoritesScreen),
+      );
+
+      expect(
+        Theme.of(favoritesContext).brightness,
+        Brightness.dark,
+      );
 
       Finder findTab(String label) {
         return find.descendant(
@@ -382,55 +525,80 @@ void main() {
       await tester.tap(findTab('Recipes'));
       await tester.pumpAndSettle();
 
-      expect(find.text('No saved recipes yet'), findsOneWidget);
+      expect(
+        find.text('No saved recipes yet'),
+        findsOneWidget,
+      );
 
       // Meals tab.
       await tester.tap(findTab('Meals'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Grilled Chicken Bowl'), findsOneWidget);
+      expect(
+        find.text('Grilled Chicken Bowl'),
+        findsOneWidget,
+      );
 
       // Foods tab.
       await tester.tap(findTab('Foods'));
       await tester.pumpAndSettle();
 
       // Remove favorite.
-      final removeButtons = find.byTooltip('Remove from Favorites');
+      final removeButtons = find.byTooltip(
+        'Remove from Favorites',
+      );
 
-      await tester.ensureVisible(removeButtons.first);
+      await tester.ensureVisible(
+        removeButtons.first,
+      );
 
       await tester.tap(removeButtons.first);
       await tester.pumpAndSettle();
 
-      expect(find.text('Chicken Breast'), findsNothing);
+      expect(
+        find.text('Chicken Breast'),
+        findsNothing,
+      );
 
       expect(tester.takeException(), isNull);
     },
   );
 
   // TEST 6
-  testWidgets('Favorites opens Food Details directly on tap', (tester) async {
-    _configureScreen(tester);
+  testWidgets(
+    'Favorites opens Food Details directly on tap',
+        (tester) async {
+      _configureScreen(tester);
 
-    await tester.pumpWidget(
-      _buildTestApp(home: const FavoritesScreen(initialTab: FavoriteType.food)),
-    );
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const FavoritesScreen(
+            initialTab: FavoriteType.food,
+          ),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Chicken Breast'));
+      await tester.tap(
+        find.text('Chicken Breast'),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(FoodDetailsScreen), findsOneWidget);
+      expect(
+        find.byType(FoodDetailsScreen),
+        findsOneWidget,
+      );
 
-    expect(tester.takeException(), isNull);
-  });
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   // TEST 7 - Arabic localization.
   testWidgets(
     'Arabic Food Search renders RTL and preserves category filtering',
-    (tester) async {
+        (tester) async {
       _configureScreen(tester);
 
       await tester.pumpWidget(
@@ -442,43 +610,85 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      final context = tester.element(find.byType(SearchFoodScreen));
+      final context = tester.element(
+        find.byType(SearchFoodScreen),
+      );
 
       final l10n = AppLocalizations.of(context);
 
-      expect(Localizations.localeOf(context).languageCode, 'ar');
+      expect(
+        Localizations.localeOf(context).languageCode,
+        'ar',
+      );
 
-      expect(Directionality.of(context), TextDirection.rtl);
+      expect(
+        Directionality.of(context),
+        TextDirection.rtl,
+      );
 
-      expect(find.text(l10n.searchFood), findsOneWidget);
+      expect(
+        find.text(l10n.searchFood),
+        findsOneWidget,
+      );
 
-      expect(find.text(l10n.popularCategories), findsOneWidget);
+      expect(
+        find.text(l10n.popularCategories),
+        findsOneWidget,
+      );
 
-      expect(find.text('صدر الدجاج'), findsOneWidget);
+      expect(
+        find.text('صدر الدجاج'),
+        findsOneWidget,
+      );
 
-      expect(find.text('بيض مسلوق'), findsOneWidget);
+      expect(
+        find.text('بيض مسلوق'),
+        findsOneWidget,
+      );
 
-      expect(find.text('Chicken Breast'), findsNothing);
+      expect(
+        find.text('Chicken Breast'),
+        findsNothing,
+      );
 
       // Arabic category label must still
       // filter using the original category.
-      await tester.tap(find.text(l10n.categoryEggs));
+      await tester.tap(
+        find.text(l10n.categoryEggs),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('بيض مسلوق'), findsOneWidget);
+      expect(
+        find.text('بيض مسلوق'),
+        findsOneWidget,
+      );
 
-      expect(find.text('صدر الدجاج'), findsNothing);
+      expect(
+        find.text('صدر الدجاج'),
+        findsNothing,
+      );
 
-      await tester.tap(find.text('بيض مسلوق'));
+      await tester.tap(
+        find.text('بيض مسلوق'),
+      );
 
       await tester.pumpAndSettle();
 
-      expect(find.byType(FoodDetailsScreen), findsOneWidget);
+      expect(
+        find.byType(FoodDetailsScreen),
+        findsOneWidget,
+      );
 
-      expect(find.text('بيض مسلوق'), findsOneWidget);
+      expect(
+        find.text('بيض مسلوق'),
+        findsOneWidget,
+      );
 
-      expect(find.text(l10n.servingSize), findsOneWidget);
+      expect(
+        find.text(l10n.servingSize),
+        findsOneWidget,
+      );
 
       expect(tester.takeException(), isNull);
     },
