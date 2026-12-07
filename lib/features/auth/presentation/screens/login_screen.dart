@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
@@ -26,8 +25,13 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  final _emailFieldKey = GlobalKey<AuthTextFieldState>();
+  final _passwordFieldKey = GlobalKey<AuthTextFieldState>();
+
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -39,14 +43,23 @@ class _LoginScreenState extends State<LoginScreen> {
   void _submit(BuildContext context) {
     FocusScope.of(context).unfocus();
 
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_formKey.currentState?.validate() ?? false) {
+      context.read<AuthCubit>().signIn(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
       return;
     }
 
-    context.read<AuthCubit>().signIn(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    final l10n = AppLocalizations.of(context);
+
+    if (AuthValidators.email(_emailController.text.trim(), l10n) != null) {
+      _emailFieldKey.currentState?.shake();
+    }
+
+    if (AuthValidators.password(_passwordController.text, l10n) != null) {
+      _passwordFieldKey.currentState?.shake();
+    }
   }
 
   @override
@@ -66,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
               MaterialPageRoute(
                 builder: (_) => const PersonalizationScreen(),
               ),
-                  (route) => false,
+              (route) => false,
             );
           } else if (state.status == AuthStatus.failure &&
               state.failure != null) {
@@ -85,8 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         },
         builder: (context, state) {
-          final isLoading =
-              state.status == AuthStatus.loading;
+          final isLoading = state.status == AuthStatus.loading;
 
           return Scaffold(
             backgroundColor: context.nutriBackground,
@@ -95,55 +107,52 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Welcome Header
                       AuthHeader(
                         title: l10n.welcomeBack,
                         subtitle: l10n.signInSubtitle,
                       ),
-
                       const SizedBox(height: 24),
-
-                      // Email
                       AuthTextField(
+                        key: _emailFieldKey,
                         label: l10n.email,
                         hint: l10n.enterEmail,
-                        keyboardType:
-                        TextInputType.emailAddress,
+                        keyboardType: TextInputType.emailAddress,
                         controller: _emailController,
-                        validator: (v) =>
-                            AuthValidators.email(v, l10n),
+                        validator: (v) => AuthValidators.email(v, l10n),
                       ),
-
                       const SizedBox(height: 16),
-
-                      // Password
                       AuthTextField(
+                        key: _passwordFieldKey,
                         label: l10n.password,
                         hint: l10n.enterPassword,
-                        obscureText: true,
+                        obscureText: _obscurePassword,
                         controller: _passwordController,
-                        validator: (v) =>
-                            AuthValidators.password(v, l10n),
-                        suffixIcon: Icon(
-                          Icons.visibility_outlined,
-                          size: 20,
-                          color: context.nutriTextSecondary,
+                        validator: (v) => AuthValidators.password(v, l10n),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            size: 20,
+                            color: context.nutriTextSecondary,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
-                      // Forgot Password
                       InkWell(
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                            const ForgotPasswordScreen(),
+                            builder: (_) => const ForgotPasswordScreen(),
                           ),
                         ),
                         child: Text(
@@ -153,42 +162,32 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
-                      // Sign In
                       ElevatedButton(
                         onPressed: isLoading
                             ? null
                             : () => _submit(context),
                         child: isLoading
                             ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colorScheme.onPrimary,
-                          ),
-                        )
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: colorScheme.onPrimary,
+                                ),
+                              )
                             : Text(l10n.signIn),
                       ),
-
                       const SizedBox(height: 12),
-
-                      // Google Sign In
                       const GoogleButton(),
-
                       const SizedBox(height: 20),
-
-                      // Create Account
                       AuthFooter(
                         question: l10n.dontHaveAccount,
                         actionText: l10n.createAccount,
                         onActionTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                            const SignUpScreen(),
+                            builder: (_) => const SignUpScreen(),
                           ),
                         ),
                       ),

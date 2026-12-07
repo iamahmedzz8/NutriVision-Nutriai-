@@ -10,7 +10,7 @@ class AppColors {
   static const Color hydrationBlue = Color(0xFF3B82C4);
   static const Color accentOrange = Color(0xFFE8812A);
 
-  static const Color lightBackground = Color(0xFFF7F4EE);
+  static const Color lightBackground = Color(0xFFF3F6F2);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightText = Color(0xFF171D19);
   static const Color figmaTextPrimary = Color(0xFF23282B);
