@@ -23,7 +23,6 @@ import '../../../meal_tracking/models/meal.dart';
 import '../widgets/home_widgets.dart';
 import '../widgets/no_meals_state.dart';
 import '../widgets/home_goals_status.dart';
-
 // Enable Firestore-backed Home.
 const bool kUseLiveHome = true;
 
@@ -165,19 +164,11 @@ class _LiveHome extends StatelessWidget {
     this.onSeeAllMeals,
   });
 
+
   static Meal _toMeal(MealEntity entity) {
-    return Meal(
-      id: entity.id,
-      type: entity.mealType,
-      icon: entity.emoji,
-      name: entity.name,
-      time: entity.timeLabel,
-      kcal: entity.totalCalories,
-      protein: entity.exactTotalProtein,
-      carbs: entity.exactTotalCarbs,
-      fat: entity.exactTotalFat,
-    );
+    return Meal.fromEntity(entity);
   }
+
 
   static void _addWater(BuildContext context) {
     context.read<HomeCubit>().addWater(250);
@@ -802,27 +793,39 @@ class _HomeContent extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              if (meals.isEmpty) ...[
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.searchFood,
-                      ),
 
-                  icon: const Icon(
-                    Icons.add_rounded,
-                  ),
-
-                  label: Text(
-                    arabic
-                        ? 'إضافة وجبة'
-                        : 'Add Meal',
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.searchFood,
+                ),
+                icon: const Icon(
+                  Icons.add_rounded,
+                  size: 21,
+                ),
+                label: Text(
+                  arabic ? 'إضافة طعام' : 'Add Food',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
                   ),
                 ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.nutriPrimary,
+                  minimumSize: const Size.fromHeight(48),
+                  side: BorderSide(
+                    color: context.nutriPrimary.withValues(
+                      alpha: 0.45,
+                    ),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
 
-                const SizedBox(height: 12),
-              ],
+              const SizedBox(height: 12),
+
 
               for (final meal in meals) ...[
                 MealTile(

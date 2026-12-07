@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:nutrivision/core/constants/app_colors.dart';
 import 'package:nutrivision/core/theme/app_theme_colors.dart';
+import 'package:nutrivision/core/widgets/food_image_widget.dart';
 import 'package:nutrivision/l10n/app_localizations.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../meal_tracking/models/meal.dart';
@@ -417,6 +418,8 @@ class MacroCard extends StatelessWidget {
 
 
 
+
+
 class MealTile extends StatelessWidget {
   final Meal meal;
   final VoidCallback? onTap;
@@ -426,6 +429,7 @@ class MealTile extends StatelessWidget {
     required this.meal,
     this.onTap,
   });
+
   String _localizedMealType(
       BuildContext context,
       String type,
@@ -441,13 +445,24 @@ class MealTile extends StatelessWidget {
     };
   }
 
-  String _localizedMealName(BuildContext context) {
-    if (!_isArabic(context)) return meal.name;
+  String _localizedMealName(
+      BuildContext context,
+      ) {
+    if (meal.foodNames.isNotEmpty) {
+      return meal.primaryFoodName;
+    }
+
+    if (!_isArabic(context)) {
+      return meal.name;
+    }
 
     return switch (meal.name.trim().toLowerCase()) {
-      'protein oatmeal' => 'شوفان غني بالبروتين',
-      'grilled chicken bowl' => 'طبق دجاج مشوي',
-      'tuna potato bowl' => 'طبق تونة وبطاطس',
+      'protein oatmeal' =>
+      'شوفان غني بالبروتين',
+      'grilled chicken bowl' =>
+      'طبق دجاج مشوي',
+      'tuna potato bowl' =>
+      'طبق تونة وبطاطس',
       _ => meal.name,
     };
   }
@@ -461,95 +476,203 @@ class MealTile extends StatelessWidget {
     final calorieUnit = arabic ? 'سعرة' : 'kcal';
     final gramUnit = arabic ? 'جم' : 'g';
 
-    return GestureDetector(
+    final mealType = _localizedMealType(
+      context,
+      meal.type,
+    );
+
+    final mealName = _localizedMealName(
+      context,
+    );
+
+    final hasDistinctName =
+        mealName.trim().isNotEmpty &&
+            mealName.trim().toLowerCase() !=
+                mealType.trim().toLowerCase() &&
+            mealName.trim().toLowerCase() !=
+                meal.type.trim().toLowerCase();
+
+    final title = hasDistinctName
+        ? mealName
+        : mealType;
+
+    final additionalLabel =
+    meal.additionalFoodsLabel(
+      arabic: arabic,
+    );
+
+    final metadata = <String>[
+      if (meal.hasFoodItems)
+        meal.itemCountLabel(
+          arabic: arabic,
+        ),
+      if (meal.time.trim().isNotEmpty)
+        meal.time,
+    ].join(' • ');
+
+    return Semantics(
+      button: onTap != null,
+      child: GestureDetector(
         onTap: onTap,
+        behavior: HitTestBehavior.opaque,
         child: AppCard(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(12),
           child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: context.nutriPrimary.withValues(
-                alpha: 0.10,
+            children: [
+              FoodImageWidget(
+                imageUrl: meal.imageUrl,
+                assetPath: meal.assetPath,
+                emoji: meal.displayEmoji,
+                width: 60,
+                height: 60,
+                borderRadius: 14,
+                emojiSize: 28,
+                backgroundColor:
+                context.nutriPrimary.withValues(
+                  alpha: 0.10,
+                ),
               ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              meal.icon,
-              style: const TextStyle(fontSize: 28),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _localizedMealType(context, meal.type),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: muted,
-                  ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+                  children: [
+                    if (hasDistinctName) ...[
+                      Text(
+                        mealType,
+                        maxLines: 1,
+                        overflow:
+                        TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: muted,
+                          fontWeight:
+                          FontWeight.w500,
+                        ),
+                      ),
+
+                      const SizedBox(height: 3),
+                    ],
+
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow:
+                      TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight:
+                        FontWeight.w700,
+                        fontSize: 15,
+                        height: 1.25,
+                      ),
+                    ),
+
+                    if (additionalLabel.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+
+                      Tooltip(
+                        message:
+                        meal.additionalFoodNames ??
+                            additionalLabel,
+                        child: Text(
+                          additionalLabel,
+                          maxLines: 2,
+                          overflow:
+                          TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color:
+                            context.nutriPrimary,
+                            fontWeight:
+                            FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    if (metadata.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+
+                      Text(
+                        metadata,
+                        maxLines: 2,
+                        overflow:
+                        TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _localizedMealName(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
+              ),
+
+              const SizedBox(width: 8),
+
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 100,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  meal.time,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: muted,
-                  ),
+                child: Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.end,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${meal.kcal} $calorieUnit',
+                        style: const TextStyle(
+                          fontWeight:
+                          FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${meal.protein.toStringAsFixed(0)} '
+                            '$gramUnit ${l10n.protein}',
+                        style: TextStyle(
+                          color:
+                          context.nutriPrimary,
+                          fontWeight:
+                          FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              if (onTap != null) ...[
+                const SizedBox(width: 4),
+
+                Icon(
+                  Icons.chevron_right_rounded,
+                  textDirection:
+                  Directionality.of(context),
+                  color: muted,
+                  size: 20,
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: 8,
-            ),
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${meal.kcal} $calorieUnit',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${meal.protein.toStringAsFixed(0)} '
-                      '$gramUnit ${l10n.protein}',
-                  style: TextStyle(
-                    color: context.nutriPrimary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
-    ));
+    );
   }
 }
+
+
 
 
 
