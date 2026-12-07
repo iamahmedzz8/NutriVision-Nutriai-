@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class LightTheme {
   LightTheme._();
 
-  static const Color background = Color(0xFFF7F4EE);
+  static const Color background = Color(0xFFF3F6F2);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color primary = Color(0xFF0B6B4F);
   static const Color aiPurple = Color(0xFF6B5CE7);
